@@ -106,7 +106,10 @@ export function Preview({
                   detail: t(
                       'importMergeDetail',
                       '%s already exist — files are added to yours, not duplicated.',
-                      samples.merge.join(', ')
+                      // The ellipsis the created line has: without it, "12
+                      // folders merged" over eight names reads as if the eight
+                      // were all of them (manual test, 27 Sep).
+                      samples.merge.join(', ') + (counts.merge > samples.merge.length ? '…' : '')
                   ),
               }
             : null,
