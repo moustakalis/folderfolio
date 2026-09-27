@@ -25,9 +25,26 @@ ul.wp-block-folderfolio-gallery {
   display: grid;
   grid-template-columns: repeat(var(--ff-gallery-columns, 3), minmax(0, 1fr));
   gap: var(--ff-gallery-gap, 16px);
-  margin: 0;
+  margin-inline: 0;
   padding: 0;
   list-style: none;
+}
+
+/**
+ * The space above and below the gallery is the theme's, so this reset has no
+ * weight at all.
+ *
+ * A block theme spaces the blocks of a post with its layout's block gap —
+ * `:root :where(.is-layout-constrained) > * { margin-block-start: … }`, one
+ * class of weight. A plain `margin: 0` on `ul.wp-block-folderfolio-gallery`
+ * outweighed it, so the gallery sat flush against the block after it while
+ * every other block kept the theme's 19.2px (found on the manual test, 27 Sep,
+ * Twenty Twenty-Five). Inside `:where()` the reset still takes a list's
+ * browser margin away where nothing else sets one — a classic theme's
+ * content, an Elementor widget — and yields to any rule that does.
+ */
+:where(ul.wp-block-folderfolio-gallery) {
+  margin-block: 0;
 }
 
 /**

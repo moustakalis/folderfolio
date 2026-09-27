@@ -207,6 +207,37 @@ test.describe('the gallery block, theme by theme', () => {
                     await masonry.evaluate((node) => getComputedStyle(node).columnCount),
                     `${theme}: masonry columns`
                 ).toBe('2');
+
+                // The space between blocks is the theme's. A block theme
+                // spaces a post's blocks with its layout's block gap, and the
+                // gallery's own `margin: 0` used to outweigh it: the gallery
+                // sat flush against the next block while every other block
+                // got the gap (manual test, 27 Sep, Twenty Twenty-Five). The
+                // yardstick is what the theme gives a paragraph in the same
+                // place. Block themes only — a classic theme spaces a list and
+                // a paragraph differently, and rightly.
+                const spacing = await masonry.evaluate((node) => {
+                    const parent = node.parentElement!;
+
+                    if (!/\bis-layout-/.test(parent.className)) {
+                        return null;
+                    }
+
+                    const probe = document.createElement('p');
+                    probe.textContent = 'probe';
+                    parent.insertBefore(probe, node);
+                    const paragraph = getComputedStyle(probe).marginBlockStart;
+                    probe.remove();
+
+                    return { paragraph, gallery: getComputedStyle(node).marginBlockStart };
+                });
+
+                if (spacing) {
+                    expect(spacing.paragraph, `${theme}: the theme has a block gap to give`).not.toBe('0px');
+                    expect(spacing.gallery, `${theme}: the gallery takes the theme's block gap`).toBe(
+                        spacing.paragraph
+                    );
+                }
             }
         } finally {
             await activate(page, active);
