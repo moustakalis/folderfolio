@@ -42,12 +42,41 @@ final class PluginsRow
 {
     public function register(): void
     {
-        add_action(
-            'after_plugin_row_' . plugin_basename(FOLDERFOLIO_PLUGIN_DIR . 'folderfolio.php'),
-            [$this, 'render'],
-            10,
-            0
-        );
+        $basename = plugin_basename(FOLDERFOLIO_PLUGIN_DIR . 'folderfolio.php');
+
+        add_action('after_plugin_row_' . $basename, [$this, 'render'], 10, 0);
+        add_filter('plugin_action_links_' . $basename, [$this, 'links']);
+    }
+
+    /**
+     * *Settings* first in the row's links, where a person who has just
+     * activated a plugin looks for it.
+     *
+     * The settings live under a top-level FolderFolio menu, which is findable
+     * — but the plugins row is where the eye already is, and it had only
+     * *Deactivate* (manual test, 27 Sep). Only for someone the screen would
+     * let in: the menu is `manage_options`, and a link to a page that refuses
+     * you is worse than no link.
+     *
+     * @param array<int|string, string> $links
+     *
+     * @return array<int|string, string>
+     */
+    public function links($links): array
+    {
+        $links = is_array($links) ? $links : [];
+
+        if (!current_user_can('manage_options')) {
+            return $links;
+        }
+
+        return [
+            'settings' => sprintf(
+                '<a href="%s">%s</a>',
+                esc_url(admin_url('admin.php?page=' . Menu::SLUG)),
+                esc_html__('Settings', 'folderfolio')
+            ),
+        ] + $links;
     }
 
     public function render(): void
