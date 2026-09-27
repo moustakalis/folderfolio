@@ -72,6 +72,12 @@ async function unseed(page: Page, smart: number[]): Promise<void> {
 
 /** What the pinned search line leaves for folders, scrolled to them. */
 async function folderRoom(page: Page) {
+    // Stars ride on the tree, but smart folders are their own request and can
+    // land after it: wait for both groups to be full before measuring, or the
+    // room is measured without them (CI run 36316754422 read 0 smart rows).
+    await expect(page.locator('.folderfolio-rail__starred .folderfolio-rail__fixed-row')).toHaveCount(5);
+    await expect(page.locator('.folderfolio-rail__smart-row')).toHaveCount(5);
+
     return page.evaluate(() => {
         const rail = document.querySelector('.folderfolio-rail')!;
         const scroller = document.querySelector<HTMLElement>('.folderfolio-rail__scroll')!;
