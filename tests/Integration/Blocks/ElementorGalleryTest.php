@@ -397,7 +397,12 @@ class ElementorGalleryTest extends WP_UnitTestCase
         $widget = $this->widget();
 
         $this->assertTrue($widget->dynamic(), "Elementor's element cache would freeze a folder that is meant to change.");
-        $this->assertSame(['folderfolio-gallery'], $widget->get_style_depends());
+        $this->assertSame('folderfolio-gallery', $widget->get_style_depends()[0]);
+        $this->assertSame(
+            wp_style_is('wp-block-image', 'registered'),
+            in_array('wp-block-image', $widget->get_style_depends(), true),
+            "Core's image styles come along exactly where core registers them one block at a time."
+        );
         $this->assertTrue(wp_style_is('folderfolio-gallery', 'registered'));
         $this->assertFalse($widget->has_widget_inner_wrapper(), 'Optimised markup on: no inner wrapper, as Elementor\'s own widgets.');
     }

@@ -61,17 +61,29 @@ final class ElementorGalleryWidget extends Widget_Base
     }
 
     /**
-     * The block's stylesheet, registered by Gallery on `init`.
+     * The block's stylesheet, registered by Gallery on `init` — and core's
+     * image block's, where core loads block styles one block at a time.
      *
-     * Named here so Elementor enqueues it in its preview frame as well as on
-     * the page; `render_block()` enqueues it too, but the editor's AJAX
-     * render happens where nothing enqueued can be printed.
+     * Named here so Elementor enqueues them in its preview frame as well as on
+     * the page; `render_block()` enqueues them too, but the editor's AJAX
+     * render happens where nothing enqueued can be printed. Core's image
+     * styles are what hide the lightbox's trigger button until an image is
+     * hovered: without them Elementor's preview drew an empty box under every
+     * image once *Expand on click* was on (manual test, 27 Sep). Where core
+     * loads its whole block library instead, `wp-block-image` is not
+     * registered and there is nothing to add.
      *
      * @return list<string>
      */
     public function get_style_depends(): array
     {
-        return ['folderfolio-gallery'];
+        $handles = ['folderfolio-gallery'];
+
+        if (wp_style_is('wp-block-image', 'registered')) {
+            $handles[] = 'wp-block-image';
+        }
+
+        return $handles;
     }
 
     /**

@@ -188,6 +188,12 @@ test.describe('the Folder gallery widget in Elementor', () => {
             await expect(inPreview.locator('ul.wp-block-folderfolio-gallery > li')).toHaveCount(2);
             await expect(inPreview.locator('.folderfolio-elementor-placeholder')).toHaveCount(0);
 
+            // With Expand on click, core's trigger button is drawn the way
+            // core draws it — over the image, out of the flow — not as an
+            // empty box under each image, which is what the preview showed
+            // before the widget brought core's image styles (27 Sep).
+            await expect(inPreview.locator('button.lightbox-trigger').first()).toHaveCSS('position', 'absolute');
+
             await page.evaluate(() => (window as any).$e.run('document/save/publish'));
             await page.waitForFunction(
                 () => !(window as any).elementor.documents.getCurrent().editor.isChanged,
