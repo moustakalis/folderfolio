@@ -361,6 +361,21 @@ function LevelRow({
     const inside = node.children.length;
     const cut = useRail((s) => s.clipboard?.verb === 'cut' && s.clipboard.id === node.id);
     const marks = useMarkWords(node.id, node.pinned, node.locked_by, node.kind === 'gallery');
+    const rowRef = useRef<HTMLButtonElement>(null);
+
+    /*
+     * The current row is kept on screen. A folder made in the sheet becomes
+     * the current one and lands in its level in sort order — at the bottom of
+     * the sheet's scroller as often as not, where the person who has just
+     * named it cannot see it (manual test, 27 Sep: "Phone made" at 452–496 in
+     * a scroller showing 192–420). The tree gets this from focusing its row;
+     * a level row takes no focus, so it asks for the scroll itself.
+     */
+    useEffect(() => {
+        if (selected && rowRef.current) {
+            revealInScroller(rowRef.current);
+        }
+    }, [selected]);
 
     if (renaming) {
         return (
@@ -378,6 +393,7 @@ function LevelRow({
     return (
         <li>
             <button
+                ref={rowRef}
                 type="button"
                 className={`folderfolio-row folderfolio-levels__row${cut ? ' is-cut' : ''}`}
                 aria-current={selected ? 'true' : undefined}
@@ -417,4 +433,31 @@ function LevelRow({
             </button>
         </li>
     );
+}
+
+/**
+ * Scroll the sheet's scroller — and only it — so `row` is in view.
+ *
+ * Not `scrollIntoView()`: that scrolls every ancestor as well, the page
+ * included, and a phone's page jumping to the rail because a row somewhere in
+ * it became current is worse than the row being out of sight. The scroller's
+ * `scroll-padding-top` is the sticky search line and level band above the
+ * rows (`_rail.css`), so a row is only in view below them.
+ */
+function revealInScroller(row: HTMLElement): void {
+    const scroller = row.closest<HTMLElement>('.folderfolio-rail__scroll');
+
+    if (!scroller) {
+        return;
+    }
+
+    const pad = parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
+    const box = scroller.getBoundingClientRect();
+    const at = row.getBoundingClientRect();
+
+    if (at.top < box.top + pad) {
+        scroller.scrollTop -= box.top + pad - at.top;
+    } else if (at.bottom > box.bottom) {
+        scroller.scrollTop += at.bottom - box.bottom;
+    }
 }

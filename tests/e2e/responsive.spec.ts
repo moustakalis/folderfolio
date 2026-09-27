@@ -895,3 +895,70 @@ async function measureCollapsed(page: Page): Promise<void> {
     ).toBeLessThanOrEqual(16);
 }
 
+
+/**
+ * A folder made in the sheet can be seen once it is made.
+ *
+ * It becomes the current folder and takes its place in the level in sort
+ * order — at the bottom of a long level, below what a short sheet shows. The
+ * tree scrolls a new row into view by focusing it; a level row takes no focus,
+ * so on 27 Sep's manual test "Phone made" sat at 452–496 in a scroller showing
+ * 192–420: made, selected, and out of sight.
+ */
+test.describe('the narrow sheet after a create', () => {
+    test('the new folder is scrolled into the sheet’s view', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await page.goto('/wp-admin/upload.php?mode=grid');
+        await page.locator('#folderfolio-rail').waitFor();
+        await resetFolders(page);
+
+        const deep = await createFolder(page, 'Deep');
+        for (const name of ['Alder', 'Birch', 'Cedar', 'Dogwood', 'Elm', 'Fir', 'Gum', 'Hazel']) {
+            await createFolder(page, name, deep.id);
+        }
+
+        try {
+            await page.setViewportSize({ width: 390, height: 600 });
+            await page.reload();
+            await page.locator('#folderfolio-rail').waitFor();
+            await page.locator('.folderfolio-rail__tab').click();
+
+            await page.locator('.folderfolio-levels__row', { hasText: 'Deep' }).click();
+            await expect(page.locator('.folderfolio-levels__here')).toHaveText(/Deep/);
+
+            await page.locator('.folderfolio-rail__primary').click();
+            const input = page.locator('.folderfolio-levels .folderfolio-row__input');
+            await input.fill('Zelkova');
+            await page.locator('.folderfolio-levels .folderfolio-row__edit-btn--save').click();
+
+            const made = page.locator('.folderfolio-levels__row[aria-current="true"]', { hasText: 'Zelkova' });
+            await expect(made).toHaveCount(1);
+
+            // The precondition: the level is longer than the sheet shows.
+            const box = await page.evaluate(() => {
+                const scroller = document.querySelector<HTMLElement>('.folderfolio-rail__scroll')!;
+                const row = [...document.querySelectorAll<HTMLElement>('.folderfolio-levels__row')].find((r) =>
+                    /Zelkova/.test(r.textContent ?? '')
+                )!;
+                const s = scroller.getBoundingClientRect();
+                const r = row.getBoundingClientRect();
+                const pad = parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
+
+                return {
+                    overflows: scroller.scrollHeight > scroller.clientHeight,
+                    rowTop: r.top,
+                    rowBottom: r.bottom,
+                    viewTop: s.top + pad,
+                    viewBottom: s.bottom,
+                };
+            });
+
+            expect(box.overflows, 'the level is longer than the sheet').toBe(true);
+            expect(box.rowTop).toBeGreaterThanOrEqual(box.viewTop - 1);
+            expect(box.rowBottom).toBeLessThanOrEqual(box.viewBottom + 1);
+        } finally {
+            await page.setViewportSize({ width: 1280, height: 900 });
+            await resetFolders(page);
+        }
+    });
+});
