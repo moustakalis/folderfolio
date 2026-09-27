@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-26T09:13:12+00:00\n"
+"POT-Creation-Date: 2026-09-27T08:07:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: folderfolio\n"
@@ -77,7 +77,7 @@ msgstr ""
 #: includes/Admin/PostFolders.php:129
 #: includes/Admin/Rail.php:300
 #: includes/Admin/Rail.php:828
-#: includes/Blocks/Gallery.php:147
+#: includes/Blocks/Gallery.php:175
 #: includes/Database/StatusReport.php:52
 msgid "Folders"
 msgstr ""
@@ -90,7 +90,7 @@ msgstr ""
 #: includes/Admin/MediaModalIntegration.php:208
 #: includes/Admin/Rail.php:678
 #: includes/Admin/Rail.php:833
-#: includes/Blocks/Gallery.php:148
+#: includes/Blocks/Gallery.php:176
 msgid "All media"
 msgstr ""
 
@@ -103,7 +103,7 @@ msgstr ""
 #: includes/Admin/FolderViews.php:201
 #: includes/Admin/MediaModalIntegration.php:209
 #: includes/Admin/Rail.php:834
-#: includes/Blocks/Gallery.php:149
+#: includes/Blocks/Gallery.php:177
 msgid "Unassigned"
 msgstr ""
 
@@ -734,20 +734,22 @@ msgstr ""
 #: includes/Admin/MediaModalIntegration.php:206
 #: includes/Admin/Rail.php:939
 #: includes/Admin/SettingsPage.php:497
-#: includes/Blocks/Gallery.php:180
+#: includes/Blocks/ElementorGalleryWidget.php:135
+#: includes/Blocks/Gallery.php:208
 msgid "Newest first"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:207
 #: includes/Admin/Rail.php:940
 #: includes/Admin/SettingsPage.php:498
-#: includes/Blocks/Gallery.php:181
+#: includes/Blocks/ElementorGalleryWidget.php:136
+#: includes/Blocks/Gallery.php:209
 msgid "Oldest first"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:210
 #: includes/Admin/Rail.php:864
-#: includes/Blocks/Gallery.php:150
+#: includes/Blocks/Gallery.php:178
 msgid "Search folders"
 msgstr ""
 
@@ -758,7 +760,7 @@ msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:212
 #: includes/Admin/Rail.php:957
-#: includes/Blocks/Gallery.php:151
+#: includes/Blocks/Gallery.php:179
 #: includes/Database/StatusReport.php:295
 #: includes/Database/StatusReport.php:301
 msgid "No folders yet"
@@ -766,7 +768,7 @@ msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:213
 #: includes/Admin/Rail.php:832
-#: includes/Blocks/Gallery.php:152
+#: includes/Blocks/Gallery.php:180
 msgid "Retry"
 msgstr ""
 
@@ -793,14 +795,14 @@ msgstr[1] ""
 
 #: includes/Admin/MediaModalIntegration.php:229
 #: includes/Admin/Rail.php:1096
-#: includes/Blocks/Gallery.php:153
+#: includes/Blocks/Gallery.php:181
 msgid "Could not load your folders."
 msgstr ""
 
 #. translators: %s is the search term that matched nothing.
 #: includes/Admin/MediaModalIntegration.php:231
 #: includes/Admin/Rail.php:1102
-#: includes/Blocks/Gallery.php:155
+#: includes/Blocks/Gallery.php:183
 #, php-format
 msgid "No folder matches “%s”."
 msgstr ""
@@ -1010,12 +1012,13 @@ msgid "locked"
 msgstr ""
 
 #: includes/Admin/Rail.php:892
-#: includes/Blocks/Gallery.php:162
+#: includes/Blocks/Gallery.php:190
 msgid "gallery"
 msgstr ""
 
 #: includes/Admin/Rail.php:894
-#: includes/Blocks/Gallery.php:197
+#: includes/Blocks/ElementorGalleryWidget.php:98
+#: includes/Blocks/Gallery.php:225
 msgid "Gallery"
 msgstr ""
 
@@ -1419,7 +1422,8 @@ msgid "Size"
 msgstr ""
 
 #: includes/Admin/Rail.php:1138
-#: includes/Blocks/Gallery.php:172
+#: includes/Blocks/ElementorGalleryWidget.php:108
+#: includes/Blocks/Gallery.php:200
 msgid "Folder"
 msgstr ""
 
@@ -1798,114 +1802,154 @@ msgstr[1] ""
 msgid "Smart folder not found."
 msgstr ""
 
-#: includes/Blocks/Gallery.php:158
+#. translators: %s is a folder's path, e.g. "Brand / Logos".
+#: includes/Blocks/ElementorGallery.php:181
+#, php-format
+msgid "%s (gallery)"
+msgstr ""
+
+#: includes/Blocks/ElementorGallery.php:255
+msgid "This folder has no images yet. Add some in the media library and they will appear here."
+msgstr ""
+
+#: includes/Blocks/ElementorGallery.php:256
+#: includes/Blocks/Gallery.php:194
+msgid "Pick a folder and every image in it becomes this gallery."
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:36
+#: includes/Blocks/Gallery.php:193
+msgid "Folder gallery"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:115
+#: includes/Blocks/Gallery.php:198
+msgid "Choose folder"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:119
+msgid "No folder you can see yet. Folders are made in the media library."
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:124
+#: includes/Blocks/Gallery.php:201
+msgid "Include subfolders"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:130
+#: includes/Blocks/Gallery.php:207
+msgid "Order by"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:134
+#: includes/Blocks/Gallery.php:212
+msgid "Folder order"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:137
+#: includes/Blocks/Gallery.php:210
+msgid "Title, A to Z"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:138
+#: includes/Blocks/Gallery.php:211
+msgid "Media library order"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:139
+#: includes/Blocks/Gallery.php:213
+msgid "Random"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:144
+#: includes/Blocks/Gallery.php:214
+msgid "Maximum images"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:151
+msgid "0 shows all of them."
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:155
+#: includes/Blocks/Gallery.php:216
+msgid "Link to"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:159
+#: includes/Blocks/Gallery.php:222
+msgid "Nothing"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:160
+#: includes/Blocks/Gallery.php:223
+msgid "The image file"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:161
+#: includes/Blocks/Gallery.php:224
+msgid "The attachment page"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:166
+#: includes/Blocks/Gallery.php:217
+msgid "Expand on click"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:169
+#: includes/Blocks/Gallery.php:218
+msgid "Uses the lightbox WordPress already ships, so the page stays free of extra scripts until someone clicks."
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:179
+#: includes/Blocks/ElementorGalleryWidget.php:184
+#: includes/Blocks/Gallery.php:202
+msgid "Layout"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:188
+#: includes/Blocks/Gallery.php:203
+msgid "Grid"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:189
+#: includes/Blocks/Gallery.php:204
+msgid "Masonry"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:194
+#: includes/Blocks/Gallery.php:205
+msgid "Columns"
+msgstr ""
+
+#: includes/Blocks/ElementorGalleryWidget.php:203
+#: includes/Blocks/Gallery.php:206
+msgid "Gap"
+msgstr ""
+
+#: includes/Blocks/Gallery.php:186
 msgid "Galleries"
 msgstr ""
 
-#: includes/Blocks/Gallery.php:159
+#: includes/Blocks/Gallery.php:187
 msgid "All folders"
 msgstr ""
 
 #. translators: 1: a gallery's name, 2: its parent folder's name.
-#: includes/Blocks/Gallery.php:161
+#: includes/Blocks/Gallery.php:189
 #, php-format
 msgid "%1$s in %2$s"
 msgstr ""
 
-#: includes/Blocks/Gallery.php:165
-msgid "Folder gallery"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:166
-msgid "Pick a folder and every image in it becomes this gallery."
-msgstr ""
-
-#: includes/Blocks/Gallery.php:170
-msgid "Choose folder"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:171
+#: includes/Blocks/Gallery.php:199
 msgid "Change folder"
 msgstr ""
 
-#: includes/Blocks/Gallery.php:173
-msgid "Include subfolders"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:174
-msgid "Layout"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:175
-msgid "Grid"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:176
-msgid "Masonry"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:177
-msgid "Columns"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:178
-msgid "Gap"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:179
-msgid "Order by"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:182
-msgid "Title, A to Z"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:183
-msgid "Media library order"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:184
-msgid "Folder order"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:185
-msgid "Random"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:186
-msgid "Maximum images"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:187
+#: includes/Blocks/Gallery.php:215
 msgid "All of them"
 msgstr ""
 
-#: includes/Blocks/Gallery.php:188
-msgid "Link to"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:189
-msgid "Expand on click"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:190
-msgid "Uses the lightbox WordPress already ships, so the page stays free of extra scripts until someone clicks."
-msgstr ""
-
-#: includes/Blocks/Gallery.php:194
-msgid "Nothing"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:195
-msgid "The image file"
-msgstr ""
-
-#: includes/Blocks/Gallery.php:196
-msgid "The attachment page"
-msgstr ""
-
 #. translators: %s is a folder name.
-#: includes/Blocks/Gallery.php:199
+#: includes/Blocks/Gallery.php:227
 #, php-format
 msgid "Showing “%s”"
 msgstr ""
