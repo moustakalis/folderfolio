@@ -74,6 +74,22 @@ test.describe('uploading into the selected folder', () => {
         await page.locator('#folderfolio-rail').waitFor();
     });
 
+    // What a spec uploads it deletes. These two stayed in the library, so a
+    // second run of the suite on the same rig found six files where every
+    // spec after it counts four — smart-folders.spec's list-view test failed
+    // on exactly that (27 Sep, the first suite run over a rig not rebuilt).
+    test.afterEach(async ({ page }) => {
+        await page.evaluate(async () => {
+            const media = await window.wp.apiFetch({ path: '/wp/v2/media?search=ff-e2e-&per_page=50&_fields=id,slug' });
+
+            for (const item of media as Array<{ id: number; slug: string }>) {
+                if (/^ff-e2e-(into-folder|unfiled)/.test(item.slug)) {
+                    await window.wp.apiFetch({ path: `/wp/v2/media/${item.id}?force=true`, method: 'DELETE' });
+                }
+            }
+        });
+    });
+
     test('the folder on screen is the folder the upload request names', async ({ page }) => {
         const folder = await createFolder(page, 'Uploads target');
         await page.reload();
