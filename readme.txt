@@ -96,6 +96,8 @@ only one there is:
 * A **Folder gallery** block: pick a folder, and every image in it becomes a
   gallery. Add a file to the folder and the page updates itself. Gallery
   folders are listed first in its folder picker.
+* A **Folder gallery** widget for Elementor, with the block's settings and the
+  block's render. It loads only when Elementor is active.
 * A `[folderfolio_gallery folder="Brand/Logos"]` shortcode for classic themes
 * Rendered on the server. The block ships no JavaScript of ours to visitors —
   one small stylesheet, and the lightbox is the one WordPress already has.
@@ -214,10 +216,12 @@ through filters if your site needs a different line.
 
 = Can I put a folder on a page? =
 
-Yes, two ways. The **Folder gallery** block in the editor, or the
-`[folderfolio_gallery folder="Brand/Logos"]` shortcode. Make the folder a
-gallery from its menu and it takes images only, and the block lists it first. Both take a folder and
-render its images; adding a file to the folder updates the page. The shortcode
+Yes, three ways. The **Folder gallery** block in the editor, the **Folder
+gallery** widget in Elementor, or the `[folderfolio_gallery folder="Brand/Logos"]`
+shortcode. Make the folder a gallery from its menu and it takes images only,
+and the block and the widget list it first. All three take a folder and render
+the same gallery; adding a file to the folder updates the page. If Elementor is
+switched off, a page built with the widget keeps its gallery. The shortcode
 resolves a path that already exists and never creates one, so a typo shows
 nothing rather than quietly making a folder.
 

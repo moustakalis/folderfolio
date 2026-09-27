@@ -76,27 +76,21 @@ final class GalleryShortcode
             return '';
         }
 
-        return (string) render_block([
-            'blockName' => Gallery::NAME,
-            'attrs' => [
-                'folderIds' => [$folderId],
-                'includeDescendants' => $this->boolean((string) $atts['subfolders']),
-                'layout' => 'masonry' === $atts['layout'] ? 'masonry' : 'grid',
-                'columns' => (int) $atts['columns'],
-                'gap' => (int) $atts['gap'],
-                'orderBy' => in_array($atts['orderby'], GalleryQuery::ORDER_BY, true)
-                    ? (string) $atts['orderby']
-                    : 'date',
-                'order' => 'asc' === $atts['order'] ? 'asc' : 'desc',
-                'limit' => (int) $atts['limit'],
-                'linkTo' => in_array($atts['link'], ['none', 'media', 'attachment'], true)
-                    ? (string) $atts['link']
-                    : 'none',
-                'lightbox' => $this->boolean((string) $atts['lightbox']),
-            ],
-            'innerBlocks' => [],
-            'innerHTML' => '',
-            'innerContent' => [],
+        return Gallery::render([
+            'folderIds' => [$folderId],
+            'includeDescendants' => $this->boolean((string) $atts['subfolders']),
+            'layout' => 'masonry' === $atts['layout'] ? 'masonry' : 'grid',
+            'columns' => (int) $atts['columns'],
+            'gap' => (int) $atts['gap'],
+            'orderBy' => in_array($atts['orderby'], GalleryQuery::ORDER_BY, true)
+                ? (string) $atts['orderby']
+                : 'date',
+            'order' => 'asc' === $atts['order'] ? 'asc' : 'desc',
+            'limit' => (int) $atts['limit'],
+            'linkTo' => in_array($atts['link'], ['none', 'media', 'attachment'], true)
+                ? (string) $atts['link']
+                : 'none',
+            'lightbox' => $this->boolean((string) $atts['lightbox']),
         ]);
     }
 

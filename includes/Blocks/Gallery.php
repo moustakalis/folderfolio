@@ -40,6 +40,34 @@ final class Gallery
         // Same renderer, different door: classic themes and page builders get
         // the gallery through a shortcode that takes a folder *path*.
         (new GalleryShortcode())->register();
+
+        // And Elementor gets a widget. Hooked on Elementor's own action, which
+        // only fires when Elementor is active — so without it, the widget's
+        // class is never loaded and nothing here depends on it.
+        (new ElementorGallery())->register();
+    }
+
+    /**
+     * The gallery for a set of block attributes, as HTML.
+     *
+     * The one way in for every door that is not the block editor — the
+     * shortcode and the Elementor widget both hand their settings over as the
+     * block's attributes and get the block back. `render_block()` rather than
+     * requiring render.php: core then sets up the wrapper attributes, runs
+     * `render_block` filters, and enqueues the block's stylesheet, exactly as
+     * it does for a block in post content.
+     *
+     * @param array<string, mixed> $attributes
+     */
+    public static function render(array $attributes): string
+    {
+        return (string) render_block([
+            'blockName' => self::NAME,
+            'attrs' => $attributes,
+            'innerBlocks' => [],
+            'innerHTML' => '',
+            'innerContent' => [],
+        ]);
     }
 
     public function registerBlock(): void

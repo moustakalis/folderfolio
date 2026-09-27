@@ -47,6 +47,10 @@ parameters:
         # php-stubs/wp-cli-stubs, which caps wordpress-stubs at ^6.0 while
         # this plugin pins ^7.1 — Composer cannot satisfy both.
         - phpstan/wp-cli-stubs.php
+        # includes/Blocks/ElementorGalleryWidget.php is only ever loaded by
+        # Elementor, so Elementor's classes are undefined to the analyser
+        # without this. Hand-written for the same reason and to the same rule.
+        - phpstan/elementor-stubs.php
 
     tmpDir: var/phpstan
 
