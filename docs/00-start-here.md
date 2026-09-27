@@ -1922,7 +1922,7 @@ the draft's page and core's lightbox. With *Link to: the image file*, Elementor'
 own lightbox takes the click when its site setting is on — Elementor's
 behaviour, not ours. Next: (11) the manual test.
 
-**(11), Claude's run (27 Sep)**: the checklist (41 checks by screen and role)
+**(11), Claude's run (27 Sep)**: the checklist (40 checks by screen and role)
 run once in Comet on a fresh Playground (WP 7.1.2, the ZIP from `b2bebc8`,
 Elementor 4.3.2 from wordpress.org). Every administrator check passed; the role
 checks and the ZIP download were left for Nick. Six things found and fixed,
@@ -1933,7 +1933,12 @@ folder made in the phone sheet landed out of sight (`LevelRow` scrolls the
 sheet to it); Elementor's preview drew core's lightbox trigger as an empty box
 (the widget brings `wp-block-image`); no Settings link on the plugins row; the
 import preview's merged line listed some names without saying so. Record
-`claude/progress-2026-09-27b-the-manual-test-run`. Next: Nick's run.
+`claude/progress-2026-09-27b-the-manual-test-run`. **The role checks are a
+spec now**, `tests/e2e/roles.spec.ts`: Editor, Author, Contributor and
+Subscriber, each what they are shown and what the server lets them do. The rig
+and Playground answer a request carrying the cookie `ff_e2e_as` as that user
+(`tests/e2e/rig/e2e-as.php` — copied by `setup.sh`, written by
+`global-setup.ts`'s Blueprint; never shipped). Next: Nick's run.
 
 **Screenshots on Playground, the mechanics.** The Playground tab holds the site
 two iframes deep, where the extension's `find` and `file_upload` cannot reach;
