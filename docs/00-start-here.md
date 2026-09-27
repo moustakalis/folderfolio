@@ -1013,9 +1013,9 @@ shortcode, then walks every theme this WordPress has — Twenty Twenty-Five,
 Twenty Twenty-Four and Twenty Twenty-Three — activating each one, checking the
 grid really is a grid with the right number of tracks, that the images have
 width, that the masonry variant has the right `column-count`, and that **the
-document is not pushed sideways**. Then it puts the theme back. A page builder
-is not in the suite: Elementor is 10MB and belongs on the development site,
-where the shortcode path was verified by hand.
+document is not pushed sideways**. Then it puts the theme back. Elementor has
+its own spec since step 10, `elementor.spec.ts`, which runs where Elementor is
+installed.
 
 **Phase 8 is done.** Phase 9, the release candidate, is current — and all of
 its work so far has been UI: the four design leftovers, then four passes over
@@ -1901,6 +1901,26 @@ undo-window test rewritten to watch the rail, `9898279`), JS unit 80, Plugin
 Check 0, the POT regenerated. Next: (10) the Elementor widget. **If this repo sits in an iCloud-synced folder, `git am` leaves a
 `name 2.ext` copy beside each file it rewrites**; find them with `find . -name
 "* 2.*"` and move them out before building.
+
+**(10) is done: the Elementor *Folder gallery* widget** (27 Sep, `d2c7f9e`,
+`07f1c30`). It is the block with another settings panel: its settings map to
+the block's attributes (`Blocks\ElementorGallery::attributes()`) and it renders
+through `Gallery::render()`, which is `render_block()` on the block — shared
+with the shortcode. The only hook is `elementor/widgets/register`; the widget
+class extends Elementor's `Widget_Base` and nothing else may name it. The folder
+list is a select2, galleries first then every folder by full path, keyed
+`folder-<id>` (a JS object sorts integer keys), built only in the admin and only
+for someone who can see the folders. What Elementor keeps in `post_content` is
+the shortcode, so a page keeps its gallery with Elementor off. Tests:
+`ElementorGalleryTest` against `tests/fixtures/elementor-stub.php` (defaults
+from block.json, orders and ranges from the inspector, markup byte for byte
+with `do_blocks()`; twelve negative controls), and `tests/e2e/elementor.spec.ts`
+in the real 4.2.4 — skips without Elementor; the rig installs it with
+`ELEMENTOR_ZIP=…`, Playground mounts it with `E2E_ELEMENTOR_DIR=…`. Checked by
+hand on the dev site (Greek, 1,053 folders): the list, the prompt, the preview,
+the draft's page and core's lightbox. With *Link to: the image file*, Elementor's
+own lightbox takes the click when its site setting is on — Elementor's
+behaviour, not ours. Next: (11) the manual test.
 
 **Screenshots on Playground, the mechanics.** The Playground tab holds the site
 two iframes deep, where the extension's `find` and `file_upload` cannot reach;
