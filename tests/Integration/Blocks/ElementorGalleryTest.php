@@ -276,7 +276,8 @@ class ElementorGalleryTest extends WP_UnitTestCase
         ));
 
         $this->assertSame(2, substr_count($html, '<li'));
-        $this->assertStringContainsString('--ff-gallery-columns:4;--ff-gallery-gap:8px;', $html);
+        // WordPress 7.x writes the style without its closing `;`; 6.x keeps it.
+        $this->assertMatchesRegularExpression('/style="--ff-gallery-columns:4;--ff-gallery-gap:8px;?"/', $html);
         $this->assertSame(trim($block), trim($html), 'The widget is the block — the same markup, byte for byte.');
         $this->assertTrue(wp_style_is('folderfolio-gallery', 'enqueued'), "And the block's stylesheet came with it.");
     }
@@ -377,11 +378,12 @@ class ElementorGalleryTest extends WP_UnitTestCase
             $plain
         );
 
-        // Core's lightbox mints ids per render (the gallery's and its own
-        // `uniqid()` per image); everything else is the same.
+        // Core's lightbox mints ids per render (the gallery's, its own
+        // `uniqid()` per image, and on WordPress 7.x a `data-wp-key` per
+        // figure); everything else is the same.
         $strip = static fn(string $h): string => (string) preg_replace(
-            ['/folderfolio-gallery-\d+/', '/&quot;imageId&quot;:&quot;[0-9a-f]+&quot;/'],
-            ['G', 'I'],
+            ['/folderfolio-gallery-\d+/', '/&quot;imageId&quot;:&quot;[0-9a-f]+&quot;/', '/ data-wp-key="[^"]*"/'],
+            ['G', 'I', ''],
             $h
         );
         $this->assertSame($strip(trim($widget->content())), $strip(trim(do_shortcode($plain))), 'With Elementor gone, the page still shows the same gallery.');
