@@ -214,9 +214,15 @@ export function watchDrags(currentFolder: () => number | null): () => void {
     };
 
     const onDragEnd = () => {
+        const ours = document.body.classList.contains('folderfolio-dragging');
+
         payload = null;
         document.body.classList.remove('folderfolio-dragging');
         document.body.classList.remove('folderfolio-dragging-folder');
+
+        if (ours) {
+            releaseCoreDropzones();
+        }
     };
 
     document.addEventListener('dragstart', onDragStart, true);
@@ -252,4 +258,27 @@ export function watchDrags(currentFolder: () => number | null): () => void {
         observer.disconnect();
         payload = null;
     };
+}
+
+/**
+ * Tell core's upload dropzones that the drag is over.
+ *
+ * wp-plupload.js raises its "Drop files to upload" sheet on the first
+ * `dragover` of any drag and lowers it on `dragleave` or `drop` — on the
+ * dropzone, which on `upload.php` is the body. Our drops end in React
+ * handlers that call `stopPropagation()` (a folder dropped in the tree, files
+ * dropped on a folder), so the body never hears the drop; the sheet was only
+ * hidden for as long as `body.folderfolio-dragging` lasted, and came back over
+ * the whole page the moment the drag ended (found on the manual test, 27 Sep:
+ * a folder dragged to a new place left the sheet up until a reload).
+ *
+ * A `dragleave` on each dropzone runs core's own handler — the sheet goes and
+ * its `active` flag resets, so the next drag of real files from the desktop
+ * still raises it. `.supports-drag-drop` is the class core puts on every
+ * dropzone it binds.
+ */
+function releaseCoreDropzones(): void {
+    document.querySelectorAll<HTMLElement>('.supports-drag-drop').forEach((zone) => {
+        zone.dispatchEvent(new Event('dragleave'));
+    });
 }

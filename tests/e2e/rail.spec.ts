@@ -506,6 +506,32 @@ test.describe('reordering a folder', () => {
             .click();
     }
 
+    /*
+     * Not the drop's arithmetic — the paragraph above says why — but what the
+     * drag leaves behind. wp-plupload raises core's "Drop files to upload"
+     * sheet on the first dragover of ANY drag, and lowers it on the body's
+     * drop; our drop stops there, so until the fix in drag.ts the sheet came
+     * back over the whole page the moment a folder drag ended (manual test,
+     * 27 Sep). Chromium's drag is enough to raise the sheet, which is the
+     * precondition asserted first.
+     */
+    test('a folder dragged in the tree leaves core’s upload sheet down', async ({ page }) => {
+        await openLevel(page);
+
+        const sheet = page.locator('.uploader-window');
+        const charlie = page.locator('.folderfolio-tree .folderfolio-row', { hasText: 'Charlie' });
+        const alpha = page.locator('.folderfolio-tree .folderfolio-row', { hasText: 'Alpha' });
+
+        // The precondition: this is a page with core's dropzone on it.
+        await expect(page.locator('.supports-drag-drop')).toHaveCount(1);
+
+        await charlie.dragTo(alpha, { targetPosition: { x: 40, y: 4 } });
+
+        await expect(page.locator('body')).not.toHaveClass(/folderfolio-dragging/);
+        // Core hides it on a 50–500ms transition; give it that.
+        await expect(sheet).toBeHidden({ timeout: 3000 });
+    });
+
     test('Alt+ArrowDown moves a folder one place and selects Custom order', async ({ page }) => {
         await openLevel(page);
         // A click, not `.focus()`: the tree's keys act on the store's
