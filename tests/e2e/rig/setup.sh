@@ -68,6 +68,8 @@ $WP rewrite structure '/%postname%/'
 ln -sfn "$ROOT/var/e2e-plugin/folderfolio" "$SITE/wp-content/plugins/folderfolio"
 mkdir -p "$SITE/wp-content/mu-plugins"
 cp "$ROOT/tests/e2e/rig/e2e-login.php" "$SITE/wp-content/mu-plugins/"
+# roles.spec.ts: a request with the ff_e2e_as cookie is that user's.
+cp "$ROOT/tests/e2e/rig/e2e-as.php" "$SITE/wp-content/mu-plugins/"
 cp "$ROOT/tests/e2e/rig/router.php" "$SITE/"
 $WP plugin activate folderfolio
 

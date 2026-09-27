@@ -100,7 +100,21 @@ function mediaBlueprint(): string {
   // `login` as well: a Blueprint replaces the CLI's own steps, and with one
   // passed, `--login` alone left every page on wp-login.php (found running
   // this in the container, 24 Sep).
-  writeFileSync(path, JSON.stringify({ login: true, steps: [{ step: 'runPHP', code }] }));
+  // roles.spec.ts acts as other users through the rig's e2e-as.php, written
+  // into mu-plugins here as the rig's setup.sh copies it there (Playground
+  // ships that directory for its own mu-plugins).
+  const actAs = readFileSync(join(root, 'tests/e2e/rig/e2e-as.php'), 'utf8');
+
+  writeFileSync(
+    path,
+    JSON.stringify({
+      login: true,
+      steps: [
+        { step: 'runPHP', code },
+        { step: 'writeFile', path: '/wordpress/wp-content/mu-plugins/e2e-as.php', data: actAs },
+      ],
+    })
+  );
 
   return path;
 }
