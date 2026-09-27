@@ -65,6 +65,27 @@ function stagePlugin(): string {
 }
 
 /**
+ * Elementor, for elementor.spec.ts, when a checkout of it is at hand.
+ *
+ * `E2E_ELEMENTOR_DIR=/path/to/elementor` mounts it as an installed, inactive
+ * plugin; the spec switches it on and off for itself and skips without it.
+ * Not in CI: it is a 94MB plugin the rest of the suite has no use for.
+ */
+function elementorMount(): string[] {
+  const dir = process.env.E2E_ELEMENTOR_DIR;
+
+  if (!dir) {
+    return [];
+  }
+
+  if (!existsSync(join(dir, 'elementor.php'))) {
+    throw new Error(`E2E_ELEMENTOR_DIR has no elementor.php: ${dir}`);
+  }
+
+  return ['--mount', `${resolve(dir)}:/wordpress/wp-content/plugins/elementor`];
+}
+
+/**
  * The Blueprint that gives Playground the media library the suite expects.
  *
  * The container's rig imports four PNGs in tests/e2e/rig/setup.sh; Playground
@@ -156,6 +177,7 @@ export default async function globalSetup(): Promise<(() => Promise<void>) | voi
       '--login',
       '--blueprint',
       mediaBlueprint(),
+      ...elementorMount(),
       '--verbosity',
       'quiet',
     ],

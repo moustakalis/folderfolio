@@ -19,9 +19,8 @@ import { createFolder, resetFolders } from './helpers/folders';
  * theme's box model and loses.
  *
  * The shortcode is on the same page, so the classic-theme path is covered by
- * construction. A real page builder is not: Elementor is 10MB and belongs on
- * the development site, where this was verified by hand, not in a suite that
- * has to boot from nothing.
+ * construction. Elementor has its own spec, elementor.spec.ts, which runs
+ * where Elementor is installed.
  */
 
 const PAGE_TITLE = 'FolderFolio gallery harness';

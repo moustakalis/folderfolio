@@ -24,6 +24,9 @@
 # - router.php, for `php -S`: WordPress's pretty permalinks and wp-json.
 #
 # The suite needs media for three rail specs; four PNGs are imported.
+#
+# ELEMENTOR_ZIP=/path/to/elementor.zip installs Elementor (inactive) for
+# elementor.spec.ts, which skips without it.
 
 set -euo pipefail
 
@@ -67,6 +70,14 @@ mkdir -p "$SITE/wp-content/mu-plugins"
 cp "$ROOT/tests/e2e/rig/e2e-login.php" "$SITE/wp-content/mu-plugins/"
 cp "$ROOT/tests/e2e/rig/router.php" "$SITE/"
 $WP plugin activate folderfolio
+
+# Elementor, for elementor.spec.ts — installed, not activated: the spec
+# activates it and puts it back, so every other spec runs on the site they
+# were written for. Optional, because it is a 24MB zip nobody downloads for
+# the rest of the suite: ELEMENTOR_ZIP=/path/to/elementor.zip.
+if [ -n "${ELEMENTOR_ZIP:-}" ]; then
+  $WP plugin install "$ELEMENTOR_ZIP"
+fi
 
 php -r '
 foreach (["#d63638", "#00a32a", "#2271b1", "#dba617"] as $i => $hex) {
