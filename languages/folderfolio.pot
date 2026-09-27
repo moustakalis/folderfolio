@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-27T08:07:47+00:00\n"
+"POT-Creation-Date: 2026-09-27T09:57:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: folderfolio\n"
@@ -244,7 +244,7 @@ msgstr ""
 #. translators: %s is a number of folders.
 #: includes/Admin/ImportPage.php:165
 #: includes/Admin/ImportPage.php:312
-#: includes/Admin/PluginsRow.php:87
+#: includes/Admin/PluginsRow.php:116
 #: includes/Admin/Rail.php:975
 #: includes/Admin/Rail.php:986
 #, php-format
@@ -734,7 +734,7 @@ msgstr ""
 #: includes/Admin/MediaModalIntegration.php:206
 #: includes/Admin/Rail.php:939
 #: includes/Admin/SettingsPage.php:497
-#: includes/Blocks/ElementorGalleryWidget.php:135
+#: includes/Blocks/ElementorGalleryWidget.php:147
 #: includes/Blocks/Gallery.php:208
 msgid "Newest first"
 msgstr ""
@@ -742,7 +742,7 @@ msgstr ""
 #: includes/Admin/MediaModalIntegration.php:207
 #: includes/Admin/Rail.php:940
 #: includes/Admin/SettingsPage.php:498
-#: includes/Blocks/ElementorGalleryWidget.php:136
+#: includes/Blocks/ElementorGalleryWidget.php:148
 #: includes/Blocks/Gallery.php:209
 msgid "Oldest first"
 msgstr ""
@@ -812,18 +812,19 @@ msgid "FolderFolio Settings"
 msgstr ""
 
 #: includes/Admin/Menu.php:80
+#: includes/Admin/PluginsRow.php:77
 #: includes/Admin/SettingsPage.php:193
 msgid "Settings"
 msgstr ""
 
 #. translators: 1: another plugin's name, 2: a folder count, already phrased, 3: a file count, already phrased.
-#: includes/Admin/PluginsRow.php:83
+#: includes/Admin/PluginsRow.php:112
 #, php-format
 msgid "%1$s has %2$s holding %3$s."
 msgstr ""
 
 #. translators: %s is a number of files.
-#: includes/Admin/PluginsRow.php:92
+#: includes/Admin/PluginsRow.php:121
 #: includes/Admin/Rail.php:859
 #: includes/Admin/Rail.php:977
 #: includes/Database/StatusReport.php:404
@@ -833,11 +834,11 @@ msgid_plural "%s files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/PluginsRow.php:104
+#: includes/Admin/PluginsRow.php:133
 msgid "FolderFolio can copy them across — added, never moved, and nothing is removed from where it is now."
 msgstr ""
 
-#: includes/Admin/PluginsRow.php:111
+#: includes/Admin/PluginsRow.php:140
 #: includes/Admin/Rail.php:984
 msgid "Review the import"
 msgstr ""
@@ -1017,7 +1018,7 @@ msgid "gallery"
 msgstr ""
 
 #: includes/Admin/Rail.php:894
-#: includes/Blocks/ElementorGalleryWidget.php:98
+#: includes/Blocks/ElementorGalleryWidget.php:110
 #: includes/Blocks/Gallery.php:225
 msgid "Gallery"
 msgstr ""
@@ -1422,7 +1423,7 @@ msgid "Size"
 msgstr ""
 
 #: includes/Admin/Rail.php:1138
-#: includes/Blocks/ElementorGalleryWidget.php:108
+#: includes/Blocks/ElementorGalleryWidget.php:120
 #: includes/Blocks/Gallery.php:200
 msgid "Folder"
 msgstr ""
@@ -1822,106 +1823,106 @@ msgstr ""
 msgid "Folder gallery"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:115
+#: includes/Blocks/ElementorGalleryWidget.php:127
 #: includes/Blocks/Gallery.php:198
 msgid "Choose folder"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:119
+#: includes/Blocks/ElementorGalleryWidget.php:131
 msgid "No folder you can see yet. Folders are made in the media library."
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:124
+#: includes/Blocks/ElementorGalleryWidget.php:136
 #: includes/Blocks/Gallery.php:201
 msgid "Include subfolders"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:130
+#: includes/Blocks/ElementorGalleryWidget.php:142
 #: includes/Blocks/Gallery.php:207
 msgid "Order by"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:134
+#: includes/Blocks/ElementorGalleryWidget.php:146
 #: includes/Blocks/Gallery.php:212
 msgid "Folder order"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:137
+#: includes/Blocks/ElementorGalleryWidget.php:149
 #: includes/Blocks/Gallery.php:210
 msgid "Title, A to Z"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:138
+#: includes/Blocks/ElementorGalleryWidget.php:150
 #: includes/Blocks/Gallery.php:211
 msgid "Media library order"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:139
+#: includes/Blocks/ElementorGalleryWidget.php:151
 #: includes/Blocks/Gallery.php:213
 msgid "Random"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:144
+#: includes/Blocks/ElementorGalleryWidget.php:156
 #: includes/Blocks/Gallery.php:214
 msgid "Maximum images"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:151
+#: includes/Blocks/ElementorGalleryWidget.php:163
 msgid "0 shows all of them."
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:155
+#: includes/Blocks/ElementorGalleryWidget.php:167
 #: includes/Blocks/Gallery.php:216
 msgid "Link to"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:159
+#: includes/Blocks/ElementorGalleryWidget.php:171
 #: includes/Blocks/Gallery.php:222
 msgid "Nothing"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:160
+#: includes/Blocks/ElementorGalleryWidget.php:172
 #: includes/Blocks/Gallery.php:223
 msgid "The image file"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:161
+#: includes/Blocks/ElementorGalleryWidget.php:173
 #: includes/Blocks/Gallery.php:224
 msgid "The attachment page"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:166
+#: includes/Blocks/ElementorGalleryWidget.php:178
 #: includes/Blocks/Gallery.php:217
 msgid "Expand on click"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:169
+#: includes/Blocks/ElementorGalleryWidget.php:181
 #: includes/Blocks/Gallery.php:218
 msgid "Uses the lightbox WordPress already ships, so the page stays free of extra scripts until someone clicks."
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:179
-#: includes/Blocks/ElementorGalleryWidget.php:184
+#: includes/Blocks/ElementorGalleryWidget.php:191
+#: includes/Blocks/ElementorGalleryWidget.php:196
 #: includes/Blocks/Gallery.php:202
 msgid "Layout"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:188
+#: includes/Blocks/ElementorGalleryWidget.php:200
 #: includes/Blocks/Gallery.php:203
 msgid "Grid"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:189
+#: includes/Blocks/ElementorGalleryWidget.php:201
 #: includes/Blocks/Gallery.php:204
 msgid "Masonry"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:194
+#: includes/Blocks/ElementorGalleryWidget.php:206
 #: includes/Blocks/Gallery.php:205
 msgid "Columns"
 msgstr ""
 
-#: includes/Blocks/ElementorGalleryWidget.php:203
+#: includes/Blocks/ElementorGalleryWidget.php:215
 #: includes/Blocks/Gallery.php:206
 msgid "Gap"
 msgstr ""
