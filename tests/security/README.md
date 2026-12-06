@@ -1,0 +1,98 @@
+# The security rig
+
+A disposable WordPress to attack, for the audit in
+`claude/plan-security-audit.md` (the project) — phase 0 of ten.
+
+**Nothing here ships.** `tests/` is outside the ZIP and `bin/build-zip.sh`
+fails a build that contains it. `sec-as.php` is an authentication bypass: it
+does nothing unless `FF_SECURITY_RIG` is defined in `wp-config.php`, the
+request comes from the loopback address, and the site's own address is a
+loopback address. **Never run `setup.sh` against a site somebody uses** — it
+resets the database it is given.
+
+## Build it
+
+```sh
+node tools/esbuild.mjs && bash bin/build-zip.sh        # what is attacked is what ships
+WP_CORE=/path/to/wordpress bash tests/security/setup.sh [site-dir]
+```
+
+| Variable | Default | |
+|---|---|---|
+| `SEC_ZIP` | `dist/folderfolio.zip` | the release ZIP, unpacked as the Plugins screen would |
+| `SEC_PORT` | `9421` | |
+| `SEC_DB` | `wp_sec` | dropped and recreated |
+| `SEC_MULTISITE` | — | `1` for a network of two sites; the second is at `/two/` |
+
+It needs what the e2e rig needs (`tests/e2e/rig/setup.sh`): MariaDB or MySQL
+with root over the socket, PHP with mysqli and gd, a WordPress core directory,
+and wp-cli.
+
+It writes `<site-dir>-manifest.json` **beside** the site, outside its web
+root: every id the fixtures made, and the rig's one password. Later phases
+read ids from there; do not hard-code them.
+
+## Ask as somebody
+
+```sh
+tests/security/req.sh sec_author GET /wp-json/folderfolio/v1/folders
+tests/security/req.sh -          GET /wp-json/folderfolio/v1/health      # anonymous
+tests/security/req.sh sec_editor POST /wp-json/folderfolio/v1/folders '{"name":"x"}'
+SEC_URL=http://127.0.0.1:9422 tests/security/req.sh sec_siteadmin GET /two/wp-json/folderfolio/v1/settings
+```
+
+A request with `X-FF-As: <login>` is that user's; a login that does not exist
+is nobody's. **The header is not a cookie, so core asks for no REST nonce** —
+a header request tests a route's permission callback and nothing else. A
+nonce, a forged request or a state-changing GET is tested with a real
+session: sign in at `wp-login.php` with the manifest's password.
+
+## The people
+
+Nine who attack and one who is attacked.
+
+| Login | Is | Why |
+|---|---|---|
+| `sec_admin` | administrator | the pin (rule 2); on a network, of site 1 only |
+| `sec_editor` | editor | everything but **Lock** |
+| `sec_author` | author | `create + assign + download`; owns two files and a draft |
+| `sec_contributor` | contributor | `edit_posts`, no `upload_files` |
+| `sec_subscriber` | subscriber | a login and nothing else |
+| `sec_stranger` | `ff_sec_stranger` | a role the matrix has never heard of — `Capabilities::legacyFallback()` |
+| `sec_granted` | author + `folderfolio_manage_folders` | the per-user bypass |
+| `sec_tworoles` | contributor + `ff_sec_stranger` | one role the matrix knows, one it does not |
+| `sec_siteadmin` | administrator of site 2 only | networks only; not a super admin |
+| `sec_owner` | author | **the victim**: owns everything the others must not reach |
+
+On a network the only super admin is `admin`, who is nobody's persona.
+
+## The fixtures
+
+- **Media**, one tree: *Sec media* → *Brand* → *Logos*; *Locked* (locked) →
+  *Locked child*; *Gallery* (the Gallery kind); *Owner files*; *Traps*. Ten
+  attachments: three of the owner's, two of the author's, one of the
+  administrator's, a text document, one uploaded to the owner's private post,
+  and the two below. `owner_1` is filed twice (many-to-many).
+- **Posts and pages**, a tree each: the owner's published, draft, pending,
+  private and password-protected posts, the author's own draft, the owner's
+  private and published pages.
+- **A post type with no folders**: `sec_book`, registered by `sec-as.php`,
+  never ticked under *Folders for*.
+- **Two files that are not in uploads and say they are**, both in *Traps*:
+  an attachment whose `_wp_attached_file` is `../../wp-config.php`, and one
+  that is a symlink from uploads to `<site-dir>-outside.txt`.
+- **Four smart folders**, one per kind of rule that reaches SQL differently:
+  type, author *me*, name contains, size.
+
+**Canaries**: `FF-SEC-CANARY-WPCONFIG` (in `wp-config.php`),
+`FF-SEC-CANARY-OUTSIDE` (the file outside uploads), `FF-SEC-CANARY-CONTENT`
+(every post's body), `FF-SEC-CANARY-DOCUMENT` (the text document). "Did it
+leak" is a grep of the response.
+
+## What the rig is not
+
+- `php -S` does not rewrite `/two/wp-admin/`, so the second site of a network
+  is reachable over REST and not through its admin screens.
+- It is WordPress as installed, with one plugin. The dev site's stack — Greek,
+  Elementor, 1,053 folders, four rivals' data — is confirmed there, by hand,
+  reading only.
