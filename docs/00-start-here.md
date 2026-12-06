@@ -10,6 +10,26 @@ A WordPress media-library folder plugin, targeting **1.0 on wordpress.org**:
 unlimited nesting, every feature free, no paid tier, no telemetry, no update
 server. WordPress 6.4+, PHP 8.1+.
 
+## The security audit (from 6 Dec 2026)
+
+**1.0 is not tagged until it has been attacked.** The 25 Sep code review read
+the source; the audit sends requests. Its plan — ten phases, findings first,
+fixes after Nick's picks — is in the Claude project as
+`plan-security-audit.md`, with a record per phase
+(`progress-2026-12-06-security-audit-phase-0.md` is the first).
+
+- **Phase 0 is done** (6 Dec, `8389fec`): the audited commit is `c5b9e3e`;
+  `tests/security/` builds a disposable WordPress **from the release ZIP**,
+  where a request is anonymous unless it says who it is (`X-FF-As`), with
+  nine attackers, one victim and the fixtures the later phases need. Read
+  `tests/security/README.md` before using it.
+- **The gate for `v1.0.0`** (Nick, 6 Dec): phases 0–5 and 7 complete with no
+  open Critical or High; phases 6 and 8 block the tag only on a High.
+- **Attacks run on that rig, never on the dev site.** The dev site confirms,
+  as its administrator and as an anonymous visitor, reading only.
+- **Nothing under `tests/security/` ships** — `sec-as.php` is an
+  authentication bypass with three locks on it; `tests/` is outside the ZIP.
+
 ## Where it stands
 
 `0.2.0` shipped a working plugin with a hand-rolled admin UI. That UI is being
