@@ -23,6 +23,17 @@ fixes after Nick's picks — is in the Claude project as
   where a request is anonymous unless it says who it is (`X-FF-As`), with
   nine attackers, one victim and the fixtures the later phases need. Read
   `tests/security/README.md` before using it.
+- **Phase 1 is done** (6–7 Dec, no code changed): Plugin Check, the security
+  sniffs with every ignore off, Semgrep, the dependency audits and a secrets
+  scan found nothing; three read-only reviewers reading the delta since the
+  25 Sep review found **one High, two Medium and ten Low**, seven of them
+  reproduced on the rig. **The High (S1) is open and blocks the tag**:
+  `FolderController::objectType()` reads the folder id from the route while
+  every handler reads `$request['id']`, which a body or query `id` overrides —
+  so permission is asked about one folder and the handler acts on another.
+  It is a regression from the 26 Sep fix for M1. The record, with every
+  request, is `progress-2026-12-06b-security-audit-phase-1.md` in the Claude
+  project. **Nothing is fixed until Nick picks.**
 - **The gate for `v1.0.0`** (Nick, 6 Dec): phases 0–5 and 7 complete with no
   open Critical or High; phases 6 and 8 block the tag only on a High.
 - **Attacks run on that rig, never on the dev site.** The dev site confirms,
