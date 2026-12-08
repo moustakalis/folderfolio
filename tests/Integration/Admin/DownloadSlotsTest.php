@@ -43,10 +43,21 @@ class DownloadSlotsTest extends WP_UnitTestCase
         $this->before = $this->lockFiles();
     }
 
-    /** @return list<string> */
+    /**
+     * This install's lock files in the real temporary directory — and only
+     * its own. Another suite running beside this one on the same machine has
+     * its own files there; removing those in tearDown took its locks from
+     * under it (seen: three WordPress versions run at once, and one's
+     * "busy" test was told the slots were free).
+     *
+     * @return list<string>
+     */
     private function lockFiles(): array
     {
-        return glob(get_temp_dir() . 'folderfolio-zip-*.lock') ?: [];
+        $install = new \ReflectionMethod(DownloadSlots::class, 'install');
+        $install->setAccessible(true);
+
+        return glob(get_temp_dir() . 'folderfolio-zip-' . $install->invoke(null) . '-*.lock') ?: [];
     }
 
     public function tearDown(): void
@@ -267,13 +278,14 @@ class DownloadSlotsTest extends WP_UnitTestCase
         $this->assertNull($slots->take(7));
         $slots->release();
 
-        $ours = array_values(array_diff($this->lockFiles(), $this->before, [$theirs]));
+        $ours = array_values(array_diff($this->lockFiles(), $this->before));
         $this->assertCount(1, $ours, 'A download leaves one of the install\'s files behind.');
 
         folderfolio_uninstall_lock_files();
 
         $this->assertFileDoesNotExist($ours[0]);
         $this->assertFileExists($theirs, 'Another install\'s file is not ours to remove.');
+        unlink($theirs);
     }
 
     /** @return array{0: int, 1: int} */
