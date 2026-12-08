@@ -54,9 +54,19 @@ FORBIDDEN='(^|/)(node_modules|vendor|tests|\.git|\.github|assets/src|src/|phpsta
 # `zipinfo -1` prints one name per line, whole. This used to read the fourth
 # column of `unzip -l`, which is the name only until the name has a space in
 # it — then the check saw the first word and missed the rest (review item #29).
-if zipinfo -1 "${ZIP_FILE}" | grep -Eq "${FORBIDDEN}"; then
+#
+# The names are read into a variable first, and searched there. As
+# `zipinfo … | grep -q` the check could pass on a ZIP it should have refused:
+# `grep -q` leaves at its first match, `zipinfo` is killed writing to a pipe
+# nobody reads, and under `pipefail` a killed `zipinfo` makes the pipeline
+# false — so a match read as "nothing found". Whether it happened was a race
+# between the two; on the Mac's Linux VM it did, on 8 Dec 2026, in the test
+# that plants `sec-as.php`. No check here ends a pipe in a quiet grep.
+NAMES="$(zipinfo -1 "${ZIP_FILE}")"
+
+if grep -Eq "${FORBIDDEN}" <<<"${NAMES}"; then
   echo "FATAL: development files found in ${ZIP_FILE}:" >&2
-  zipinfo -1 "${ZIP_FILE}" | grep -E "${FORBIDDEN}" >&2
+  grep -E "${FORBIDDEN}" <<<"${NAMES}" >&2
   exit 1
 fi
 
@@ -68,9 +78,9 @@ fi
 # The plugin itself never decides who the current user is.
 LOGINS='(^|/)(e2e-login|e2e-as|sec-as)\.php$'
 
-if zipinfo -1 "${ZIP_FILE}" | grep -Eq "${LOGINS}"; then
+if grep -Eq "${LOGINS}" <<<"${NAMES}"; then
   echo "FATAL: a test login is in ${ZIP_FILE}:" >&2
-  zipinfo -1 "${ZIP_FILE}" | grep -E "${LOGINS}" >&2
+  grep -E "${LOGINS}" <<<"${NAMES}" >&2
   exit 1
 fi
 

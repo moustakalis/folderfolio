@@ -68,7 +68,7 @@ expect() {
     return
   fi
 
-  if [ -n "${text}" ] && ! echo "${out}" | grep -qF -- "${text}"; then
+  if [ -n "${text}" ] && ! grep -qF -- "${text}" <<<"${out}"; then
     failures=$((failures + 1))
     echo "NOT OK  ${name}: stopped, but did not say \"${text}\""
     echo "${out}" | tail -5 | sed 's/^/        /'
@@ -88,11 +88,29 @@ base "${WORK}/clean"
 expect "a clean tree builds" pass "Created dist/folderfolio.zip" -- build "${WORK}/clean"
 
 cases=$((cases + 1))
-if zipinfo -1 "${WORK}/clean/dist/folderfolio.zip" 2>/dev/null | grep -q 'README\.md$'; then
+names="$(zipinfo -1 "${WORK}/clean/dist/folderfolio.zip" 2>/dev/null)"
+if [ -z "${names}" ] || grep -q 'README\.md$' <<<"${names}"; then
   failures=$((failures + 1))
-  echo "NOT OK  the repository's README.md is in the ZIP"
+  echo "NOT OK  the repository's README.md is in the ZIP, or the ZIP could not be read"
 else
   echo "ok      the repository's README.md is not in the ZIP"
+fi
+
+# A check written `producer | grep -q pattern` under `pipefail` can read a
+# match as a miss: grep leaves at the first match, the producer is killed on
+# the closed pipe, and the pipeline is false. It is a race, so no case here
+# can be made to lose it every time — the name check lost it on one machine
+# and never on another. What can be checked every time is that no such line
+# is written: the scripts search a variable instead.
+cases=$((cases + 1))
+quiet="$(grep -nE '[^|]\|[[:space:]]*grep[[:space:]]+(-[A-Za-z]+[[:space:]]+)*-[A-Za-z]*q' \
+  "${ROOT}/bin/build-zip.sh" "${ROOT}/bin/stage-plugin.sh" "${BASH_SOURCE[0]}" | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' || true)"
+if [ -n "${quiet}" ]; then
+  failures=$((failures + 1))
+  echo "NOT OK  a check ends a pipe in a quiet grep, which pipefail can turn into a pass:"
+  echo "${quiet}" | sed 's/^/        /'
+else
+  echo "ok      no check ends a pipe in a quiet grep"
 fi
 
 # ------------------------------------------------------------ a conflict copy
