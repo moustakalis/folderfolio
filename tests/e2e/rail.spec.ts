@@ -374,11 +374,19 @@ test.describe('the tree keyboard', () => {
         await page.keyboard.press('Enter');
         await expect(menu).toHaveCount(0);
 
-        const color = await page.evaluate(async () => {
-            const response = await window.wp.apiFetch({ path: '/folderfolio/v1/folders?object_type=attachment' });
-            return (response.data as any[]).find((n) => n.name === 'Brand')?.color ?? null;
-        });
-        expect(color).not.toBeNull();
+        // Asked until it is there. Enter closes the menu at once and sends the
+        // colour; the menu being gone says the key was handled, not that the
+        // server has answered. Read once, straight away, this was a race the
+        // test lost on a slow runner (CI, 8 Dec 2026 — passed on its retry),
+        // and loses every time with the write made 700 ms late.
+        await expect
+            .poll(() =>
+                page.evaluate(async () => {
+                    const response = await window.wp.apiFetch({ path: '/folderfolio/v1/folders?object_type=attachment' });
+                    return (response.data as any[]).find((n) => n.name === 'Brand')?.color ?? null;
+                })
+            )
+            .not.toBeNull();
 
         // Tabbing away closes the menu and leaves focus where it went.
         await more.focus();

@@ -144,8 +144,17 @@ test.describe('lock, pin and star', () => {
         await waitForTree(page, 'Marked');
         await expand(page, 'Marked');
 
+        // The reload waits for the server to have taken the lock. A click is
+        // done when the request has left, not when it has been answered:
+        // reloading straight after it read the tree before the lock was in
+        // it, whenever the write was slower than the reload — every time,
+        // with writes made 700 ms late (8 Dec 2026).
+        const taken = page.waitForResponse(
+            (response) => response.request().method() === 'POST' && /\/folders\/\d+\/lock/.test(response.url())
+        );
         await openMenu(page, 'Bravo');
         await page.getByRole('menuitemcheckbox', { name: 'Lock' }).click();
+        expect((await taken).ok()).toBe(true);
 
         await page.reload();
         await waitForTree(page, 'Marked');
