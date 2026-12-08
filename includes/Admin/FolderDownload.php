@@ -109,7 +109,23 @@ final class FolderDownload
         }
 
         $length = $manifest['length'];
-        [$start, $end] = $this->range($length, $manifest['etag']);
+        $range = self::range(
+            isset($_SERVER['HTTP_RANGE']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_RANGE'])) : '',
+            // An ETag or a date, compared byte for byte with our own ETag and never
+            // printed: sanitising it could only turn a match into a mismatch.
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+            isset($_SERVER['HTTP_IF_RANGE']) ? trim(wp_unslash((string) $_SERVER['HTTP_IF_RANGE'])) : '',
+            $length,
+            $manifest['etag']
+        );
+
+        if (null === $range) {
+            status_header(416);
+            header('Content-Range: bytes */' . $length);
+            exit;
+        }
+
+        [$start, $end] = $range;
 
         $this->prepareOutput();
 
@@ -173,21 +189,20 @@ final class FolderDownload
      * the folder changed since the first part was saved, so the whole new
      * archive is sent instead — the browser starts over, as it must.
      *
-     * @return array{0: int, 1: int}
+     * Pure, so the unit suite covers it: the headers are handed in.
+     *
+     * @param string $header  The `Range` header, or ''.
+     * @param string $ifRange The `If-Range` header, or ''.
+     * @return array{0: int, 1: int}|null First and last byte; null when the
+     *                                    range cannot be satisfied (a 416).
      */
-    private function range(int $length, string $etag): array
+    public static function range(string $header, string $ifRange, int $length, string $etag): ?array
     {
         $whole = [0, $length - 1];
-        $header = isset($_SERVER['HTTP_RANGE']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_RANGE'])) : '';
 
         if ('' === $header || 1 !== preg_match('/^bytes=(\d*)-(\d*)$/', trim($header), $m)) {
             return $whole;
         }
-
-        // An ETag or a date, compared byte for byte with our own ETag and never
-        // printed: sanitising it could only turn a match into a mismatch.
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-        $ifRange = isset($_SERVER['HTTP_IF_RANGE']) ? trim(wp_unslash((string) $_SERVER['HTTP_IF_RANGE'])) : '';
 
         if ('' !== $ifRange && $ifRange !== $etag) {
             return $whole;
@@ -198,7 +213,12 @@ final class FolderDownload
                 return $whole;
             }
 
-            // The last N bytes.
+            // The last N bytes — and the last none of them is no range at all
+            // (audit, R1: it was answered 206 with `bytes 17328-17327/17328`).
+            if (0 === (int) $m[2]) {
+                return null;
+            }
+
             return [max(0, $length - (int) $m[2]), $length - 1];
         }
 
@@ -206,9 +226,7 @@ final class FolderDownload
         $end = '' === $m[2] ? $length - 1 : min((int) $m[2], $length - 1);
 
         if ($start >= $length || $start > $end) {
-            status_header(416);
-            header('Content-Range: bytes */' . $length);
-            exit;
+            return null;
         }
 
         return [$start, $end];
