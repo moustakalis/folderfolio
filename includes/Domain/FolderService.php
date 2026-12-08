@@ -1575,6 +1575,16 @@ class FolderService
         }
 
         $ids = array_values(array_unique(array_map('intval', $attachmentIds)));
+
+        // Whose files, before which files: asked the other way round, the two
+        // refusals told someone who may not read an item whether it was in
+        // this folder (security audit S4).
+        $permitted = $this->guardAttachments($ids, (string) $folder['object_type']);
+
+        if (is_wp_error($permitted)) {
+            return $permitted;
+        }
+
         $current = $this->orderedAttachmentIds($folderId);
 
         if ($ids === [] || array_diff($ids, $current) !== []) {
@@ -1593,12 +1603,6 @@ class FolderService
                 __('The file they were dropped beside is not in this folder any more. Reload the page and try again.', 'folderfolio'),
                 ['status' => 400]
             );
-        }
-
-        $permitted = $this->guardAttachments($ids, (string) $folder['object_type']);
-
-        if (is_wp_error($permitted)) {
-            return $permitted;
         }
 
         // In the order they already had, whatever order they were selected in.

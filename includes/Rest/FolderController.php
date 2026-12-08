@@ -480,12 +480,24 @@ class FolderController
     /**
      * The folders one item is filed in. The id here is the item's — a file or,
      * since item 12, a post — so its type is the post's own, never a folder's.
+     *
+     * **And the item has to be one the person may read** (security audit S4,
+     * December 2026). Reaching a type's folders is not reading every item of
+     * that type: a Contributor sees the Posts tree, and core answers 403 when
+     * they ask for somebody else's draft or private post. This route told
+     * them which folder it was in — one id at a time, round the per-item
+     * check `/folders/{id}/attachments` has had since review L3. An id that
+     * names nothing is refused the same way, so the answer does not say which
+     * it was.
      */
     public function canReadItemFolders(WP_REST_Request $request): bool
     {
-        $type = get_post_type($this->routeId($request));
+        $id = $this->routeId($request);
+        $type = get_post_type($id);
 
-        return Capabilities::canUseFolders(is_string($type) ? $type : PostTypes::MEDIA);
+        return is_string($type)
+            && Capabilities::canUseFolders($type)
+            && current_user_can('read_post', $id);
     }
 
     /**
