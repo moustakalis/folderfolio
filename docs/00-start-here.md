@@ -27,13 +27,46 @@ fixes after Nick's picks — is in the Claude project as
   sniffs with every ignore off, Semgrep, the dependency audits and a secrets
   scan found nothing; three read-only reviewers reading the delta since the
   25 Sep review found **one High, two Medium and ten Low**, seven of them
-  reproduced on the rig. **The High (S1) is open and blocks the tag**:
-  `FolderController::objectType()` reads the folder id from the route while
-  every handler reads `$request['id']`, which a body or query `id` overrides —
-  so permission is asked about one folder and the handler acts on another.
-  It is a regression from the 26 Sep fix for M1. The record, with every
-  request, is `progress-2026-12-06b-security-audit-phase-1.md` in the Claude
-  project. **Nothing is fixed until Nick picks.**
+  reproduced on the rig. The record, with every request, is
+  `progress-2026-12-06b-security-audit-phase-1.md` in the Claude project.
+- **All thirteen are fixed** (8 Dec, Nick: "fix all of them"), a commit each,
+  every one with a test that was run failing with its fix taken out, and the
+  phase 1 requests sent again at a rig built from the fixed ZIP. The record
+  is `progress-2026-12-08-security-audit-fixes.md`. What each changed:
+  - **S1, S2 — the High.** A route's `{id}` is read with
+    `Rest\RouteId::routeId()`, by the permission check and by the handler,
+    and every `(?P<id>` route is registered through `$this->route()`, which
+    refuses a request that carries a second, different `id` (400). The tree
+    a request is about is worked out from **every** folder it names — a
+    marked list (`NAMES_FOLDERS`) included — and two trees in one request
+    is no tree. `RouteIdTest` walks the registered routes, so a new one is
+    covered without being added to a list.
+  - **S3.** A gallery reads each folder once and fifty at most
+    (`GalleryQuery::MAX_FOLDERS`); its cache key is a hash and expires.
+  - **S4.** An item's folders are for those who may read the item
+    (`read_post`); arranging files checks each file before saying whether it
+    is in the folder.
+  - **S5.** A folder with a locked folder anywhere inside it cannot be
+    moved without the Lock ability — what delete already did. **Left as it
+    is, on purpose:** a reorder that moves other folders past a locked one.
+    A lock holds a folder's name, parent and contents, not its place among
+    siblings (`a_reorder_may_move_others_past_a_locked_folder_but_not_move_it`).
+  - **S6.** A gallery does not show an image uploaded to a
+    password-protected post.
+  - **S7–S10, the importer.** Stop is read from the options table, not
+    through `get_option()` (see the traps); the batch lock is named for the
+    database *and* the prefix and a taken lock is waited for a second; a
+    source re-ordered mid-run starts the run again (three times at most,
+    then it ends with a reason); undo goes by the mark on the folder alone
+    and only on a folder that existed when the run finished.
+  - **S11.** The preview names the folders of yours that gain files, and
+    how many each — in the wizard and in `import preview`.
+  - **S12.** An uploaded export is stored as it is read
+    (`JsonSource::kept()`), assignments are capped at 500,000, and a run
+    keeps the first 200 unplaceable folders and the number of all of them.
+  - **S13.** A name carries no control characters: `Support\Plain::text()`
+    after `sanitize_text_field()` wherever a name is made, looked up or
+    brought in. Names stored before this are not rewritten.
 - **The gate for `v1.0.0`** (Nick, 6 Dec): phases 0–5 and 7 complete with no
   open Critical or High; phases 6 and 8 block the tag only on a High.
 - **Attacks run on that rig, never on the dev site.** The dev site confirms,
@@ -3316,6 +3349,39 @@ to the rows it means.
 commits** (its tables are DDL), so undo a network option after
 `parent::tear_down()`, not before. **A network shares one user's meta across
 every site** — anything per user that names a site's object is a user option.
+
+**`$request['id']` is not the route's `{id}`.** It is `get_param('id')`, and
+core's order is JSON body, POST body, query string, *then* the route — so a
+body or query `id` wins. The permission check read the route and fifteen
+handlers read the request: one folder was checked and another acted on (audit
+S1, the only High). In a controller, read `$this->routeId($request)` and
+register the route with `$this->route()`; `RouteIdTest` fails on anything else.
+
+**An option that does not exist is remembered as absent for the whole
+process** (`notoptions`), and `wp_cache_delete($name, 'options')` does not
+clear that. A flag that is *created* to signal something — the import's stop
+request — is never seen by a process that looked once before it existed. Read
+such a row with `$wpdb`, or keep the option always present (audit S7).
+
+**A MySQL named lock is the server's, not the database's.** Name it for the
+database and the prefix together (`Runner::lockName()`), not the prefix alone.
+
+**A Unicode collation gives a control character no weight**, so
+`"Clients\x1b[0m"` and `"Clients[0m"` are the same name to `findByName()` on
+`utf8mb4_unicode_520_ci` — and a test that goes through the database cannot
+tell whether a lookup cleaned its name. Assert on the value, not on the row
+found (three of S13's negative controls passed until they did).
+
+**A symlinked `vendor/` runs somebody else's code.** Composer's autoloader
+resolves `FolderFolio\` relative to where `vendor/` really is, so a working
+copy whose `vendor` is a link to another checkout's tests *that* checkout's
+`includes/`. A fix "passed" and three tests "failed" on code that was not
+being run. Copy `vendor/`, never link it.
+
+**The whole suite, not the tests near the change.** S4's fix moved a check
+ahead of another and a façade test two directories away expected the old
+order; the uninstall test reads every `folderfolio_…` constant as a stored
+key. Both were caught only when everything was run.
 
 **Anything added above the rail's search line takes height from the folder
 list.** On the narrow sheet (capped at 75dvh) Starred and Smart left it 31.8px
