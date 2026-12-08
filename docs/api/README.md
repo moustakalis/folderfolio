@@ -210,7 +210,10 @@ sort. Errors: `folderfolio_sort_scope`, `folderfolio_sort_order`.
 
 Puts files already in the folder at the `start` or `end`, or `before` / `after` the `$anchor`
 file; they keep their order among themselves. The folder's files sort becomes `custom`.
-Errors: `folderfolio_order_place`, `folderfolio_order_not_here`, `folderfolio_order_anchor`.
+Errors: `folderfolio_order_place`, `folderfolio_order_not_here`, `folderfolio_order_anchor`;
+and, asked first, `folderfolio_invalid_attachment` for a file that does not exist and
+`folderfolio_attachment_forbidden` for one the person may not edit — so "not here" is only
+ever said about a file they could have filed.
 
 ```php
 FolderFolio::orderFiles( $gallery->id, [ $cover ], 'start' );   // the cover first

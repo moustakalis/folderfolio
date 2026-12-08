@@ -174,7 +174,13 @@ class FacadeAlignmentTest extends WP_UnitTestCase
         $this->assertSame('custom', $this->node($folder->id)['sort_files']);
         $this->assertSame([[[$new, $old], $folder->id]], $this->heard['folderfolio_files_ordered']);
 
-        $this->assertSame('folderfolio_order_not_here', \FolderFolio::orderFiles($folder->id, [123456], 'end')->get_error_code());
+        // A file that exists and is filed somewhere else is "not here". One
+        // that does not exist is refused before that is asked — the same
+        // answer as one the person may not read, so the order of the two
+        // checks says nothing about what a folder holds (security audit S4).
+        $elsewhere = $this->image('elsewhere', '2026-02-01 10:00:00');
+        $this->assertSame('folderfolio_order_not_here', \FolderFolio::orderFiles($folder->id, [$elsewhere], 'end')->get_error_code());
+        $this->assertSame('folderfolio_invalid_attachment', \FolderFolio::orderFiles($folder->id, [123456], 'end')->get_error_code());
     }
 
     /** @test */
