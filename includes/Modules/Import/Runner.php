@@ -534,18 +534,31 @@ final class Runner
         // so removing a parent first would leave its children at the top level
         // and then fail to find them.
         //
-        // The run's own list, and every folder marked as made by this run —
-        // the list is saved once per batch, so a batch that was interrupted
-        // left folders it had made off it (review M6).
-        $created = $this->deepestFirst(array_values(array_unique([
-            ...$run->createdFolderIds,
-            ...$this->provenance->createdBy($run->id),
-        ])));
+        // Every folder marked as made by this run (review M6) — and no
+        // longer the run's own list of ids beside it. A list of ids says what
+        // a number named when it was written: a folder the import made, since
+        // deleted, leaves its id in the list, and on a database that hands
+        // ids out again that id can come to name a folder somebody made
+        // afterwards, which undo then deleted (security audit S10, December
+        // 2026). The mark is on the folder and goes when the folder goes.
+        //
+        // And a folder made after the run finished is not the run's, whatever
+        // is written on it: a mark left behind by a folder removed outside
+        // the plugin would otherwise be believed.
+        $created = $this->deepestFirst($this->provenance->createdBy($run->id));
 
         $run->warnings = [];
 
         foreach ($created as $folderId) {
-            $name = (string) ($this->folders->find($folderId)['name'] ?? '');
+            $row = $this->folders->find($folderId);
+            $name = (string) ($row['name'] ?? '');
+
+            if (
+                null === $row
+                || ('' !== $run->finishedAt && (string) ($row['created_at'] ?? '') > $run->finishedAt)
+            ) {
+                continue;
+            }
 
             if ([] !== $this->assignments->attachmentIdsForFolder($folderId)) {
                 // Somebody filed something here after the import. Keeping it

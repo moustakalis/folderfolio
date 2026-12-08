@@ -364,4 +364,64 @@ class ImportAuditTest extends WP_UnitTestCase
         $this->assertNotSame('', $run->error, 'and says why');
         $this->assertSame(3, $run->restarts);
     }
+
+    // --------------------------------------------------------------- S10
+
+    /**
+     * @test
+     *
+     * S10: undo deleted every folder on the run's stored list of ids, as
+     * well as every folder marked as the run's. A number on a list is not a
+     * folder: delete the imported folder, let the database hand the id out
+     * again, and the list names a folder somebody made afterwards.
+     */
+    public function undo_goes_by_the_mark_on_the_folder_not_by_a_list_of_ids(): void
+    {
+        ScriptedSource::$folders = $this->flat(3);
+        $runner = new Runner();
+        $runner->start(new ScriptedSource());
+        $this->assertSame(Run::DONE, $this->finish($runner)->status);
+
+        // A folder the import never made, whose id is on the run's list —
+        // what an id handed out twice looks like.
+        $mine = $this->folder('Mine');
+
+        $store = new RunStore();
+        $run = $store->current();
+        $this->assertInstanceOf(Run::class, $run);
+        $run->createdFolderIds[] = $mine;
+        $store->save($run);
+
+        $this->assertInstanceOf(Run::class, $runner->undo());
+        $this->assertSame(['Mine'], $this->names(), 'the import is undone and the folder that was never its own is kept');
+    }
+
+    /**
+     * @test
+     *
+     * S10: and a mark is believed only on a folder that existed when the
+     * run finished. A mark left behind by a folder removed outside the
+     * plugin, on an id handed out again, is on somebody else's folder.
+     */
+    public function undo_keeps_a_folder_made_after_the_run_whatever_is_written_on_it(): void
+    {
+        global $wpdb;
+
+        ScriptedSource::$folders = $this->flat(3);
+        $runner = new Runner();
+        $runner->start(new ScriptedSource());
+        $run = $this->finish($runner);
+
+        $later = $this->folder('Later');
+        (new Provenance())->record($later, $run->sourceKey, 999, $run->id);
+
+        $wpdb->update(
+            $wpdb->prefix . 'folderfolio_folders',
+            ['created_at' => gmdate('Y-m-d H:i:s', strtotime($run->finishedAt . ' UTC') + 3600)],
+            ['id' => $later]
+        );
+
+        $this->assertInstanceOf(Run::class, $runner->undo());
+        $this->assertSame(['Later'], $this->names());
+    }
 }
