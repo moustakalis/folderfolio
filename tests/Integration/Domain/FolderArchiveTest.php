@@ -181,6 +181,124 @@ class FolderArchiveTest extends WP_UnitTestCase
         $zip->close();
     }
 
+    /**
+     * Security audit, phase 4. `..` is one way out of uploads; these are the
+     * others a stored path can try. Each points at a real file that holds a
+     * marker, and the marker is in no byte of the archive.
+     */
+    public function test_no_stored_path_leads_out_of_uploads(): void
+    {
+        $outside = dirname(wp_get_upload_dir()['basedir']) . '/ff-zip-outside';
+        wp_mkdir_p($outside);
+        file_put_contents($outside . '/secret.jpg', 'FF-OUTSIDE-MARKER');
+        $this->made[] = $outside . '/secret.jpg';
+
+        $brand = $this->folder('Brand');
+        $kept = $this->file('kept.jpg', 'KEPT');
+        $ids = [$kept];
+
+        $stored = function (string $attached) use (&$ids): int {
+            $id = $this->file('trap-' . count($ids) . '.jpg', 'X');
+            update_post_meta($id, '_wp_attached_file', wp_slash($attached));
+            $ids[] = $id;
+
+            return $id;
+        };
+
+        // An absolute path is used as it is by get_attached_file().
+        $stored($outside . '/secret.jpg');
+        // Wrappers: under uploads they are only odd directory names.
+        $stored('php://filter/read=convert.base64-encode/resource=' . $outside . '/secret.jpg');
+        $stored('file://' . $outside . '/secret.jpg');
+        $stored('phar://' . $outside . '/secret.jpg/x');
+
+        // A link in uploads to the file, and a link in uploads to its directory.
+        $fileLink = $this->dir . '/link-to-file.jpg';
+        $dirLink = $this->dir . '/link-to-dir';
+
+        if (@symlink($outside . '/secret.jpg', $fileLink) && @symlink($outside, $dirLink)) {
+            $this->made[] = $fileLink;
+            $stored('ff-zip/link-to-file.jpg');
+            $stored('ff-zip/link-to-dir/secret.jpg');
+        }
+
+        // An image whose "original" is somewhere else.
+        $scaled = $this->file('scaled.jpg', 'SCALED');
+        update_post_meta($scaled, '_wp_attachment_metadata', [
+            'width' => 1,
+            'height' => 1,
+            'file' => 'ff-zip/scaled.jpg',
+            'original_image' => '../../ff-zip-outside/secret.jpg',
+            'sizes' => [],
+        ]);
+        $ids[] = $scaled;
+
+        $this->service->assignAttachments($brand, $ids);
+
+        $manifest = (new FolderArchive())->manifest($brand);
+
+        $bytes = '';
+        (new FolderArchive())->write($manifest, static function (string $chunk) use (&$bytes): void {
+            $bytes .= $chunk;
+        });
+
+        $this->assertStringNotContainsString('FF-OUTSIDE-MARKER', $bytes, 'the file outside uploads is in the archive');
+        $this->assertSame(1, $manifest['files'], 'one file is inside uploads, and one goes in');
+
+        $zip = $this->zip($manifest);
+        $this->assertSame(['Brand/', 'Brand/kept.jpg', 'Brand/not-included.txt'], $this->names($zip));
+        $this->assertStringNotContainsString('FF-OUTSIDE-MARKER', (string) $zip->getFromName('Brand/not-included.txt'));
+        $zip->close();
+
+        if (is_link($dirLink)) {
+            unlink($dirLink);
+        }
+    }
+
+    /**
+     * Security audit, phase 4: a file is measured when the download is
+     * planned and read when it is sent. Whatever happens to it in between,
+     * the stream is the length it promised or it stops.
+     */
+    public function test_a_file_that_changes_size_after_it_was_measured(): void
+    {
+        $brand = $this->folder('Brand');
+        $file = $this->file('changing.jpg', str_repeat('A', 5000));
+        $this->service->assignAttachments($brand, [$file]);
+
+        $archive = new FolderArchive();
+        $collect = static function (array $manifest) use ($archive): string {
+            $bytes = '';
+            $archive->write($manifest, static function (string $chunk) use (&$bytes): void {
+                $bytes .= $chunk;
+            });
+
+            return $bytes;
+        };
+
+        // Grown: the first 5,000 bytes go in and the length holds.
+        $manifest = $archive->manifest($brand);
+        file_put_contents($this->dir . '/changing.jpg', str_repeat('B', 9000));
+        $this->assertSame($manifest['length'], strlen($collect($manifest)));
+
+        // Shrunk: it stops, loudly, rather than send a short archive as whole.
+        clearstatcache();
+        $manifest = $archive->manifest($brand);
+        file_put_contents($this->dir . '/changing.jpg', 'tiny');
+
+        $sent = null;
+        $why = '';
+
+        try {
+            $sent = strlen($collect($manifest));
+        } catch (\RuntimeException $stopped) {
+            $why = $stopped->getMessage();
+        }
+
+        $this->assertNull($sent, 'a file shorter than it was measured was sent as if it were whole');
+        $this->assertStringContainsString('is shorter than it was', $why);
+    }
+
     public function test_the_original_upload_goes_in_rather_than_the_scaled_copy(): void
     {
         $brand = $this->folder('Brand');
