@@ -121,7 +121,7 @@ fixes after Nick's picks — is in the Claude project as
   - **A4, left on purpose** — 403 against 404 tells whether a folder id
     exists in another tree. Ids are sequential and say nothing else.
 - **Phase 3 is done** (8 Dec): injection and output. Nothing Critical, High
-  or Medium; **one Low and three Notes, not fixed — Nick picks**. The record
+  or Medium; **one Low and three Notes, all four fixed the same day**. The record
   is `progress-2026-12-08d-security-audit-phase-3.md`. What it left in the
   repo:
   - **`tests/Integration/Security/SqlCanaryTest`** (with `SqlText`, which
@@ -148,14 +148,20 @@ fixes after Nick's picks — is in the Claude project as
     query read, everything stored checked, undo counted. Not in CI (it
     needs real tables); run it after touching an importer.
   - `StartupFolderTest` — the redirect cannot be pointed at another site.
-  - Open: **Q1** `sort_order` on `POST /folders` and `PATCH /folders/{id}`
-    kills the request with a 500 (`'sanitize_callback' => 'intval'`: core
-    passes three arguments, PHP 8 refuses the third); **Q2** a list where a
-    word is expected is a PHP warning (`order` on `/folders/{id}/sort`,
-    `source` in an import route's body); **P1** a name may hold a
-    right-to-left override, so `‮gnp.exe` reads `exe.png`; **P2** a name
-    holding `%s` or `$&` garbles the sentence that mentions it
-    (`core/api.ts`, `fill()`). Q1 and Q2 are in `SqlCanaryTest::PENDING`.
+  - **Q1 and Q2, fixed** (`RequestShapesTest`) — `sort_order`'s `'intval'`
+    callback is gone (the `integer` type validates and casts); a folder's
+    `order` is declared a string or null; the import routes read their
+    source **from the address** (`ImportController::sourceKey()`), as a
+    folder route reads its id. The test also walks every registered route
+    for a callback core cannot call. `SqlCanaryTest::PENDING` is empty.
+  - **P1, fixed** — `Plain::text()` also takes out the nine characters that
+    turn the direction of the text after them (U+202A–202E, U+2066–2069).
+    The marks and the zero-width joiner stay (`PlainTest`).
+  - **P2, fixed** — `fill()` in `core/api.ts` fills every `%s` in one pass,
+    with a function for the value (`tests/js/core/fill.test.ts`).
+  - **A JSON `null` is "left out" to core's `required`.** The sort route
+    takes the empty string to clear an order; the rail has always sent
+    that. `docs/api` said `null`.
   - **Trap: a `sanitize_callback` that is a PHP built-in dies.** Core calls
     it with `( $value, $request, $key )`; `intval`, `trim`, `boolval` take
     fewer and PHP 8 throws. WordPress's own (`absint`,
