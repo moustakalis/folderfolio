@@ -128,10 +128,9 @@ class AuthorisationMatrixTest extends WP_UnitTestCase
      * @var array<string, array{0: string, 1: array<string, list<string>>}>
      */
     private const PENDING = [
-        // A1: the rail's preferences ask for the media library's capability,
-        // so somebody who reaches only the Posts tree is refused their own.
-        'GET /preferences' => ['A1', ['contributor' => ['attachment']]],
-        'POST /preferences' => ['A1', ['contributor' => ['attachment']]],
+        // Empty since A1 (the rail's preferences asked for the media
+        // library's capability) was fixed on 8 Dec 2026. An entry reads
+        // 'GET /route' => ['A9', ['contributor' => ['attachment']]].
     ];
 
     /** @var array<string, int> */

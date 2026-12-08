@@ -60,6 +60,25 @@ final class Capabilities
     }
 
     /**
+     * Use folders somewhere: any tree at all.
+     *
+     * For what belongs to the person rather than to a tree — the rail's width,
+     * whether it is open, their stars. Asking for the media library's
+     * capability there refused a Contributor their own rail on the Posts
+     * screen (security audit, A1).
+     */
+    public static function canUseAnyFolders(): bool
+    {
+        foreach (PostTypes::enabled() as $objectType) {
+            if (self::canUseFolders($objectType)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Rule 1: the type has folders, and this person can open its screen.
      */
     private static function reaches(string $objectType): bool

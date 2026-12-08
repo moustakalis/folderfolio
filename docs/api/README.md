@@ -538,7 +538,7 @@ permission is asked. Send the id once, in the path.
 | `GET` | `/settings` — the settings, as `FolderFolio::getSettings()` | `manage_options` |
 | `POST` | `/settings` — the keys to change, as `FolderFolio::updateSettings()` | `manage_options` |
 | `POST` | `/repair` — `{tool: rebuild-paths\|remove-orphans}` → `{fixed}` | `manage_options` |
-| `GET` | `/preferences` — the person's own rail: open, width, startup folder, stars | use |
+| `GET` | `/preferences` — the person's own rail: open, width, startup folder, stars. Theirs if they use folders anywhere, not only in the media library | use |
 | `POST` | `/preferences` — `{rail: {…}}`, the keys to change | use |
 | `GET` | `/health` — `{status, version, wordpress, php}` | `manage_options` |
 

@@ -73,7 +73,10 @@ final class PreferenceController
         // A logged-out request has no user meta to read or write, and
         // get_current_user_id() would be 0 — which is not "everyone", it is
         // nobody, and writing there would silently discard the value.
-        return is_user_logged_in() && Capabilities::canUseFolders();
+        //
+        // Any tree, not the media library's: these are the person's own, and
+        // the rail asks for them on every screen it is on.
+        return is_user_logged_in() && Capabilities::canUseAnyFolders();
     }
 
     public function read(): WP_REST_Response
