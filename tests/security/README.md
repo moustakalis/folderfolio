@@ -4,7 +4,9 @@ A disposable WordPress to attack, for the audit in
 `claude/plan-security-audit.md` (the project) — phase 0 of ten.
 
 **Nothing here ships.** `tests/` is outside the ZIP and `bin/build-zip.sh`
-fails a build that contains it. `sec-as.php` is an authentication bypass: it
+fails a build that contains it — and, since 8 Dec, one that contains
+`sec-as.php` under any path or any PHP that hooks `determine_current_user`
+under any name (`tests/build/zip-guards.sh` proves both). `sec-as.php` is an authentication bypass: it
 does nothing unless `FF_SECURITY_RIG` is defined in `wp-config.php`, the
 request comes from the loopback address, and the site's own address is a
 loopback address. **Never run `setup.sh` against a site somebody uses** — it

@@ -135,6 +135,14 @@ zips what it stages, and the end-to-end suite mounts the same staged directory
 — so the files the tests run against and the files that ship are the same files
 by construction.
 
+Both scripts check what they are given. The staging stops on any file that is
+not the plugin's by name or kind — an iCloud `Something 2.php`, a backup, a
+note left in `includes/`. The ZIP build also refuses untracked files (a
+release is what is committed; `FF_ALLOW_UNTRACKED=1` builds anyway), this
+`README.md`, and anything that signs a request in, which only the test rigs
+under `tests/` do. `bash tests/build/zip-guards.sh` plants each of those in a
+copy of the tree and expects the build to stop; CI runs it.
+
 ## Commands
 
 | | |

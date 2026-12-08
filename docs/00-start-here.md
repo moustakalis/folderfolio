@@ -67,6 +67,24 @@ fixes after Nick's picks — is in the Claude project as
   - **S13.** A name carries no control characters: `Support\Plain::text()`
     after `sanitize_text_field()` wherever a name is made, looked up or
     brought in. Names stored before this are not rewritten.
+- **Five of phase 1's Notes are closed too** (8 Dec, Nick: "yes"), a commit
+  each with its guard — hardening, none of them a way in:
+  - **Inline config** is printed with `ClientConfig::encode()`, which writes
+    `<`, `>` and `&` as escapes. No file under `Admin/` or `Blocks/` may call
+    a JSON encoder itself (`InlineJsonTest`).
+  - **Every shipped PHP file has the ABSPATH guard** before its first
+    declaration (`DirectAccessTest`); `Brand.php` and `Swatches.php` had none.
+  - **A gallery's upload refusal answers only somebody who holds Assign.** It
+    used to name the gallery to anyone whose upload reached WordPress.
+  - **The build** (see *Building and testing*): the staging checks every file
+    by name and kind; a release ZIP refuses untracked files, the repository's
+    `README.md`, and a test login by name or by what it does.
+    `tests/build/zip-guards.sh` plants each and expects the build to stop.
+  - **CI**: `permissions: contents: read`, and every action named by its
+    commit with the version beside it (`WorkflowTest`).
+  Left for their phases: the GET that files a new draft
+  (`post-new.php?folderfolio_folder=N`, phase 5) and the schema upgrade on
+  `admin_init`.
 - **The gate for `v1.0.0`** (Nick, 6 Dec): phases 0–5 and 7 complete with no
   open Critical or High; phases 6 and 8 block the tag only on a High.
 - **Attacks run on that rig, never on the dev site.** The dev site confirms,
@@ -2166,6 +2184,15 @@ allowlist lives in `bin/stage-plugin.sh`, which `bin/build-zip.sh` calls too,
 so the files the tests run against and the files that ship are the same files
 by construction.
 
+Since 8 Dec the allowlist is of files, not only of directories: the staging
+stops on a staged file whose name has anything but letters, digits, `_`, `-`,
+`.` and `/`, or whose kind the plugin does not have, or that is not PHP under
+`includes/`. The ZIP build also stops on untracked files under what it copies
+(`FF_ALLOW_UNTRACKED=1` to build anyway), on the repository's `README.md`
+(it no longer ships — `readme.txt` is the plugin's), and on a test login by
+name or by mechanism. `tests/build/zip-guards.sh` is the guard on the guards,
+and CI runs it after the real ZIP.
+
 ## Three rules that shaped most of the code
 
 1. **Nothing reloads the page.** Selecting a folder re-queries in place in both
@@ -3382,6 +3409,21 @@ being run. Copy `vendor/`, never link it.
 ahead of another and a façade test two directories away expected the old
 order; the uninstall test reads every `folderfolio_…` constant as a stored
 key. Both were caught only when everything was run.
+
+**iCloud makes conflict copies after you have looked.** `git am` replaced
+nine files on 8 Dec; a `find` for `* 2.*` straight afterwards was empty, and
+the copies — old versions, cloud-only, unreadable from the device shell —
+appeared within the hour, six of them in `includes/`. The build now refuses
+them (`bin/stage-plugin.sh`); look again before a release anyway, and delete
+them rather than move them (their content is the commit before).
+
+**`bin/build-zip.sh` refuses untracked files** under what it copies. A new
+file not committed yet: `FF_ALLOW_UNTRACKED=1 bash bin/build-zip.sh`.
+
+**An escape sequence does not survive every hop.** A test written through a
+tool call had `\u003C` turned into `<` on the way to the file, and then
+asserted that the output contained the very character it was meant to prove
+absent. Build such a needle from parts, or read the file back.
 
 **Anything added above the rail's search line takes height from the folder
 list.** On the narrow sheet (capped at 75dvh) Starred and Smart left it 31.8px
