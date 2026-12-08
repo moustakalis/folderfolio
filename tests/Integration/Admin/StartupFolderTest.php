@@ -168,6 +168,44 @@ class StartupFolderTest extends WP_UnitTestCase
         self::assertNull($this->destination());
     }
 
+    /**
+     * The redirect is built from the address the request came on (security
+     * audit, phase 3). Whatever that address says, the person is sent to this
+     * site and nowhere else, and nothing in it becomes a second header.
+     */
+    public function test_an_address_that_points_elsewhere_sends_nobody_elsewhere(): void
+    {
+        $folder = \FolderFolio::createFolder('Launch');
+        $this->siteStarts($folder->id);
+
+        $here = (string) wp_parse_url(admin_url(), PHP_URL_HOST);
+
+        foreach ([
+            '//evil.example/wp-admin/upload.php?mode=grid',
+            '///evil.example/wp-admin/upload.php',
+            '/\\evil.example/wp-admin/upload.php',
+            'https://evil.example/wp-admin/upload.php',
+            '/wp-admin/upload.php?mode=grid%0d%0aSet-Cookie:%20ff=1',
+            "/wp-admin/upload.php?mode=grid\r\nSet-Cookie: ff=1",
+            '/wp-admin/upload.php?next=javascript:alert(1)&x="><script>alert(1)</script>',
+            '/wp-admin/upload.php?redirect_to=//evil.example/',
+        ] as $address) {
+            $_SERVER['REQUEST_URI'] = $address;
+
+            $to = substr((string) $this->destination(), 4);
+
+            self::assertNotSame('', $to, $address);
+            self::assertDoesNotMatchRegularExpression('/[\r\n]/', $to, "{$address}: no second header");
+            self::assertStringNotContainsString('<', $to, $address);
+            self::assertStringNotContainsString('"', $to, $address);
+
+            $host = wp_parse_url($to, PHP_URL_HOST);
+
+            self::assertTrue(null === $host || $here === $host, "{$address} → {$to}: this site, or no host at all");
+            self::assertDoesNotMatchRegularExpression('#^[/\\\\]{2}#', $to, "{$address} → {$to}: not an address a browser reads as another site's");
+        }
+    }
+
     public function test_it_is_hooked_on_the_media_library_screen_only(): void
     {
         $startup = new StartupFolder();
