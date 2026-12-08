@@ -121,6 +121,38 @@ class GalleryQueryTest extends WP_UnitTestCase
 
     /**
      * @test
+     *
+     * Security audit S6. A password-protected post is `publish`, so the
+     * status test alone lets its images through — to a visitor who has not
+     * typed the password, and by the same rule to one who has: the gallery
+     * does not depend on who is looking.
+     */
+    public function a_gallery_does_not_publish_an_image_uploaded_to_a_password_protected_post(): void
+    {
+        $post = $this->factory->post->create(['post_status' => 'publish', 'post_password' => 'open sesame']);
+        $hidden = $this->attachment($post);
+        $visible = $this->publicImage();
+
+        \FolderFolio::assign([$hidden, $visible], $this->folder);
+
+        // The precondition: the status test alone would show it.
+        $this->assertTrue(is_post_publicly_viewable($hidden));
+
+        $gallery = fn (): array => array_map(
+            static fn ($found): int => $found->ID,
+            (new GalleryQuery())->attachments(['folderIds' => [$this->folder]])
+        );
+
+        wp_set_current_user(0);
+        $this->assertContains($visible, $gallery());
+        $this->assertNotContains($hidden, $gallery(), 'a visitor');
+
+        wp_set_current_user($this->factory->user->create(['role' => 'administrator']));
+        $this->assertNotContains($hidden, $gallery(), 'and the administrator sees the gallery the visitor gets');
+    }
+
+    /**
+     * @test
      */
     public function an_administrator_sees_the_same_gallery_a_visitor_does(): void
     {

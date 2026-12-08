@@ -21,10 +21,10 @@ if (!defined('ABSPATH')) {
  * can be tested directly, and the rules it has to keep are written where they
  * are enforced rather than in a template:
  *
- * - attachments only, `post_status = inherit`, and the query runs through
- *   WP_Query rather than SQL of ours, so core's own visibility rules — a
- *   private parent, a password-protected one — apply exactly as they do to any
- *   other query on the page.
+ * - attachments only, `post_status = inherit`, through WP_Query rather than
+ *   SQL of ours — **and then `publiclyViewable()`, because WP_Query alone
+ *   does not apply the rule**: an image uploaded to a private, draft or
+ *   password-protected post is not shown, whoever is looking.
  * - **Folders are not access control.** Putting a file in a folder does not
  *   make it private and never will. A gallery can only ever surface what the
  *   theme would surface anyway; that is a rule, not an implementation detail,
@@ -167,8 +167,32 @@ final class GalleryQuery
 
         return array_values(array_filter(
             $posts,
-            static fn (WP_Post $post): bool => is_post_publicly_viewable($post)
+            static fn (WP_Post $post): bool => is_post_publicly_viewable($post) && !self::behindAPassword($post)
         ));
+    }
+
+    /**
+     * Whether an image was uploaded to a post that asks for a password.
+     *
+     * A password-protected post's status is `publish`, so
+     * `is_post_publicly_viewable()` says yes — and this class's own comment
+     * said such a parent was respected, which it was not (security audit S6,
+     * December 2026). Core's `[gallery]` refuses the same image.
+     *
+     * The parent's password is read, not `post_password_required()`: that
+     * asks whether *this visitor* has typed it, and a gallery that differs by
+     * visitor is the thing the rule above exists to prevent — as well as one
+     * a page cache would then serve to everybody.
+     */
+    private static function behindAPassword(WP_Post $post): bool
+    {
+        if ('' !== (string) $post->post_password) {
+            return true;
+        }
+
+        $parent = $post->post_parent > 0 ? get_post($post->post_parent) : null;
+
+        return $parent instanceof WP_Post && '' !== (string) $parent->post_password;
     }
 
     /**
