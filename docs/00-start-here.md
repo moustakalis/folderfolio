@@ -3331,7 +3331,8 @@ from a terminal (`list`, `preview`, `run`, `resume`, `status`, `stop`,
 `undo`; a source key or an export file's path). Filing needs `--user=<login>`
 because each file is checked against a person; a CLI run has none. The
 container can run it: `php /tmp/wp-cli.phar --allow-root` in `~/wp-e2e`
-(fetch the phar from github.com/wp-cli/builds). **A WP-CLI option's
+(`bash bin/fetch-wp-cli.sh /tmp/wp-cli.phar` — one release, checked
+against its checksum; the pipeline and both rigs fetch it the same way). **A WP-CLI option's
 description is one `: ` line — a second `: ` line is read as synopsis**
 (`CliHelpTest`).
 
@@ -3424,6 +3425,22 @@ file not committed yet: `FF_ALLOW_UNTRACKED=1 bash bin/build-zip.sh`.
 tool call had `\u003C` turned into `<` on the way to the file, and then
 asserted that the output contained the very character it was meant to prove
 absent. Build such a needle from parts, or read the file back.
+
+**A browser test that clicks and then looks at the server is racing its own
+write.** A click is done when the request has left. Reading the folder back,
+or reloading, straight after it is green on a fast machine and red now and
+then on a slow runner — `rail.spec`'s keyboard menu failed that way in CI on
+8 Dec and passed on its retry; `marks.spec`'s lock had the same fault and had
+not failed yet. Wait for the answer (`page.waitForResponse`) or ask until it
+is there (`expect.poll`). **To find such a test, lose the race on purpose**:
+`E2E_SLOW_WRITES=700 … bash tests/e2e/rig/setup.sh`, then the suite with
+`--retries=0` — every write answers 700 ms late and the test fails every
+time. Do that before a release; it takes about 13 minutes.
+
+**`zipinfo … | grep -q` under `pipefail` can pass on a match.** `grep -q`
+leaves at the first match, the producer is killed on the closed pipe, and the
+pipeline is false. Search a variable (`grep -q … <<<"$names"`).
+`tests/build/zip-guards.sh` refuses the pattern in the build scripts.
 
 **Anything added above the rail's search line takes height from the folder
 list.** On the narrow sheet (capped at 75dvh) Starred and Smart left it 31.8px
