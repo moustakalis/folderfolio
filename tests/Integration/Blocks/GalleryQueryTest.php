@@ -222,4 +222,100 @@ class GalleryQueryTest extends WP_UnitTestCase
             ]))
         );
     }
+    /**
+     * How many queries a gallery sends to the folders' own tables.
+     *
+     * @param array<string, mixed> $attributes
+     */
+    private function folderQueries(array $attributes): int
+    {
+        // Each measurement from cold: the id list is cached by its folders.
+        wp_cache_flush();
+
+        $count = 0;
+        $counter = static function (string $sql) use (&$count): string {
+            if (str_contains($sql, 'folderfolio_')) {
+                $count++;
+            }
+
+            return $sql;
+        };
+
+        add_filter('query', $counter);
+        (new GalleryQuery())->attachments($attributes);
+        remove_filter('query', $counter);
+
+        return $count;
+    }
+
+    /**
+     * @test
+     *
+     * Security audit S3: the list of folders comes from post content, or from
+     * anyone who may edit a post through core's block-renderer route, and it
+     * was read as given — one folder named ten thousand times was ten
+     * thousand lookups, and held a PHP worker for 38 seconds.
+     */
+    public function a_folder_named_many_times_is_read_once(): void
+    {
+        $child = \FolderFolio::createFolder('Child', $this->folder);
+        $this->assertNotWPError($child);
+        \FolderFolio::assign([$this->publicImage()], $this->folder);
+        \FolderFolio::assign([$this->publicImage()], $child->id);
+
+        wp_set_current_user(0);
+
+        foreach ([['orderBy' => 'date'], ['orderBy' => 'folder'], ['orderBy' => 'folder', 'includeDescendants' => true]] as $shape) {
+            $once = $this->folderQueries($shape + ['folderIds' => [$this->folder]]);
+            $often = $this->folderQueries($shape + ['folderIds' => array_fill(0, 2000, $this->folder)]);
+
+            // The precondition: reading the folder costs something to repeat.
+            $this->assertGreaterThan(0, $once, wp_json_encode($shape));
+            $this->assertSame($once, $often, 'named 2,000 times, read as often as named once: ' . wp_json_encode($shape));
+        }
+
+        // And the gallery is the same gallery.
+        $ids = static fn (array $posts): array => array_map(static fn ($post): int => $post->ID, $posts);
+        $this->assertSame(
+            $ids((new GalleryQuery())->attachments(['folderIds' => [$this->folder], 'includeDescendants' => true])),
+            $ids((new GalleryQuery())->attachments(['folderIds' => array_fill(0, 2000, $this->folder), 'includeDescendants' => true]))
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function a_gallery_reads_at_most_fifty_folders(): void
+    {
+        $this->assertSame(50, GalleryQuery::MAX_FOLDERS);
+
+        // Each once, in the order given, junk dropped, and no more than fifty.
+        $this->assertSame([3, 1, 2], GalleryQuery::folderIds([3, '1', 3, 0, -4, 'x', [9], 2, 1]));
+        $this->assertSame(range(1, 50), GalleryQuery::folderIds(range(1, 400)));
+        $this->assertSame([], GalleryQuery::folderIds('7'));
+
+        // End to end: the fifty-first distinct folder is not read.
+        $folders = [];
+
+        for ($i = 1; $i <= 51; $i++) {
+            $folder = \FolderFolio::createFolder("Folder {$i}");
+            $this->assertNotWPError($folder);
+            $folders[] = $folder->id;
+        }
+
+        $first = $this->publicImage();
+        $last = $this->publicImage();
+        \FolderFolio::assign([$first], $folders[0]);
+        \FolderFolio::assign([$last], $folders[50]);
+
+        wp_set_current_user(0);
+
+        $found = array_map(
+            static fn ($post): int => $post->ID,
+            (new GalleryQuery())->attachments(['folderIds' => $folders])
+        );
+
+        $this->assertContains($first, $found);
+        $this->assertNotContains($last, $found);
+    }
 }

@@ -45,6 +45,27 @@ final class GalleryQuery
     public const MAX = 500;
 
     /**
+     * How many folders one gallery reads.
+     *
+     * Each folder is a query, and in folder order with subfolders it is one
+     * per subfolder. The list comes from post content — or from anyone who
+     * may edit a post, through core's block-renderer route — and nothing
+     * bounded it: the security audit of December 2026 (S3) held a PHP worker
+     * for 38 seconds with one folder id repeated ten thousand times, as a
+     * Contributor, on a tree of eight folders. A folder is read once however
+     * often it is named, and the fifty-first distinct folder is not read.
+     */
+    public const MAX_FOLDERS = 50;
+
+    /**
+     * How long a resolved id list is kept by a persistent object cache. The
+     * key already changes with every write to the folders, so this is not
+     * what keeps it fresh; it is what stops entries nobody will read again
+     * from staying for ever.
+     */
+    private const CACHE_SECONDS = DAY_IN_SECONDS;
+
+    /**
      * `folder` since tier 2 item 8: the order the folder shows its files in
      * the library — its positions when it is in Custom order, its own file
      * sort when it has one, newest first when it has neither.
@@ -170,17 +191,17 @@ final class GalleryQuery
      */
     private function attachmentIds(array $attributes, bool $inFolderOrder = false): array
     {
-        $folderIds = array_values(array_filter(array_map(
-            'intval',
-            is_array($attributes['folderIds'] ?? null) ? $attributes['folderIds'] : []
-        ), static fn (int $id): bool => $id > 0));
+        $folderIds = self::folderIds($attributes['folderIds'] ?? null);
 
         if ([] === $folderIds) {
             return [];
         }
 
         $descendants = (bool) ($attributes['includeDescendants'] ?? false);
-        $key = 'gallery:' . implode(',', $folderIds) . ':' . ($descendants ? '1' : '0')
+
+        // The list is hashed: at fifty ids the key is still short, but a key
+        // is not somewhere to put a string whose length a request chooses.
+        $key = 'gallery:' . md5(implode(',', $folderIds)) . ':' . ($descendants ? '1' : '0')
             . ($inFolderOrder ? ':ordered' : '')
             . ':' . wp_cache_get_last_changed('folderfolio');
 
@@ -207,8 +228,40 @@ final class GalleryQuery
 
         $ids = array_values(array_unique($ids));
 
-        wp_cache_set($key, $ids, 'folderfolio');
+        wp_cache_set($key, $ids, 'folderfolio', self::CACHE_SECONDS);
 
         return $ids;
+    }
+
+    /**
+     * The folders a gallery reads: positive ids, each once, in the order they
+     * were given, and no more than `MAX_FOLDERS` of them.
+     *
+     * Public and static because it is the whole of the rule, and the rule is
+     * worth being able to ask without a database.
+     *
+     * @return list<int>
+     */
+    public static function folderIds(mixed $given): array
+    {
+        if (!is_array($given)) {
+            return [];
+        }
+
+        $ids = [];
+
+        foreach ($given as $id) {
+            $id = is_scalar($id) ? (int) $id : 0;
+
+            if ($id > 0 && !isset($ids[$id])) {
+                $ids[$id] = true;
+
+                if (count($ids) === self::MAX_FOLDERS) {
+                    break;
+                }
+            }
+        }
+
+        return array_keys($ids);
     }
 }
