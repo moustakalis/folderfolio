@@ -146,6 +146,39 @@ composed, one decomposed) as the same name by Unicode form. That is its
 known answer on that folder: such a pair cannot arrive by upload, because
 WordPress takes the accent off a file's name.
 
+## Requests from somewhere else
+
+Phase 5: what a page on another site can make a signed-in person's browser
+do. These three use **real sessions** — they sign in at `wp-login.php` with
+the rig's password (read from the manifest, never printed) and send cookies.
+`X-FF-As` is not used: that header is the rig's own way in and says nothing
+about a browser. `rig.py` is what the two Python scripts share.
+
+```bash
+# Every route and both settings forms, with cookies and without the nonce a
+# foreign page cannot read — as JSON, as a form, as text/plain, as a GET that
+# says it is a POST, with a method override, with somebody else's nonce, from
+# another origin, as JSONP. After each sweep the plugin's whole state is
+# hashed again and has to be what it was. Exits 1 otherwise.
+tests/security/forgery.py /path/to/site
+tests/security/forgery.py /path/to/site --control   # then once with the real nonce; wrecks the fixtures
+
+# Every GET the plugin answers, as a plain GET, with the state hashed before
+# and after each: which reads write. What is known to is listed in the script
+# with its reason; anything else exits 1.
+tests/security/reads-that-write.py /path/to/site
+
+# A real Chromium, signed in as sec_author, opening pages served from another
+# site (localhost:9431 against the rig's 127.0.0.1): a link, a redirect, an
+# <img>, an <iframe>, fetch(), a form that posts itself. Says which of them
+# the browser sends cookies with, by what changed on the rig.
+node tests/security/cross-site.mjs /path/to/site     # from the repo's root
+```
+
+Rebuild the rig before `reads-that-write.py` if anything has listed a smart
+folder with a size rule: the size index is built once, and the script
+expects to see it built.
+
 ## What the rig is not
 
 - `php -S` does not rewrite `/two/wp-admin/`, so the second site of a network
