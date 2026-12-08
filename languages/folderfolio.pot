@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T08:40:32+00:00\n"
+"POT-Creation-Date: 2026-12-08T09:53:01+00:00\n"
 "Project-Id-Version: FolderFolio 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/moustakalis/folderfolio/issues\n"
 "X-Domain: folderfolio\n"
@@ -74,7 +74,7 @@ msgstr ""
 
 #: includes/Admin/FoldersColumn.php:183
 #: includes/Admin/MediaModalIntegration.php:179
-#: includes/Admin/PostFolders.php:129
+#: includes/Admin/PostFolders.php:130
 #: includes/Admin/Rail.php:300
 #: includes/Admin/Rail.php:828
 #: includes/Blocks/Gallery.php:175
@@ -865,35 +865,35 @@ msgstr ""
 msgid "Review the import"
 msgstr ""
 
-#: includes/Admin/PostFolders.php:130
+#: includes/Admin/PostFolders.php:131
 msgid "Not in any folder."
 msgstr ""
 
 #. translators: %s: a number of folders.
-#: includes/Admin/PostFolders.php:132
+#: includes/Admin/PostFolders.php:133
 #, php-format
 msgid "In %s folder."
 msgid_plural "In %s folders."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/PostFolders.php:133
+#: includes/Admin/PostFolders.php:134
 msgid "There are no folders here yet."
 msgstr ""
 
-#: includes/Admin/PostFolders.php:134
+#: includes/Admin/PostFolders.php:135
 msgid "Make one on the list screen"
 msgstr ""
 
-#: includes/Admin/PostFolders.php:135
+#: includes/Admin/PostFolders.php:136
 msgid "Manage folders"
 msgstr ""
 
-#: includes/Admin/PostFolders.php:136
+#: includes/Admin/PostFolders.php:137
 msgid "The folders could not be loaded."
 msgstr ""
 
-#: includes/Admin/PostFolders.php:137
+#: includes/Admin/PostFolders.php:138
 #: includes/Domain/FolderRepository.php:425
 msgid "The folder could not be changed."
 msgstr ""
