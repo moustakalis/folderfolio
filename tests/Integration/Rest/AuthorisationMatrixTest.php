@@ -375,7 +375,7 @@ class AuthorisationMatrixTest extends WP_UnitTestCase
      *
      * @return array<string, array{0: callable(array): array{path: string, params?: array<string, mixed>}, 1?: bool}>
      */
-    private static function requests(): array
+    public static function requests(): array
     {
         $image = [['field' => 'type', 'op' => 'is', 'value' => 'image']];
         $smart = static fn (array $f): string => '/smart/' . ($f['smart'] ?: 999999);
