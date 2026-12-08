@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T17:07:46+00:00\n"
+"POT-Creation-Date: 2026-12-08T21:10:37+00:00\n"
 "Project-Id-Version: FolderFolio 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/moustakalis/folderfolio/issues\n"
 "X-Domain: folderfolio\n"
@@ -2511,32 +2511,32 @@ msgstr ""
 msgid "“%1$s” was not imported: %2$s"
 msgstr ""
 
-#: includes/Modules/Import/Runner.php:468
+#: includes/Modules/Import/Runner.php:494
 msgid "The import stopped moving forward. Run it again to continue from where it stopped."
 msgstr ""
 
-#: includes/Modules/Import/Runner.php:479
+#: includes/Modules/Import/Runner.php:505
 msgid "There is no import to stop."
 msgstr ""
 
-#: includes/Modules/Import/Runner.php:516
+#: includes/Modules/Import/Runner.php:542
 msgid "There is no finished import to undo."
 msgstr ""
 
 #. translators: %s: folder name.
-#: includes/Modules/Import/Runner.php:573
+#: includes/Modules/Import/Runner.php:599
 #, php-format
 msgid "“%s” was kept: files were put in it after the import."
 msgstr ""
 
 #. translators: 1: folder name, 2: the reason.
-#: includes/Modules/Import/Runner.php:586
+#: includes/Modules/Import/Runner.php:612
 #, php-format
 msgid "“%1$s” was kept: %2$s"
 msgstr ""
 
 #. translators: 1: number of files, 2: gallery name.
-#: includes/Modules/Import/Runner.php:759
+#: includes/Modules/Import/Runner.php:785
 #, php-format
 msgid "%1$s file is not an image and was not filed into the gallery “%2$s”."
 msgid_plural "%1$s files are not images and were not filed into the gallery “%2$s”."
@@ -2544,7 +2544,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: folder name, 2: the reason.
-#: includes/Modules/Import/Runner.php:791
+#: includes/Modules/Import/Runner.php:817
 #, php-format
 msgid "Files for “%1$s” were not filed: %2$s"
 msgstr ""
