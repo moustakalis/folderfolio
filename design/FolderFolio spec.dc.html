@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/modernist-2695943b-5cae-44e2-aa2c-a939c29d8cec/styles.css">
+  <script src="_ds/modernist-2695943b-5cae-44e2-aa2c-a939c29d8cec/_ds_bundle.js"></script>
+  <script src="doc-page.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; }
+    a { color: #135e96; }
+    a:hover { color: #2271b1; }
+  </style>
+</helmet>
+
+<doc-page margin="0.72in">
+  <div slot="header" style="display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 2px solid #8c8f94; font-family: Archivo, system-ui, sans-serif; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #50575e">
+    <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#ec3013"></path><rect x="2" y="4" width="12" height="2" fill="#ec3013"></rect><rect x="2" y="4" width="2" height="11" fill="#ec3013"></rect><rect x="4" y="8" width="7" height="2" fill="#ec3013"></rect><rect x="6" y="16" width="12" height="2" fill="#ec3013"></rect><rect x="16" y="7" width="2" height="11" fill="#ec3013"></rect><rect x="9" y="12" width="7" height="2" fill="#ec3013"></rect></svg>
+    <span>FolderFolio — UI specification</span>
+    <span style="margin-left: auto">Draft, September 2026</span>
+  </div>
+
+  <div slot="footer" style="padding-top: 8px; border-top: 1px solid #dcdcde; font-family: Archivo, system-ui, sans-serif; font-size: 12px; color: #646970">Measurements are the design's; anything marked open is still a decision.</div>
+
+  <div style="font-family: Archivo, system-ui, sans-serif; color: #1d2327; font-size: 16px; line-height: 1.6">
+
+    <h1 style="font-size: 34px; font-weight: 800; letter-spacing: -0.025em; margin: 0 0 6px">UI specification</h1>
+    <p style="font-size: 16px; color: #50575e; margin: 0 0 18px">The written half of the thirteen-screen board. Every value here is drawn somewhere in <strong>FolderFolio UI.dc.html</strong>; the screen number is given so the two can be read side by side.</p>
+    <div style="height: 2px; background: #8c8f94; margin-bottom: 22px"></div>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">1 · Direction</h2>
+    <p style="margin: 0 0 10px">The plugin lives inside someone else's admin, so the chrome is WordPress: core's palette (#2271b1 selection and primary, #1d2327 menu, #50575e and #646970 secondary text, #8c8f94 and #dcdcde borders, #f0f0f1 ground, #f0f6fc selection wash, #d63638 destructive), WordPress's own control shapes, and the scheme the user picked. What FolderFolio contributes is type and geometry — Archivo, zero corner radius, flush-left labels, strong rules between sections — plus the mark, the banners and the wizard, which are the four places the identity is allowed to show.</p>
+    <p style="margin: 0 0 18px">There is nothing to sell, so the rail sells nothing: no badges, no locked rows, no activation redirect, no telemetry. The design consequence is that every pixel of a 300px rail can do work.</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">2 · Geometry — screens 02, 03</h2>
+    <table style="width: 100%; border-collapse: collapse; margin: 0 0 8px; font-size: 15.5px">
+      <thead>
+        <tr style="border-bottom: 2px solid #8c8f94">
+          <th style="text-align: left; padding: 6px 8px 6px 0; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Property</th>
+          <th style="text-align: left; padding: 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Value</th>
+          <th style="text-align: left; padding: 6px 0 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Why</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Rail width</td><td style="padding: 7px 8px">300px, resizable, collapsible</td><td style="padding: 7px 0 7px 8px; color: #50575e">Sibling of #wpbody-content, sticky, own scrollbar</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Row height</td><td style="padding: 7px 8px">36px</td><td style="padding: 7px 0 7px 8px; color: #50575e">Touch-safe, and it still breathes at depth 5</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Indent per level</td><td style="padding: 7px 8px">24px</td><td style="padding: 7px 0 7px 8px; color: #50575e">Leaves 132px for the name at depth 5</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Row padding</td><td style="padding: 7px 8px">12px left at depth 0, 10px right</td><td style="padding: 7px 0 7px 8px; color: #50575e">Indent adds to the left figure</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Switcher slot</td><td style="padding: 7px 8px">20 × 20px, always reserved</td><td style="padding: 7px 0 7px 8px; color: #50575e">Leaf titles line up with their siblings instead of jittering</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Guide lines</td><td style="padding: 7px 8px">1px, one per ancestor level, at 22px + 24n</td><td style="padding: 7px 0 7px 8px; color: #50575e">Lighter than section rules: #e6e6e8 light, #3c4145 dark</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Folder icon</td><td style="padding: 7px 8px">16px Lucide folder / folder-open, 2px stroke</td><td style="padding: 7px 0 7px 8px; color: #50575e">Open form only when the node is expanded</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Count tag</td><td style="padding: 7px 8px">11px tabular, 1px × 6px padding, square</td><td style="padding: 7px 0 7px 8px; color: #50575e">The market's rounded pill, minus the radius</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Media modal</td><td style="padding: 7px 8px">240px rail, 32px rows, 20px indent</td><td style="padding: 7px 0 7px 8px; color: #50575e">Toolbar collapses to one overflow button; count becomes plain text</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Block inspector</td><td style="padding: 7px 8px">268px, 32px rows, 20px indent, no count tag</td><td style="padding: 7px 0 7px 8px; color: #50575e">Scrolls at a 192px cap — six whole rows, never a half row</td></tr>
+      </tbody>
+    </table>
+    <p style="margin: 0 0 18px; color: #50575e; font-size: 15px">Virtualise the list. 24px was chosen over FileBird's 32px because the name, not the indent, is what the user reads; the guide lines carry the structure.</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">3 · The folder row, state by state — screen 02</h2>
+    <table style="width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15.5px">
+      <thead>
+        <tr style="border-bottom: 2px solid #8c8f94">
+          <th style="text-align: left; padding: 6px 8px 6px 0; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">State</th>
+          <th style="text-align: left; padding: 6px 0 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Treatment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Default</td><td style="padding: 7px 0 7px 8px">Ink on ground. Colour appears on the icon only.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Hover</td><td style="padding: 7px 0 7px 8px">#f6f7f7 wash. No border change, so nothing shifts.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Selected</td><td style="padding: 7px 0 7px 8px">#f0f6fc wash, 3px flush-left #2271b1 bar, bold name, filled count tag. Selection owns the row — which is why folder colour never does.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Keyboard focus</td><td style="padding: 7px 0 7px 8px">2px #2271b1 ring, inset so the rail edge cannot clip it.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Drag over</td><td style="padding: 7px 0 7px 8px">2px #2271b1 frame, not a fill — the row reads as a container. The tag previews the delta (+3).</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Renaming</td><td style="padding: 7px 0 7px 8px">Same row, same geometry, an input in place of the label.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Leaf</td><td style="padding: 7px 0 7px 8px">No chevron; the 20px slot remains.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Loading</td><td style="padding: 7px 0 7px 8px">Three ghost rows. No spinner.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Error</td><td style="padding: 7px 0 7px 8px">Framed block naming the endpoint that failed, with Retry.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">4 · Counts</h2>
+    <p style="margin: 0 0 10px">Every plugin tested showed 0 on a parent holding files in its children. Compute both figures; show inherited by default; make it a setting. In direct mode the tag shows the folder's own count with the subtree figure beside it in lighter ink (<strong>0 / 12</strong>) and a dashed border, so "none of its own" never renders as a bare zero. Mutation responses return the full counter map, so every badge refreshes from the response with no second request.</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">5 · Finding things — screens 03, 11</h2>
+    <p style="margin: 0 0 10px"><strong>Search</strong> is a separate control from create, and it flattens: typing replaces the tree with a result list, each row carrying the folder name over its full path in 11px, plus its count. No match gives one line naming the query. Competitors hide matching children inside collapsed parents; a flat list cannot.</p>
+    <p style="margin: 0 0 10px"><strong>Drill-down cards</strong> sit above the file grid, one per child folder, each a click target with its own count — so navigating to depth 4 is four large targets rather than four 36px rows, and a parent's count matters less because its children are on screen with theirs. In list mode the cards would fight the table, so they become a single 28px chip strip and the drilling happens in the Folders column.</p>
+    <p style="margin: 0 0 10px"><strong>Breadcrumb.</strong> Root and the current folder are never dropped; the parent is kept while it fits; everything else collapses into a 26 × 22px ellipsis button that lists the hidden levels, indented. The crumb therefore always answers "where am I" and "what is one level up".</p>
+    <p style="margin: 0 0 18px"><strong>URL state</strong> is <strong>?folderfolio_folder=</strong> plus replaceState, in both grid and list — already implemented, and the one thing all four competitors fail at. Arriving at a deep link cold must expand the tree to the selected folder and scroll it into view.</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">6 · The rail — screens 03, 04, 05</h2>
+    <p style="margin: 0 0 10px">Header: the word Folders and one primary button, New folder. Below it four labelled tools — Rename, Delete, Sort, More — disabled until a folder is selected, which is how the rail teaches that folders are objects. Then two fixed rows with live counts, <strong>All media</strong> and <strong>Unassigned</strong>, then search, then the tree, then a 32px footer carrying the folder total and Collapse.</p>
+    <p style="margin: 0 0 10px">Collapsed, the rail becomes a 28px tab with a reopen chevron and a vertical label; the native All-folders select keeps filtering available while the tree is away. The resize handle is a 5px strip on the rail's right edge.</p>
+    <p style="margin: 0 0 10px"><strong>Empty</strong> is one line and one action: "No folders yet. Every file is in Unassigned." Nothing else — there is nothing to sell, so it can be genuinely quiet.</p>
+    <p style="margin: 0 0 18px"><strong>Create and rename</strong> happen inline, in the row where the folder will live, with the parent named beside explicit Save and Cancel buttons. Enter saves, Escape cancels, and the buttons exist for people who do not know that. No modal, and no window.prompt().</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">7 · Destructive actions</h2>
+    <p style="margin: 0 0 18px">No confirm dialog. A delete happens immediately and a toast appears bottom-left of the content area — dark #1d2327 sheet, what happened in one sentence ("Deleted 'Events' — 3 files moved to Unassigned"), a 2px bar draining the 5-second window, and Undo. Hover pauses the bar; reduced motion replaces it with a numeral. The window is configurable in Settings. Never quietly rewrite what the user asked for: if something cannot happen, say so where it was attempted.</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">8 · Drag, drop and multi-folder</h2>
+    <p style="margin: 0 0 18px">Files drag onto folders; folder reordering and re-nesting stay menu actions. Drag <em>moves</em>; the bulk "Add to folder" control <em>adds</em> a membership, which is why its flyout uses checkboxes rather than radios and says so ("Adds a copy of the membership"). Drop targets are both the tree row and the drill-down card, with the same 2px frame. Every drag, rename and move is optimistic with rollback.</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">9 · Folder colours — screens 01, 11</h2>
+    <table style="width: 100%; border-collapse: collapse; margin: 0 0 8px; font-size: 15.5px">
+      <thead>
+        <tr style="border-bottom: 2px solid #8c8f94">
+          <th style="text-align: left; padding: 6px 8px 6px 0; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Name</th>
+          <th style="text-align: left; padding: 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Light rows</th>
+          <th style="text-align: left; padding: 6px 0 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Dark rows</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Slate</td><td style="padding: 6px 8px">#50575e</td><td style="padding: 6px 0 6px 8px">#c3c4c7</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Red</td><td style="padding: 6px 8px">#d63638</td><td style="padding: 6px 0 6px 8px">#f39a9b</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Clay</td><td style="padding: 6px 8px">#9e3526</td><td style="padding: 6px 0 6px 8px">#ff9784</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Ochre</td><td style="padding: 6px 8px">#8a6a12</td><td style="padding: 6px 0 6px 8px">#e0bb52</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Moss</td><td style="padding: 6px 8px">#008a20</td><td style="padding: 6px 0 6px 8px">#8fd9a0</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Teal</td><td style="padding: 6px 8px">#135e96</td><td style="padding: 6px 0 6px 8px">#9ec8d6</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Steel</td><td style="padding: 6px 8px">#2271b1</td><td style="padding: 6px 0 6px 8px">#9ec8e8</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Indigo</td><td style="padding: 6px 8px">#3858e9</td><td style="padding: 6px 0 6px 8px">#a9b7f5</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Plum</td><td style="padding: 6px 8px">#6d2a58</td><td style="padding: 6px 0 6px 8px">#d79bc2</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Ink</td><td style="padding: 6px 8px">#1d2327</td><td style="padding: 6px 0 6px 8px">#f0f0f1</td></tr>
+      </tbody>
+    </table>
+    <p style="margin: 0 0 18px; color: #50575e; font-size: 15px">Ten fixed swatches and a No colour option — no free hex picker, because a user-chosen colour cannot be guaranteed to survive eight admin schemes. Colour rides the 16px icon, never the row fill, and each swatch carries a lighter dark-scheme pair.</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">10 · Native toolbar controls — screens 06, 11</h2>
+    <p style="margin: 0 0 18px">Two controls inside WordPress's own media filter row, matching its control styling: an <strong>All folders</strong> select listing every folder indented with its count (it degrades to a plain indented select when scripts fail or the rail is collapsed), and an <strong>Add to folder</strong> bulk control. Paths are shown by indentation, not by concatenating names with slashes. The Sort menu drops from its own button, is 200px wide, and states its scope in its last row rather than in a tooltip.</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">11 · Migration — screen 07</h2>
+    <p style="margin: 0 0 10px">Detect in context: a 96px card in the rail, one sentence, <strong>Preview import</strong> and <strong>No, thanks</strong>, permanently dismissible, collapsing to a single line once declined. No licence wall and no telemetry checkboxes. Two questions are kept apart — which sources hold data, including plugins since deactivated, and which are worth offering right now.</p>
+    <p style="margin: 0 0 18px">Then four steps: <strong>detect</strong> (one row per source with a live count), <strong>preview</strong> (n created, n merged by name, n files added, n skipped and why — stated as "nothing has been written yet"), <strong>run</strong> (resumable, with a stop control), <strong>summary</strong> (what happened, what was skipped, and Undo this import). Imports add, never move, so nothing leaves a folder the user made; name collisions merge; per-folder provenance means a re-run reconciles rather than duplicating. No account, no licence, no telemetry, no gate.</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">12 · Settings — screen 08</h2>
+    <p style="margin: 0 0 10px">A top-level menu gated on <strong>manage_options</strong>, three tabs, no dark branded header and no Go Pro. Settings carries count mode, default sort, undo window, the colour set, and a roles matrix. Import is the wizard. Status is diagnostics: schema version, folder and assignment counts, deepest path, orphaned rows, whether the materialised paths are in step, and repair actions.</p>
+    <table style="width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15.5px">
+      <thead>
+        <tr style="border-bottom: 2px solid #8c8f94">
+          <th style="text-align: left; padding: 6px 8px 6px 0; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Role</th>
+          <th style="padding: 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Create</th>
+          <th style="padding: 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Rename</th>
+          <th style="padding: 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Delete</th>
+          <th style="padding: 6px 0 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Assign files</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Administrator</td><td style="padding: 6px 8px; text-align: center">yes</td><td style="padding: 6px 8px; text-align: center">yes</td><td style="padding: 6px 8px; text-align: center">yes</td><td style="padding: 6px 0 6px 8px; text-align: center">yes</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Editor</td><td style="padding: 6px 8px; text-align: center">yes</td><td style="padding: 6px 8px; text-align: center">yes</td><td style="padding: 6px 8px; text-align: center">yes</td><td style="padding: 6px 0 6px 8px; text-align: center">yes</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Author</td><td style="padding: 6px 8px; text-align: center">yes</td><td style="padding: 6px 8px; text-align: center">—</td><td style="padding: 6px 8px; text-align: center">—</td><td style="padding: 6px 0 6px 8px; text-align: center">yes</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Contributor</td><td style="padding: 6px 8px; text-align: center">—</td><td style="padding: 6px 8px; text-align: center">—</td><td style="padding: 6px 8px; text-align: center">—</td><td style="padding: 6px 0 6px 8px; text-align: center">yes</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Subscriber</td><td style="padding: 6px 8px; text-align: center">—</td><td style="padding: 6px 8px; text-align: center">—</td><td style="padding: 6px 8px; text-align: center">—</td><td style="padding: 6px 0 6px 8px; text-align: center">—</td></tr>
+      </tbody>
+    </table>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">13 · Gallery block — screen 09</h2>
+    <p style="margin: 0 0 18px">The inspector reuses the tree at 268px: 32px rows, 20px indent, no count tag, scrolling at a 192px cap, above Include subfolders, Columns, Order and Link to. The unconfigured block is a dashed placeholder with the mark, one sentence and Choose folder. The front-end grid is the one surface a non-editor sees, so it carries no class of ours that sets visual style, no plugin credit and no colour — the theme's heading, a figure and a grid. Grayscale is a spec-board device, not a front-end treatment: visitors see the photographs as they are.</p>
+
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">14 · wp.org assets — screen 12</h2>
+    <p style="margin: 0 0 10px">The directory listing is one of the four places the identity shows, so the banner is the poster statement: red as a full field, the wordmark flush left, a 2px rule, and the README's sentence unedited rather than a slogan. Two constraints govern it. Text stays inside the <strong>left 62%</strong>, because wp.org crops the banner's right edge on narrow viewports and repeats the plugin name above it anyway. And the copy must be <strong>display-grade</strong>: #f3f2f2 on #ec3013 is 3.76:1, which clears the 3:1 headline allowance but not the 4.5:1 floor for paragraph type — so 26px/700 on the 772 and 52px/700 on the 1544, never a regular-weight 19px line.</p>
+    <table style="width: 100%; border-collapse: collapse; margin: 0 0 8px; font-size: 15.5px">
+      <thead>
+        <tr style="border-bottom: 2px solid #8c8f94">
+          <th style="text-align: left; padding: 6px 8px 6px 0; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Asset</th>
+          <th style="text-align: left; padding: 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Size</th>
+          <th style="text-align: left; padding: 6px 0 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">banner-772x250.png</td><td style="padding: 7px 8px">772 × 250</td><td style="padding: 7px 0 7px 8px; color: #50575e">Mark at 44px, wordmark 40px/800, copy 26px/700</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">banner-1544x500.png</td><td style="padding: 7px 8px">1544 × 500</td><td style="padding: 7px 0 7px 8px; color: #50575e">Identical artwork at 2×: mark 88px, wordmark 80px, copy 52px/700</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">icon-128x128.png</td><td style="padding: 7px 8px">128 × 128</td><td style="padding: 7px 0 7px 8px; color: #50575e">Mark at 76px on the red field</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">icon-256x256.png</td><td style="padding: 7px 8px">256 × 256</td><td style="padding: 7px 0 7px 8px; color: #50575e">Mark at 152px on the red field</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Admin menu icon</td><td style="padding: 7px 8px">20 × 20, 40 × 40</td><td style="padding: 7px 0 7px 8px; color: #50575e">Monochrome, inheriting the scheme's icon colour — #a7aaad, #ffffff when current. Never red.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Block icon</td><td style="padding: 7px 8px">24 × 24</td><td style="padding: 7px 0 7px 8px; color: #50575e">Same mark in ink, so the block and the menu read as one product</td></tr>
+      </tbody>
+    </table>
+    <p style="margin: 0 0 18px; color: #50575e; font-size: 15px">The mark is two F’s: an upright one — lid, spine, arm — and the same F rotated 180° about the pair’s centre, whose lid becomes the base and whose spine becomes the right wall, so the folder is the volume the two letters enclose. A six-unit tab with a 45° chamfer sits on the lid. Seven shapes, all on whole units of a 20-unit grid with the diagonal running corner to corner, so the mark snaps to the pixel at 20px and needs no separate small-size drawing. The red field is the version that ships: on a directory page of white cards it is the only thing that will be remembered, and §6 allows the accent to run as a field exactly here.</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">15 · Admin schemes — screens 03, 04, 06</h2>
+    <table style="width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15.5px">
+      <thead>
+        <tr style="border-bottom: 2px solid #8c8f94">
+          <th style="text-align: left; padding: 6px 8px 6px 0; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Token</th>
+          <th style="text-align: left; padding: 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Fresh</th>
+          <th style="text-align: left; padding: 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Modern</th>
+          <th style="text-align: left; padding: 6px 0 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Midnight</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Selection, primary</td><td style="padding: 6px 8px">#2271b1</td><td style="padding: 6px 8px">#3858e9</td><td style="padding: 6px 0 6px 8px">#69a8bb</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Ink on selection</td><td style="padding: 6px 8px">#ffffff</td><td style="padding: 6px 8px">#ffffff</td><td style="padding: 6px 0 6px 8px">#1d2327</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Menu</td><td style="padding: 6px 8px">#1d2327</td><td style="padding: 6px 8px">#1e1e1e</td><td style="padding: 6px 0 6px 8px">#26292c</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Ground / panel</td><td style="padding: 6px 8px">#f0f0f1 / #fff</td><td style="padding: 6px 8px">#f0f0f1 / #fff</td><td style="padding: 6px 0 6px 8px">#32373c / #26292c</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Text, secondary</td><td style="padding: 6px 8px">#1d2327, #50575e</td><td style="padding: 6px 8px">#1d2327, #50575e</td><td style="padding: 6px 0 6px 8px">#f0f0f1, #d7dade</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Rules / guides</td><td style="padding: 6px 8px">#dcdcde / #e6e6e8</td><td style="padding: 6px 8px">#dcdcde / #e6e6e8</td><td style="padding: 6px 0 6px 8px">#4f5559 / #3c4145</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 6px 8px 6px 0">Selection wash</td><td style="padding: 6px 8px">#f0f6fc</td><td style="padding: 6px 8px">#f0f6fc</td><td style="padding: 6px 0 6px 8px">accent at 20%</td></tr>
+      </tbody>
+    </table>
+    <p style="margin: 0 0 18px; color: #50575e; font-size: 15px">Nothing in the rail may hard-code an ink, a rule or a field colour: the eight schemes are the reason. Text keeps 4.5:1 against whatever is behind it, and the accent is used at display size or as chrome, never for paragraph copy.</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">16 · Distance from v0.2.0 — screen 00</h2>
+    <table style="width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 15.5px">
+      <thead>
+        <tr style="border-bottom: 2px solid #8c8f94">
+          <th style="text-align: left; padding: 6px 8px 6px 0; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Today</th>
+          <th style="text-align: left; padding: 6px 0 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Specified</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Printed on all_admin_notices, moved into .wrap by positionPanel()</td><td style="padding: 7px 0 7px 8px">Rendered server-side as a sibling of #wpbody-content, sticky, full height</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Badge prints folder.children.length</td><td style="padding: 7px 0 7px 8px">Inherited file count by default, direct as a setting</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">window.prompt() to create, alert() on failure</td><td style="padding: 7px 0 7px 8px">Inline row with Save and Cancel; errors shown where they happened</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Chevron points down while children are collapsed</td><td style="padding: 7px 0 7px 8px">Chevron and folder form both follow expanded state</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">No fixed rows; clearing the filter only from the info bar</td><td style="padding: 7px 0 7px 8px">All media and Unassigned as first-class rows with live counts</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">"Filtering by folder #3"</td><td style="padding: 7px 0 7px 8px">Breadcrumb naming the path, with overflow behaviour</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">4px radius, #e8ecff / #3047a8 plugin palette</td><td style="padding: 7px 0 7px 8px">Zero radius; WordPress core's palette and the user's scheme</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">URL state via replaceState in both modes</td><td style="padding: 7px 0 7px 8px">Keep exactly as is, and say so in the README</td></tr>
+      </tbody>
+    </table>
+
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">17 · Keyboard</h2>
+    <p style="margin: 0 0 10px">The tree is a single tab stop — Tab reaches it, Tab leaves it, and the arrow keys move inside it, so a keyboard user never has to press Tab fourteen times to get past the rail. Focus is tracked separately from selection: moving focus does not re-filter the library, which is what makes arrow-key browsing usable. Selection happens on Enter.</p>
+    <table style="width: 100%; border-collapse: collapse; margin: 0 0 8px; font-size: 15.5px">
+      <thead>
+        <tr style="border-bottom: 2px solid #8c8f94">
+          <th style="text-align: left; padding: 6px 8px 6px 0; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Key</th>
+          <th style="text-align: left; padding: 6px 0 6px 8px; font-size: 14px; letter-spacing: 0.02em; font-weight: 700">Does</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Down / Up</td><td style="padding: 7px 0 7px 8px">Move focus to the next or previous <em>visible</em> row, crossing levels — collapsed children are skipped.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Right</td><td style="padding: 7px 0 7px 8px">Expand a collapsed folder; if already expanded, move to its first child.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Left</td><td style="padding: 7px 0 7px 8px">Collapse an expanded folder; if already collapsed, move to its parent.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Home / End</td><td style="padding: 7px 0 7px 8px">First row (All media) / last visible row.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Enter</td><td style="padding: 7px 0 7px 8px">Select the focused folder: filters the library, writes the URL, updates the breadcrumb.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Space</td><td style="padding: 7px 0 7px 8px">Toggle expand or collapse without selecting.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Type-ahead</td><td style="padding: 7px 0 7px 8px">Printable characters move focus to the next visible row whose name starts with the string typed within 1s. It does not open the search field — search is a control you must reach deliberately.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">F2</td><td style="padding: 7px 0 7px 8px">Rename in place. Enter saves, Escape cancels and returns focus to the row.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Delete</td><td style="padding: 7px 0 7px 8px">Delete, with the 5-second undo toast. No confirm dialog, so focus stays on the tree and the toast's Undo is reachable by Shift+Tab.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Escape</td><td style="padding: 7px 0 7px 8px">Cancel an inline row, close a menu, or clear the search field — in that order of precedence.</td></tr>
+        <tr style="border-bottom: 1px solid #dcdcde"><td style="padding: 7px 8px 7px 0">Asterisk</td><td style="padding: 7px 0 7px 8px">Expand every sibling at the focused row's level. Cheap to implement, and it is how a five-level tree gets audited quickly.</td></tr>
+      </tbody>
+    </table>
+    <p style="margin: 0 0 18px; color: #50575e; font-size: 15px">Roles: the rail is a <strong>tree</strong> of <strong>treeitem</strong> rows carrying aria-expanded, aria-level, aria-selected and aria-label (name plus count, so a screen reader hears "Brand, 12 files" rather than "Brand 12"). The focused row is the only one with tabindex="0". Selection changes announce through a polite live region; the undo toast is assertive, because it expires.</p>
+
+    <h2 style="font-size: 20px; font-weight: 800; margin: 0 0 8px">18 · Still open</h2>
+    <p style="margin: 0 0 6px">Two things the board does not settle:</p>
+    <ul style="margin: 0 0 10px; padding-left: 20px">
+      <li style="margin-bottom: 4px">The mark is drawn, chosen and in use everywhere — but it is a designer-adjacent construction of mine, not a designer’s. Worth a professional pass before wp.org, particularly the chamfer at 16px.</li>
+            <li style="margin-bottom: 4px">Whether the drill-down cards appear at all when a folder has no children, or the row of eyebrow text stands alone.</li>
+    </ul>
+  </div>
+</doc-page>
+</x-dc>
+</body>
+</html>

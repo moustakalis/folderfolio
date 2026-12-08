@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/modernist-2695943b-5cae-44e2-aa2c-a939c29d8cec/styles.css">
+  <script src="_ds/modernist-2695943b-5cae-44e2-aa2c-a939c29d8cec/_ds_bundle.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; }
+    a { color: #ae1800; }
+    a:hover { color: #ec3013; }
+    @keyframes ff-rise { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
+  </style>
+</helmet>
+
+<div style="display: flex; align-items: stretch; min-height: 100vh; background: #f3f2f2; color: #201e1d; font-family: Archivo, system-ui, sans-serif">
+
+  <nav style="width: 232px; flex: 0 0 232px; border-right: 2px solid rgba(32,30,29,0.4); padding: 24px 0 40px; position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; background: #f3f2f2">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 0 20px 16px">
+      <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#ec3013"></path><rect x="2" y="4" width="12" height="2" fill="#ec3013"></rect><rect x="2" y="4" width="2" height="11" fill="#ec3013"></rect><rect x="4" y="8" width="7" height="2" fill="#ec3013"></rect><rect x="6" y="16" width="12" height="2" fill="#ec3013"></rect><rect x="16" y="7" width="2" height="11" fill="#ec3013"></rect><rect x="9" y="12" width="7" height="2" fill="#ec3013"></rect></svg>
+      <div>
+        <div style="font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1">FolderFolio</div>
+        <div style="font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #7d7979">UI spec board</div>
+      </div>
+    </div>
+    <div style="height: 2px; background: rgba(32,30,29,0.4); margin: 0 0 12px"></div>
+    <sc-for list="{{ screens }}" as="s" hint-placeholder-count="6">
+      <div onClick="{{ s.go }}" style="display: flex; align-items: baseline; gap: 10px; padding: 9px 20px; cursor: pointer; border-left: 4px solid transparent; font-size: 13px; line-height: 1.3" style-hover="background: rgba(32,30,29,0.06)">
+        <span style="font-size: 10px; font-variant-numeric: tabular-nums; color: #9b9797; width: 14px; flex: 0 0 14px">{{ s.num }}</span>
+        <span>{{ s.label }}</span>
+      </div>
+    </sc-for>
+    <div style="height: 2px; background: rgba(32,30,29,0.4); margin: 12px 0"></div>
+    <div style="padding: 0 20px">
+      <div style="font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #7d7979; margin-bottom: 8px">Admin colour scheme</div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <sc-for list="{{ schemeOpts }}" as="o" hint-placeholder-count="3">
+          <div onClick="{{ o.go }}" style="display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; padding: 4px 0">
+            <span style="width: 12px; height: 12px; border: 1px solid rgba(32,30,29,0.4); background: {{ o.swatch }}"></span>
+            <span>{{ o.label }}</span>
+            <span style="margin-left: auto; color: #ec3013; font-weight: 700">{{ o.tick }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </nav>
+
+  <main style="flex: 1; min-width: 0; padding: 24px 28px 80px">
+    <header style="max-width: 900px; margin-bottom: 20px">
+      <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #ae1800; margin-bottom: 6px">{{ kicker }}</div>
+      <h2 style="font-size: 28px; margin: 0 0 8px; letter-spacing: -0.02em">{{ title }}</h2>
+      <p style="margin: 0; font-size: 14px; max-width: 70ch; color: #444141; text-wrap: pretty">{{ blurb }}</p>
+    </header>
+    <div style="height: 2px; background: rgba(32,30,29,0.4); margin-bottom: 24px"></div>
+
+    <sc-if value="{{ inShell }}" hint-placeholder-val="{{ true }}">
+      <div style="border: 1px solid #8c8f94; background: var(--canvas, #f0f0f1); overflow-x: auto; box-shadow: 0 3px 10px rgba(29,35,39,0.12); min-width: 0; --sel: {{ sel }}; --bar: {{ bar }}; --canvas: {{ canvas }}; --panel: {{ panel }}; --ink: {{ ink }}; --line: {{ line }}; --soft: {{ soft }}; --muted: {{ muted }}; --dim: {{ dim }}; --off: {{ off }}; --field: {{ field }}; --fieldLine: {{ fieldLine }}; --wash: {{ wash }}; --hover: {{ hover }}; --onSel: {{ onSel }}; --guide: {{ guide }}">
+
+        <div style="height: 32px; min-width: 1180px; background: var(--bar, #1d2327); color: #f0f0f1; display: flex; align-items: center; gap: 14px; padding: 0 12px; font-size: 12px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M8 20 12 4l4 16M9.5 14h5"></path></svg>
+          <span>Aperture Studio</span>
+          <span style="color: #c3c4c7">+ New</span>
+          <span style="margin-left: auto; color: #c3c4c7">Howdy, Ana</span>
+        </div>
+
+        <div style="display: flex; align-items: stretch; min-height: 620px; min-width: 1180px">
+          <div style="width: 160px; flex: 0 0 160px; background: var(--bar, #1d2327); color: #c3c4c7; font-size: 13px; padding: 8px 0">
+            <sc-for list="{{ adminMenu }}" as="m" hint-placeholder-count="7">
+              <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-left: 4px solid {{ m.mark }}; background: {{ m.bg }}; color: {{ m.fg }}; font-weight: {{ m.weight }}">
+                <span style="width: 16px; height: 16px; display: inline-flex; opacity: 0.85">
+                  <sc-if value="{{ m.isBrand }}" hint-placeholder-val="{{ false }}">
+                    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="currentColor"></path><rect x="2" y="4" width="12" height="2" fill="currentColor"></rect><rect x="2" y="4" width="2" height="11" fill="currentColor"></rect><rect x="4" y="8" width="7" height="2" fill="currentColor"></rect><rect x="6" y="16" width="12" height="2" fill="currentColor"></rect><rect x="16" y="7" width="2" height="11" fill="currentColor"></rect><rect x="9" y="12" width="7" height="2" fill="currentColor"></rect></svg>
+                  </sc-if>
+                  <sc-if value="{{ m.isLucide }}" hint-placeholder-val="{{ true }}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="{{ m.icon }}"></path></svg>
+                  </sc-if>
+                </span>
+                <span>{{ m.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ railOpen }}" hint-placeholder-val="{{ true }}">
+            <div style="width: 300px; flex: 0 0 300px; background: var(--panel, #ffffff); border-right: 2px solid #8c8f94; display: flex; flex-direction: column; position: relative">
+
+              <div style="display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px; border-bottom: 1px solid var(--line, #dcdcde)">
+                <span style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--ink, #1d2327)">Folders</span>
+                <button type="button" style="margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border: 0; background: var(--sel, #2271b1); color: #ffffff; font-family: Archivo, system-ui, sans-serif; font-weight: 700; font-size: 12px; cursor: pointer" style-hover="background: #135e96">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M12 5v14"></path></svg>
+                  New folder
+                </button>
+              </div>
+
+              <div style="display: flex; gap: 0; padding: 0; border-bottom: 1px solid var(--line, #dcdcde)">
+                <sc-for list="{{ railTools }}" as="t" hint-placeholder-count="4">
+                  <button type="button" title="{{ t.label }}" style="flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 6px; height: 34px; padding: 0 8px; background: transparent; border: 0; border-right: 1px solid var(--line, #dcdcde); font-family: Archivo, system-ui, sans-serif; font-size: 11.5px; color: {{ t.fg }}; cursor: {{ t.cursor }}" style-hover="background: var(--hover, #f6f7f7)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="{{ t.icon }}"></path></svg>
+                    {{ t.label }}
+                  </button>
+                </sc-for>
+              </div>
+
+              <div style="padding: 10px 12px 8px; border-bottom: 1px solid var(--line, #dcdcde)">
+                <sc-for list="{{ fixedRows }}" as="f" hint-placeholder-count="2">
+                  <div onClick="{{ f.go }}" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; cursor: pointer; background: {{ f.bg }}; box-shadow: {{ f.mark }}" style-hover="background: var(--hover, #f6f7f7)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" style="color: {{ f.iconFg }}" aria-hidden="true"><path d="{{ f.icon }}"></path></svg>
+                    <span style="font-size: 13px; font-weight: {{ f.weight }}; color: var(--ink, #1d2327)">{{ f.label }}</span>
+                    <span style="margin-left: auto; font-size: 11px; font-variant-numeric: tabular-nums; padding: 1px 6px; background: #f0f0f1; color: #50575e">{{ f.count }}</span>
+                  </div>
+                </sc-for>
+              </div>
+
+              <div style="padding: 10px 12px; border-bottom: 1px solid var(--line, #dcdcde)">
+                <div style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border: 1px solid var(--fieldLine, #8c8f94); background: var(--field, #ffffff)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--dim, #646970)" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                  <input value="{{ query }}" onChange="{{ onQuery }}" placeholder="Search folders" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-family: Archivo, system-ui, sans-serif; font-size: 13px; color: var(--ink, #1d2327)">
+                </div>
+              </div>
+
+              <div style="flex: 1; overflow-y: auto; padding: 6px 0 12px">
+                <sc-if value="{{ searching }}" hint-placeholder-val="{{ false }}">
+                  <div style="padding: 4px 12px 8px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim, #646970)">{{ resultLabel }}</div>
+                  <sc-for list="{{ results }}" as="r" hint-placeholder-count="3">
+                    <div style="display: flex; align-items: flex-start; gap: 8px; padding: 7px 12px; cursor: pointer" style-hover="background: var(--hover, #f6f7f7)">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#50575e" stroke-width="2" stroke-linecap="square" style="margin-top: 2px" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+                      <div style="min-width: 0">
+                        <div style="font-size: 13px; font-weight: 600; color: var(--ink, #1d2327)">{{ r.name }}</div>
+                        <div style="font-size: 11px; color: var(--dim, #646970); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.path }}</div>
+                      </div>
+                      <span style="margin-left: auto; font-size: 11px; font-variant-numeric: tabular-nums; padding: 1px 6px; background: #f0f0f1; color: #50575e">{{ r.count }}</span>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ noMatches }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding: 10px 12px; font-size: 13px; color: var(--muted, #50575e)">No folder matches <strong>{{ query }}</strong>.</div>
+                  </sc-if>
+                </sc-if>
+
+                <sc-if value="{{ browsing }}" hint-placeholder-val="{{ true }}">
+                  <sc-for list="{{ rows }}" as="row" hint-placeholder-count="8">
+                    <div style="position: relative; display: flex; align-items: center; gap: 6px; height: 36px; padding-right: 10px; padding-left: {{ row.pad }}px; cursor: pointer; background: {{ row.bg }}; box-shadow: {{ row.mark }}" style-hover="background: var(--hover, #f6f7f7)">
+                      <sc-for list="{{ row.guides }}" as="g" hint-placeholder-count="0">
+                        <span style="position: absolute; top: 0; bottom: 0; width: 1px; background: var(--guide, #e6e6e8); left: {{ g }}px"></span>
+                      </sc-for>
+                      <span onClick="{{ row.toggle }}" style="width: 20px; height: 20px; flex: 0 0 20px; display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 1">
+                        <sc-if value="{{ row.hasKids }}" hint-placeholder-val="{{ true }}">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#50575e" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="{{ row.chev }}"></path></svg>
+                        </sc-if>
+                      </span>
+                      <span onClick="{{ row.select }}" style="display: inline-flex; flex: 0 0 16px; position: relative; z-index: 1">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ row.color }}" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="{{ row.folderIcon }}"></path></svg>
+                      </span>
+                      <span onClick="{{ row.select }}" style="flex: 1; min-width: 0; font-size: 13px; font-weight: {{ row.weight }}; color: var(--ink, #1d2327); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; z-index: 1">{{ row.name }}</span>
+                      <span style="font-size: 11px; font-variant-numeric: tabular-nums; padding: 1px 6px; background: {{ row.pillBg }}; color: {{ row.pillFg }}; position: relative; z-index: 1">{{ row.count }}</span>
+                    </div>
+                  </sc-for>
+                </sc-if>
+              </div>
+
+              <div style="border-top: 1px solid var(--line, #dcdcde); display: flex; align-items: center; gap: 8px; padding: 0 8px; height: 32px; font-size: 11px; color: var(--dim, #646970)">
+                <span>{{ folderTotal }} folders</span>
+                <button type="button" onClick="{{ collapseRail }}" title="Collapse folders" style="margin-left: auto; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px; background: transparent; border: 1px solid var(--line, #dcdcde); font-family: Archivo, system-ui, sans-serif; font-size: 11px; color: #50575e; cursor: pointer" style-hover="background: var(--hover, #f6f7f7)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+                  Collapse
+                </button>
+              </div>
+
+              <div style="position: absolute; top: 0; right: -3px; bottom: 0; width: 5px; cursor: col-resize"></div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ railClosed }}" hint-placeholder-val="{{ false }}">
+            <div style="width: 28px; flex: 0 0 28px; background: var(--panel, #ffffff); border-right: 2px solid #8c8f94; display: flex; flex-direction: column; align-items: center; padding-top: 14px; gap: 10px">
+              <button type="button" onClick="{{ openRail }}" title="Show folders" style="width: 24px; height: 44px; border: 1px solid #8c8f94; background: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0" style-hover="background: var(--hover, #f6f7f7)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1d2327" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+              </button>
+              <div style="writing-mode: vertical-rl; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #646970">Folders</div>
+            </div>
+          </sc-if>
+
+          <div style="flex: 1; min-width: 0; padding: 12px 20px 28px; background: var(--canvas, #f0f0f1)">
+            <div style="display: flex; align-items: baseline; gap: 14px; margin-bottom: 4px">
+              <h1 style="font-size: 23px; font-weight: 400; margin: 0; letter-spacing: -0.01em; color: var(--ink, #1d2327)">Media Library</h1>
+              <button type="button" style="height: 28px; padding: 0 10px; background: transparent; border: 1px solid var(--sel, #2271b1); color: var(--sel, #2271b1); font-family: Archivo, system-ui, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer" style-hover="background: #f0f6fc">Add New Media File</button>
+            </div>
+
+            <sc-if value="{{ isLegacy }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; padding-top: 14px; font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+                <div style="width: 300px; flex: 0 0 300px">
+                  <div style="background: #ffffff; border: 1px solid #dcdcde; border-radius: 4px; padding: 12px; margin-bottom: 20px">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #dcdcde">
+                      <h3 style="margin: 0; font-size: 14px; font-weight: 600; color: #1d2327; font-family: inherit">Folders</h3>
+                      <div style="display: flex; gap: 6px">
+                        <span style="display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 8px; border: 1px solid #2271b1; border-radius: 3px; background: #f6f7f7; color: #2271b1; font-size: 13px">＋ New</span>
+                        <span style="display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 8px; border: 1px solid #2271b1; border-radius: 3px; background: #f6f7f7; color: #2271b1; font-size: 13px">⬆ Upload</span>
+                      </div>
+                    </div>
+                    <div style="margin-bottom: 12px">
+                      <div style="width: 100%; padding: 6px 8px; font-size: 13px; border: 1px solid #dcdcde; border-radius: 3px; color: #8c8f94; box-sizing: border-box">Search folders...</div>
+                    </div>
+                    <sc-for list="{{ legacyRows }}" as="l" hint-placeholder-count="3">
+                      <div style="display: flex; align-items: center; padding: 6px 8px 6px {{ l.padLeft }}px; border-radius: 3px; background: {{ l.bg }}; border-left: {{ l.edge }}">
+                        <span style="width: 20px; height: 20px; font-size: 16px; color: #50575e; display: inline-flex; align-items: center; justify-content: center">▾</span>
+                        <span style="flex: 1; font-size: 13px; color: #1d2327; margin-left: 4px">{{ l.name }}</span>
+                        <span style="font-size: 11px; color: #50575e; background: #f6f7f7; padding: 2px 6px; border-radius: 10px; margin-left: 8px">{{ l.count }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="margin-bottom: 16px; padding: 12px; background: #e8ecff; border: 1px solid #4059c7; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+                    <span style="font-size: 13px; color: #1d2327">Filtering by folder #3</span>
+                    <span style="display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid #2271b1; border-radius: 3px; background: #f6f7f7; color: #2271b1; font-size: 13px">Clear filter</span>
+                  </div>
+                  <div style="font-size: 11.5px; color: var(--muted, #50575e); font-family: Archivo, system-ui, sans-serif; text-wrap: pretty">Recreated from <strong>assets/src/core/admin.css</strong> and <strong>folder-tree.ts</strong>: 4px radius, #dcdcde borders, the #e8ecff / #3047a8 brand pair, 6px row padding and the 10px-radius badge, all as written. The two toggle glyphs stand in for Dashicons.</div>
+                </div>
+                <div style="flex: 1; min-width: 300px; font-family: Archivo, system-ui, sans-serif">
+                  <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim, #646970); margin-bottom: 10px">What the recreation exposes</div>
+                  <div style="border-top: 2px solid #8c8f94">
+                    <sc-for list="{{ legacyNotes }}" as="n" hint-placeholder-count="6">
+                      <div style="display: flex; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line, #dcdcde)">
+                        <div style="width: 240px; flex: 0 0 240px; font-size: 13px; font-weight: 700; color: var(--ink, #1d2327); text-wrap: pretty">{{ n.t }}</div>
+                        <div style="flex: 1; font-size: 12.5px; color: var(--muted, #50575e); text-wrap: pretty">{{ n.d }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="font-size: 11.5px; color: var(--muted, #50575e); margin-top: 12px; max-width: 70ch; text-wrap: pretty">What it gets right and screen 03 keeps: the URL already carries <strong>?folderfolio_folder=</strong> in both modes with replaceState, which is the one thing all four competitors fail at.</div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isModern }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; align-items: center; gap: 6px; padding: 8px 0 10px; font-size: 12px; color: #50575e; flex-wrap: wrap">
+              <sc-for list="{{ crumbs }}" as="c" hint-placeholder-count="4">
+                <span style="display: inline-flex; align-items: center; gap: 6px">
+                  <span style="color: {{ c.fg }}; font-weight: {{ c.weight }}; cursor: pointer" style-hover="color: #2271b1">{{ c.label }}</span>
+                  <span style="color: #8c8f94">{{ c.sep }}</span>
+                </span>
+              </sc-for>
+            </div>
+
+            <div style="height: 2px; background: #8c8f94; margin-bottom: 14px"></div>
+
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px">
+              <div style="display: flex; border: 1px solid #8c8f94; background: #ffffff">
+                <span style="width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; background: var(--sel, #2271b1); color: #ffffff">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
+                </span>
+                <span style="width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-left: 1px solid #8c8f94; color: #50575e">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+                </span>
+              </div>
+              <div style="height: 30px; border: 1px solid #8c8f94; background: #ffffff; display: inline-flex; align-items: center; padding: 0 8px; font-size: 12.5px; gap: 18px; color: #1d2327">All media items<span style="color: #646970">⌄</span></div>
+              <div style="height: 30px; border: 1px solid #8c8f94; background: #ffffff; display: inline-flex; align-items: center; padding: 0 8px; font-size: 12.5px; gap: 18px; color: #1d2327">All dates<span style="color: #646970">⌄</span></div>
+              <div style="height: 30px; border: 1px solid var(--sel, #2271b1); background: #ffffff; display: inline-flex; align-items: center; padding: 0 8px; font-size: 12.5px; gap: 10px; color: #1d2327; box-shadow: inset 0 0 0 1px var(--sel, #2271b1)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+                Brand / Logos / Primary<span style="color: #646970">⌄</span>
+              </div>
+              <div style="height: 30px; border: 1px solid #8c8f94; background: #ffffff; display: inline-flex; align-items: center; padding: 0 8px; font-size: 12.5px; color: #50575e">Add to folder</div>
+              <div style="margin-left: auto; height: 30px; border: 1px solid #8c8f94; background: #ffffff; display: inline-flex; align-items: center; padding: 0 8px; font-size: 12.5px; color: #8c8f94">Search media</div>
+            </div>
+
+            <sc-if value="{{ isGridView }}" hint-placeholder-val="{{ true }}">
+            <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim, #646970); margin-bottom: 8px">{{ cardsLabel }}</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; margin-bottom: 20px">
+              <sc-for list="{{ cards }}" as="k" hint-placeholder-count="3">
+                <div onClick="{{ k.go }}" style="border: 1px solid var(--line, #dcdcde); background: var(--panel, #ffffff); padding: 10px 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 1px 2px rgba(29,35,39,0.1)" style-hover="border-color: #2271b1">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ k.color }}" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+                  <span style="font-size: 14px; font-weight: 600; color: var(--ink, #1d2327)">{{ k.name }}</span>
+                  <span style="margin-left: auto; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted, #50575e)">{{ k.count }}</span>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim, #646970); margin-bottom: 8px">{{ filesLabel }}</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px">
+              <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="5">
+                <div style="border: 1px solid var(--line, #dcdcde); background: #ffffff">
+                  <div style="aspect-ratio: 1; overflow: hidden; background: #f0f0f1">
+                    <img src="assets/photo.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); object-position: {{ t.pos }}">
+                  </div>
+                  <div style="padding: 5px 7px; font-size: 11px; color: #50575e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.name }}</div>
+                </div>
+              </sc-for>
+            </div>
+            </sc-if>
+
+            <sc-if value="{{ isListView }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px">
+                <span style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim, #646970); margin-right: 4px">Folders here</span>
+                <sc-for list="{{ cards }}" as="k" hint-placeholder-count="2">
+                  <div onClick="{{ k.go }}" style="display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border: 1px solid var(--line, #dcdcde); background: var(--panel, #ffffff); cursor: pointer; font-size: 12.5px" style-hover="border-color: #2271b1">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ k.color }}" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+                    <span style="color: var(--ink, #1d2327)">{{ k.name }}</span>
+                    <span style="color: #646970; font-variant-numeric: tabular-nums">{{ k.count }}</span>
+                  </div>
+                </sc-for>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px">
+                <div style="height: 30px; border: 1px solid #8c8f94; background: #ffffff; display: inline-flex; align-items: center; padding: 0 8px; font-size: 12.5px; gap: 18px; color: var(--muted, #50575e)">Bulk actions<span style="color: #646970">⌄</span></div>
+                <div style="height: 30px; border: 1px solid var(--sel, #2271b1); background: #ffffff; display: inline-flex; align-items: center; padding: 0 8px; font-size: 12.5px; gap: 14px; color: #1d2327">Add to folder…<span style="color: #646970">⌄</span></div>
+                <button type="button" style="height: 30px; padding: 0 12px; border: 1px solid #8c8f94; background: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 12.5px; cursor: pointer" style-hover="background: var(--hover, #f6f7f7)">Apply</button>
+                <span style="font-size: 12px; color: var(--muted, #50575e)">3 selected</span>
+                <span style="margin-left: auto; font-size: 12px; color: var(--muted, #50575e)">5 items</span>
+              </div>
+
+              <table style="width: 100%; border-collapse: collapse; background: var(--panel, #ffffff); border: 1px solid var(--line, #dcdcde)">
+                <thead>
+                  <tr style="border-bottom: 2px solid #8c8f94">
+                    <th style="width: 30px; padding: 8px 10px"></th>
+                    <th style="text-align: left; padding: 8px 10px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink, #1d2327); font-weight: 700">File</th>
+                    <th style="text-align: left; padding: 8px 10px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sel, #2271b1); font-weight: 700">Folders</th>
+                    <th style="text-align: left; padding: 8px 10px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink, #1d2327); font-weight: 700">Author</th>
+                    <th style="text-align: left; padding: 8px 10px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink, #1d2327); font-weight: 700">Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <sc-for list="{{ listRows }}" as="r" hint-placeholder-count="5">
+                    <tr style="border-bottom: 1px solid var(--line, #f0f0f1)">
+                      <td style="padding: 8px 10px"><span style="display: block; width: 14px; height: 14px; border: 1px solid #8c8f94; background: #ffffff"></span></td>
+                      <td style="padding: 8px 10px">
+                        <div style="display: flex; align-items: center; gap: 10px">
+                          <span style="width: 32px; height: 32px; flex: 0 0 32px; overflow: hidden; background: #f0f0f1">
+                            <img src="assets/photo.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); object-position: {{ r.pos }}">
+                          </span>
+                          <span style="font-size: 13px; font-weight: 600; color: var(--ink, #1d2327)">{{ r.name }}</span>
+                        </div>
+                      </td>
+                      <td style="padding: 8px 10px; font-size: 12.5px; color: var(--muted, #50575e)">{{ r.folders }}</td>
+                      <td style="padding: 8px 10px; font-size: 12.5px; color: var(--muted, #50575e)">{{ r.author }}</td>
+                      <td style="padding: 8px 10px; font-size: 12.5px; color: var(--muted, #50575e)">{{ r.date }}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+              <div style="font-size: 11.5px; color: var(--muted, #50575e); margin-top: 10px; max-width: 70ch; text-wrap: pretty">List mode answers §9.4: cards would fight the table, so child folders become a single 28px chip strip and the drill-down happens in the Folders column, which is the only column FolderFolio adds. The URL carries <strong>?folderfolio_folder=3</strong> in both modes — no nonce, nothing else.</div>
+            </sc-if>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isRows }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start">
+        <div>
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 8px">Depth 1–5 · 24px per level · 300px rail</div>
+          <div style="width: 300px; border: 1px solid #dcdcde; background: #ffffff">
+            <sc-for list="{{ depthRows }}" as="row" hint-placeholder-count="5">
+              <div style="position: relative; display: flex; align-items: center; gap: 6px; height: 36px; padding-right: 10px; padding-left: {{ row.pad }}px; background: {{ row.bg }}; box-shadow: {{ row.mark }}">
+                <sc-for list="{{ row.guides }}" as="g" hint-placeholder-count="0">
+                  <span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #dcdcde; left: {{ g }}px"></span>
+                </sc-for>
+                <span style="width: 20px; height: 20px; flex: 0 0 20px; display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 1">
+                  <sc-if value="{{ row.hasKids }}" hint-placeholder-val="{{ true }}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#50575e" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="{{ row.chev }}"></path></svg>
+                  </sc-if>
+                </span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ row.color }}" stroke-width="2" stroke-linecap="square" style="position: relative; z-index: 1; flex: 0 0 16px" aria-hidden="true"><path d="{{ row.folderIcon }}"></path></svg>
+                <span style="flex: 1; min-width: 0; font-size: 13px; font-weight: {{ row.weight }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; z-index: 1">{{ row.name }}</span>
+                <span style="font-size: 11px; font-variant-numeric: tabular-nums; padding: 1px 6px; background: {{ row.pillBg }}; color: {{ row.pillFg }}; position: relative; z-index: 1">{{ row.count }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="width: 300px; font-size: 11.5px; color: #50575e; margin-top: 8px; text-wrap: pretty">At depth 5 the name still gets 132px: 12 + (24 × 4) indent, 20px switcher slot, 16px icon, 6px gaps, count tag and 10px padding. The switcher slot is reserved on leaves, so names never jitter.</div>
+        </div>
+
+        <div>
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 8px">States</div>
+          <div style="width: 300px; border: 1px solid #dcdcde; background: #ffffff">
+            <sc-for list="{{ stateRows }}" as="row" hint-placeholder-count="7">
+              <div style="border-bottom: 1px solid #f0f0f1">
+                <div style="font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #8c8f94; padding: 7px 10px 2px">{{ row.state }}</div>
+                <div style="position: relative; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 36px; background: {{ row.bg }}; box-shadow: {{ row.mark }}; outline: {{ row.ring }}; outline-offset: -2px">
+                  <span style="position: absolute; left: 22px; top: 0; bottom: 0; width: 1px; background: #dcdcde"></span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ row.color }}" stroke-width="2" stroke-linecap="square" style="position: relative; z-index: 1; flex: 0 0 16px" aria-hidden="true"><path d="{{ row.folderIcon }}"></path></svg>
+                  <span style="flex: 1; min-width: 0; font-size: 13px; font-weight: {{ row.weight }}; color: {{ row.fg }}; position: relative; z-index: 1">{{ row.name }}</span>
+                  <span style="font-size: 11px; font-variant-numeric: tabular-nums; padding: 1px 6px; background: {{ row.pillBg }}; color: {{ row.pillFg }}; position: relative; z-index: 1">{{ row.count }}</span>
+                </div>
+                <div style="font-size: 11.5px; color: #50575e; padding: 4px 10px 9px; text-wrap: pretty">{{ row.note }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 8px">Count modes · §9.2</div>
+          <div style="width: 300px; border: 1px solid #dcdcde; background: #ffffff; padding: 12px">
+            <div style="font-size: 12px; font-weight: 700; margin-bottom: 6px">Inherited (default)</div>
+            <div style="display: flex; align-items: center; gap: 6px; height: 36px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#50575e" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+              <span style="flex: 1; font-size: 13px">Brand</span>
+              <span style="font-size: 11px; padding: 1px 6px; background: #f0f0f1">12</span>
+            </div>
+            <div style="font-size: 11.5px; color: #50575e; margin-bottom: 14px">Own files 0, subtree 12. The tag counts the subtree, so a parent never reads 0 while holding files.</div>
+            <div style="height: 1px; background: #f0f0f1; margin-bottom: 12px"></div>
+            <div style="font-size: 12px; font-weight: 700; margin-bottom: 6px">Direct</div>
+            <div style="display: flex; align-items: center; gap: 6px; height: 36px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#50575e" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+              <span style="flex: 1; font-size: 13px">Brand</span>
+              <span style="font-size: 11px; padding: 1px 6px; background: #ffffff; border: 1px dashed #8c8f94; color: #50575e">0<span style="color: #8c8f94"> / 12</span></span>
+            </div>
+            <div style="font-size: 11.5px; color: #50575e">Direct mode keeps the subtree figure as a second, lighter number rather than showing a bare 0. The dashed tag marks "none of its own".</div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isBrand }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom: 30px">
+        <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 4px">Mark</div>
+        <div style="font-size: 13px; color: #50575e; margin-bottom: 14px; max-width: 80ch; text-wrap: pretty">One upright F &mdash; lid, spine, arm &mdash; and the same F rotated 180&deg; about the pair&rsquo;s own centre, so lid lands on base, spine on wall and arm on arm. S2 is centred in the box; S8 onwards sit one unit lower to make room for the tab, so their centre of rotation is one unit down with them. Only the upright half is authored; the twin is derived, which keeps every edge on a whole unit of the 20-grid and therefore on a device pixel at 20px. S9 to S11 test an angled tab: the blue-bordered cards. Sizes shown 84 / 40 / 24 / 20 / 16px, then reversed at 20px on the menu ground &mdash; the 20 and 16 are where a chamfer either holds or turns to mush.</div>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start">
+          <div style="border: 1px solid #dcdcde; background: #ffffff; width: 300px">
+            <div style="padding: 22px 24px; display: flex; align-items: center; gap: 20px; border-bottom: 1px solid #dcdcde">
+              <svg width="84" height="84" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="3" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="7" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="15" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="6" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="11" width="7" height="2" fill="#1d2327"></rect></svg>
+              <div>
+                <div style="font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1">S2</div>
+                <div style="font-size: 11.5px; color: #50575e; margin-top: 3px">Twins</div>
+              </div>
+            </div>
+            <div style="padding: 14px 24px; display: flex; align-items: flex-end; gap: 16px; border-bottom: 1px solid #dcdcde">
+              <svg width="40" height="40" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="3" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="7" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="15" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="6" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="11" width="7" height="2" fill="#1d2327"></rect></svg><svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="3" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="7" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="15" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="6" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="11" width="7" height="2" fill="#1d2327"></rect></svg><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="3" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="7" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="15" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="6" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="11" width="7" height="2" fill="#1d2327"></rect></svg><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="3" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="7" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="15" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="6" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="11" width="7" height="2" fill="#1d2327"></rect></svg>
+              <div style="background: #1d2327; padding: 6px; display: inline-flex; margin-left: auto"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="12" height="2" fill="#a7aaad"></rect><rect x="2" y="3" width="2" height="11" fill="#a7aaad"></rect><rect x="4" y="7" width="7" height="2" fill="#a7aaad"></rect><rect x="6" y="15" width="12" height="2" fill="#a7aaad"></rect><rect x="16" y="6" width="2" height="11" fill="#a7aaad"></rect><rect x="9" y="11" width="7" height="2" fill="#a7aaad"></rect></svg></div>
+            </div>
+            <div style="padding: 13px 24px 17px; font-size: 11.5px; color: #50575e; text-wrap: pretty">Three shapes per F, six in all. Nothing but the two letters: the folder is the volume they enclose, and the mark is exactly rotationally symmetric.</div>
+          </div>
+          <div style="border: 1px solid #dcdcde; background: #ffffff; width: 300px">
+            <div style="padding: 22px 24px; display: flex; align-items: center; gap: 20px; border-bottom: 1px solid #dcdcde">
+              <svg width="84" height="84" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg>
+              <div>
+                <div style="font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1">S8</div>
+                <div style="font-size: 11.5px; color: #50575e; margin-top: 3px">Tabbed</div>
+              </div>
+            </div>
+            <div style="padding: 14px 24px; display: flex; align-items: flex-end; gap: 16px; border-bottom: 1px solid #dcdcde">
+              <svg width="40" height="40" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg><svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg>
+              <div style="background: #1d2327; padding: 6px; display: inline-flex; margin-left: auto"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="2" fill="#a7aaad"></rect><rect x="2" y="4" width="12" height="2" fill="#a7aaad"></rect><rect x="2" y="4" width="2" height="11" fill="#a7aaad"></rect><rect x="4" y="8" width="7" height="2" fill="#a7aaad"></rect><rect x="6" y="16" width="12" height="2" fill="#a7aaad"></rect><rect x="16" y="7" width="2" height="11" fill="#a7aaad"></rect><rect x="9" y="12" width="7" height="2" fill="#a7aaad"></rect></svg></div>
+            </div>
+            <div style="padding: 13px 24px 17px; font-size: 11.5px; color: #50575e; text-wrap: pretty">S2 with one addition: a six-unit tab sitting directly on the lid and flush with the spine, so the upper left is one continuous stepped silhouette rather than a bar with something floating above it. That shape is what a folder is recognised by, so the mark reads folder before it reads letters. The whole drawing sits one unit lower than S2, which keeps two units of margin top and bottom. What it costs is the exact rotational symmetry: the tab has no twin, and giving it one would close the top-right corner and cost the F instead.</div>
+          </div>
+
+          <div style="border: 1px solid #2271b1; background: #ffffff; width: 300px">
+            <div style="padding: 22px 24px; display: flex; align-items: center; gap: 20px; border-bottom: 1px solid #dcdcde">
+              <svg width="84" height="84" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#1d2327"></path><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg>
+              <div>
+                <div style="font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1">S9</div>
+                <div style="font-size: 11.5px; color: #50575e; margin-top: 3px">Chamfer, 45°</div>
+              </div>
+            </div>
+            <div style="padding: 14px 24px; display: flex; align-items: flex-end; gap: 16px; border-bottom: 1px solid #dcdcde">
+              <svg width="40" height="40" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#1d2327"></path><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg><svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#1d2327"></path><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#1d2327"></path><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#1d2327"></path><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg>
+              <div style="background: #1d2327; padding: 6px; display: inline-flex; margin-left: auto"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#a7aaad"></path><rect x="2" y="4" width="12" height="2" fill="#a7aaad"></rect><rect x="2" y="4" width="2" height="11" fill="#a7aaad"></rect><rect x="4" y="8" width="7" height="2" fill="#a7aaad"></rect><rect x="6" y="16" width="12" height="2" fill="#a7aaad"></rect><rect x="16" y="7" width="2" height="11" fill="#a7aaad"></rect><rect x="9" y="12" width="7" height="2" fill="#a7aaad"></rect></svg></div>
+            </div>
+            <div style="padding: 13px 24px 17px; font-size: 11.5px; color: #50575e; text-wrap: pretty">A two-unit cut at exactly 45&deg;, so the diagonal runs corner to corner through whole units and stays crisp at 20px. Smallest change that reads as a real folder tab. <strong>Chosen &mdash; this is the mark used everywhere else on the board and in the spec.</strong></div>
+          </div>
+          <div style="border: 1px solid #2271b1; background: #ffffff; width: 300px">
+            <div style="padding: 22px 24px; display: flex; align-items: center; gap: 20px; border-bottom: 1px solid #dcdcde">
+              <svg width="84" height="84" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H5L9 4H2Z" fill="#1d2327"></path><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg>
+              <div>
+                <div style="font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1">S10</div>
+                <div style="font-size: 11.5px; color: #50575e; margin-top: 3px">Rake, per your sketch</div>
+              </div>
+            </div>
+            <div style="padding: 14px 24px; display: flex; align-items: flex-end; gap: 16px; border-bottom: 1px solid #dcdcde">
+              <svg width="40" height="40" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H5L9 4H2Z" fill="#1d2327"></path><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg><svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H5L9 4H2Z" fill="#1d2327"></path><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H5L9 4H2Z" fill="#1d2327"></path><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H5L9 4H2Z" fill="#1d2327"></path><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg>
+              <div style="background: #1d2327; padding: 6px; display: inline-flex; margin-left: auto"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H5L9 4H2Z" fill="#a7aaad"></path><rect x="2" y="4" width="12" height="2" fill="#a7aaad"></rect><rect x="2" y="4" width="2" height="11" fill="#a7aaad"></rect><rect x="4" y="8" width="7" height="2" fill="#a7aaad"></rect><rect x="6" y="16" width="12" height="2" fill="#a7aaad"></rect><rect x="16" y="7" width="2" height="11" fill="#a7aaad"></rect><rect x="9" y="12" width="7" height="2" fill="#a7aaad"></rect></svg></div>
+            </div>
+            <div style="padding: 13px 24px 17px; font-size: 11.5px; color: #50575e; text-wrap: pretty">The shallower cut you drew &mdash; four units across, two down. More graphic and more obviously a tab at large sizes; the 26&deg; angle does not land on the pixel diagonal, so it softens first as the mark gets small.</div>
+          </div>
+          <div style="border: 1px solid #2271b1; background: #ffffff; width: 300px">
+            <div style="padding: 22px 24px; display: flex; align-items: center; gap: 20px; border-bottom: 1px solid #dcdcde">
+              <svg width="84" height="84" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H14V6H2Z" fill="#1d2327"></path><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg>
+              <div>
+                <div style="font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1">S11</div>
+                <div style="font-size: 11.5px; color: #50575e; margin-top: 3px">Tab and lid as one</div>
+              </div>
+            </div>
+            <div style="padding: 14px 24px; display: flex; align-items: flex-end; gap: 16px; border-bottom: 1px solid #dcdcde">
+              <svg width="40" height="40" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H14V6H2Z" fill="#1d2327"></path><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg><svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H14V6H2Z" fill="#1d2327"></path><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H14V6H2Z" fill="#1d2327"></path><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H14V6H2Z" fill="#1d2327"></path><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg>
+              <div style="background: #1d2327; padding: 6px; display: inline-flex; margin-left: auto"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H14V6H2Z" fill="#a7aaad"></path><rect x="2" y="4" width="2" height="11" fill="#a7aaad"></rect><rect x="4" y="8" width="7" height="2" fill="#a7aaad"></rect><rect x="6" y="16" width="12" height="2" fill="#a7aaad"></rect><rect x="16" y="7" width="2" height="11" fill="#a7aaad"></rect><rect x="9" y="12" width="7" height="2" fill="#a7aaad"></rect></svg></div>
+            </div>
+            <div style="padding: 13px 24px 17px; font-size: 11.5px; color: #50575e; text-wrap: pretty">Tab and lid drawn as a single chamfered shape, which is what your sketch shows: the angle is a shoulder in the lid rather than a cut in a separate bar. One fewer shape, and the folder read is strongest here &mdash; but the upper F now needs the arm to carry it.</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; gap: 20px; flex-wrap: wrap">
+          <div style="border: 1px solid #dcdcde; background: #1d2327; width: 300px">
+            <div style="padding: 8px 10px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #a7aaad">In the admin menu, 20px — S9</div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-left: 4px solid #2271b1; background: rgba(255,255,255,0.08)">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#ffffff"></path><rect x="2" y="4" width="12" height="2" fill="#ffffff"></rect><rect x="2" y="4" width="2" height="11" fill="#ffffff"></rect><rect x="4" y="8" width="7" height="2" fill="#ffffff"></rect><rect x="6" y="16" width="12" height="2" fill="#ffffff"></rect><rect x="16" y="7" width="2" height="11" fill="#ffffff"></rect><rect x="9" y="12" width="7" height="2" fill="#ffffff"></rect></svg>
+              <span style="font-size: 13px; color: #ffffff; font-weight: 700">FolderFolio</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#a7aaad"></path><rect x="2" y="4" width="12" height="2" fill="#a7aaad"></rect><rect x="2" y="4" width="2" height="11" fill="#a7aaad"></rect><rect x="4" y="8" width="7" height="2" fill="#a7aaad"></rect><rect x="6" y="16" width="12" height="2" fill="#a7aaad"></rect><rect x="16" y="7" width="2" height="11" fill="#a7aaad"></rect><rect x="9" y="12" width="7" height="2" fill="#a7aaad"></rect></svg>
+              <span style="font-size: 13px; color: #c3c4c7">FolderFolio</span>
+            </div>
+            <div style="padding: 6px 10px 10px; font-size: 10.5px; color: #a7aaad">Current item, then at rest</div>
+          </div>
+
+          <div style="border: 1px solid #dcdcde; background: #ffffff; padding: 18px 20px; width: 300px">
+            <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 12px">Wordmark lockup — S9</div>
+            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px">
+              <svg width="40" height="40" viewBox="0 0 20 20" style="margin-left: -4px" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#1d2327"></path><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg>
+              <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.035em; line-height: 1">FolderFolio</div>
+            </div>
+            <div style="font-size: 11.5px; color: #50575e; margin-top: 12px; text-wrap: pretty">Stacked, so the mark&rsquo;s spine and the wordmark&rsquo;s F share one left edge.</div>
+          </div>
+
+          <div style="border: 1px solid #dcdcde; background: #ffffff; padding: 18px 20px; width: 300px">
+            <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 12px">On the red field — S9</div>
+            <div style="width: 128px; height: 128px; background: #ec3013; display: flex; align-items: center; justify-content: center">
+              <svg width="76" height="76" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#f3f2f2"></path><rect x="2" y="4" width="12" height="2" fill="#f3f2f2"></rect><rect x="2" y="4" width="2" height="11" fill="#f3f2f2"></rect><rect x="4" y="8" width="7" height="2" fill="#f3f2f2"></rect><rect x="6" y="16" width="12" height="2" fill="#f3f2f2"></rect><rect x="16" y="7" width="2" height="11" fill="#f3f2f2"></rect><rect x="9" y="12" width="7" height="2" fill="#f3f2f2"></rect></svg>
+            </div>
+            <div style="font-size: 11.5px; color: #50575e; margin-top: 12px; text-wrap: pretty">Directory icons only &mdash; in the admin menu the mark takes the scheme&rsquo;s icon colour, never red.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start">
+        <div style="border: 1px solid #dcdcde; background: #ffffff; padding: 24px; width: 420px">
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 14px">Folder colours · 10 swatches</div>
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px">
+            <sc-for list="{{ swatches }}" as="w" hint-placeholder-count="10">
+              <div>
+                <div style="height: 40px; background: {{ w.hex }}"></div>
+                <div style="font-size: 9.5px; color: #646970; margin-top: 3px; letter-spacing: 0.04em">{{ w.name }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; gap: 10px">
+            <div style="flex: 1; background: #ffffff; border: 1px solid #dcdcde; padding: 8px">
+              <div style="font-size: 10px; color: #646970; margin-bottom: 6px">On light rows</div>
+              <sc-for list="{{ swatches }}" as="w" hint-placeholder-count="10">
+                <div style="display: flex; align-items: center; gap: 6px; height: 22px">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ w.hex }}" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+                  <span style="font-size: 11.5px; color: #1d2327">{{ w.name }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="flex: 1; background: #32373c; border: 1px solid #50575e; padding: 8px">
+              <div style="font-size: 10px; color: #8c8f94; margin-bottom: 6px">On dark rows</div>
+              <sc-for list="{{ swatches }}" as="w" hint-placeholder-count="10">
+                <div style="display: flex; align-items: center; gap: 6px; height: 22px">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ w.dark }}" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+                  <span style="font-size: 11.5px; color: #f0f0f1">{{ w.name }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="font-size: 11.5px; color: #50575e; margin-top: 10px; text-wrap: pretty">Colour rides the folder icon only, never the row fill — so selection (which owns the row) stays readable under all eight admin schemes. Each swatch carries a lighter dark-scheme pair.</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isStates }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start">
+        <div style="width: 300px; border: 1px solid #dcdcde; background: #ffffff">
+          <div style="padding: 10px 12px; border-bottom: 1px solid #dcdcde; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970">Empty — no folders yet</div>
+          <div style="padding: 28px 16px 24px">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8c8f94" stroke-width="2" stroke-linecap="square" style="margin-bottom: 10px" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+            <div style="font-size: 13px; color: #50575e; margin-bottom: 12px; text-wrap: pretty">No folders yet. Every file is in Unassigned.</div>
+            <button type="button" style="height: 30px; padding: 0 12px; border: 0; background: var(--sel, #2271b1); color: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer">New folder</button>
+          </div>
+        </div>
+
+        <div style="width: 300px; border: 1px solid #dcdcde; background: #ffffff">
+          <div style="padding: 10px 12px; border-bottom: 1px solid #dcdcde; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970">Inline create — in place, with Save</div>
+          <div style="padding: 6px 0 10px">
+            <div style="display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 12px">
+              <span style="width: 20px; flex: 0 0 20px; display: inline-flex; justify-content: center">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#50575e" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+              </span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#50575e" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M6 14l1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"></path></svg>
+              <span style="flex: 1; font-size: 13px">Logos</span>
+              <span style="font-size: 11px; padding: 1px 6px; background: #f0f0f1">8</span>
+            </div>
+            <div style="padding: 4px 10px 4px 36px; background: #f0f6fc; box-shadow: inset 3px 0 0 #2271b1">
+              <div style="display: flex; align-items: center; gap: 6px; height: 34px">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2271b1" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+                <div style="flex: 1; min-width: 0; border: 1px solid #2271b1; background: #ffffff; height: 26px; display: flex; align-items: center; padding: 0 6px; font-size: 13px">Wordmark<span style="width: 1px; height: 15px; background: #1d2327; margin-left: 1px"></span></div>
+              </div>
+              <div style="display: flex; gap: 6px; padding: 0 0 8px">
+                <button type="button" style="height: 26px; padding: 0 10px; border: 0; background: #2271b1; color: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 11.5px; font-weight: 700; cursor: pointer">Save</button>
+                <button type="button" style="height: 26px; padding: 0 10px; border: 1px solid #8c8f94; background: #ffffff; color: #1d2327; font-family: Archivo, system-ui, sans-serif; font-size: 11.5px; cursor: pointer">Cancel</button>
+                <span style="margin-left: auto; align-self: center; font-size: 10.5px; color: #646970">in Brand / Logos</span>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 36px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#50575e" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+              <span style="flex: 1; font-size: 13px">Typography</span>
+              <span style="font-size: 11px; padding: 1px 6px; background: #f0f0f1">4</span>
+            </div>
+          </div>
+          <div style="font-size: 11.5px; color: #50575e; padding: 0 12px 12px; text-wrap: pretty">The row materialises where the folder will live and says so. Enter saves, Escape cancels, and the buttons are there for people who don't know that.</div>
+        </div>
+
+        <div style="width: 300px; border: 1px solid #dcdcde; background: #ffffff">
+          <div style="padding: 10px 12px; border-bottom: 1px solid #dcdcde; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970">Drag-over · loading · error</div>
+          <div style="padding: 8px 0">
+            <div style="display: flex; align-items: center; gap: 6px; height: 36px; margin: 0 8px; padding: 0 8px; background: #f0f6fc; box-shadow: inset 0 0 0 2px #2271b1">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2271b1" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M6 14l1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"></path></svg>
+              <span style="flex: 1; font-size: 13px; font-weight: 700; color: #135e96">Campaigns</span>
+              <span style="font-size: 11px; padding: 1px 6px; background: #2271b1; color: #ffffff">+3</span>
+            </div>
+            <div style="font-size: 11.5px; color: #50575e; padding: 6px 12px 12px">Drop target: 2px accent frame on the row, and the tag previews the delta. Cards take the same frame.</div>
+            <div style="padding: 0 12px 12px">
+              <sc-for list="{{ skeleton }}" as="s" hint-placeholder-count="3">
+                <div style="height: 36px; display: flex; align-items: center; gap: 8px">
+                  <span style="width: 16px; height: 16px; background: #f0f0f1"></span>
+                  <span style="height: 10px; background: #f0f0f1; width: {{ s.w }}"></span>
+                </div>
+              </sc-for>
+              <div style="font-size: 11.5px; color: #50575e; padding-top: 4px">Loading: three ghost rows, no spinner.</div>
+            </div>
+            <div style="margin: 0 12px 12px; border: 1px solid #135e96; background: #f0f6fc; padding: 10px">
+              <div style="font-size: 12.5px; font-weight: 700; color: #135e96; margin-bottom: 4px">Couldn't load folders</div>
+              <div style="font-size: 11.5px; color: #50575e; margin-bottom: 8px">The request to /folderfolio/v1/tree failed.</div>
+              <button type="button" style="height: 26px; padding: 0 10px; border: 1px solid #135e96; background: #ffffff; color: #135e96; font-family: Archivo, system-ui, sans-serif; font-size: 11.5px; font-weight: 700; cursor: pointer">Retry</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="width: 380px">
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 8px">Undo toast — 5s grace, no confirm dialog</div>
+          <div style="border: 0; background: #1d2327; color: #f0f0f1; padding: 12px 14px; display: flex; align-items: center; gap: 14px; animation: ff-rise 0.3s ease both">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ec8d6" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M3 2v6h6M21 12A9 9 0 0 0 6 5.3L3 8"></path></svg>
+            <div style="flex: 1; min-width: 0">
+              <div style="font-size: 13px; font-weight: 600">Deleted “Events” — 3 files moved to Unassigned</div>
+              <div style="height: 2px; background: rgba(240,240,241,0.28); margin-top: 8px"><div style="width: 62%; height: 2px; background: #69a8bb"></div></div>
+            </div>
+            <button type="button" style="height: 28px; padding: 0 12px; border: 1px solid #f0f0f1; background: transparent; color: #f0f0f1; font-family: Archivo, system-ui, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer" style-hover="background: rgba(240,240,241,0.14)">Undo</button>
+          </div>
+          <div style="font-size: 11.5px; color: #50575e; margin-top: 8px; text-wrap: pretty">Bottom-left of the admin content area, above the rail's z-index. The 2px bar is the timeout draining; hover pauses it. Reduced motion drops the bar and keeps a numeral.</div>
+
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin: 22px 0 8px">Migration offer — in the rail, on arrival</div>
+          <div style="width: 300px; border: 1px solid #dcdcde; background: #ffffff; padding: 12px">
+            <div style="font-size: 13px; margin-bottom: 10px; text-wrap: pretty">FileBird data found — 20 folders, 34 files.</div>
+            <div style="display: flex; gap: 6px; align-items: center">
+              <button type="button" style="height: 28px; padding: 0 10px; border: 0; background: var(--sel, #2271b1); color: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer">Preview import</button>
+              <button type="button" style="height: 28px; padding: 0 10px; border: 1px solid #8c8f94; background: #ffffff; color: #1d2327; font-family: Archivo, system-ui, sans-serif; font-size: 12px; cursor: pointer">No, thanks</button>
+            </div>
+          </div>
+          <div style="font-size: 11.5px; color: #50575e; margin-top: 8px; text-wrap: pretty">One sentence, two buttons, permanently dismissible — 96px, not RML's 180. Once dismissed it collapses to a single line in the rail footer.</div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isWizard }}" hint-placeholder-val="{{ false }}">
+      <div style="max-width: 860px; border: 1px solid #8c8f94; background: #ffffff; box-shadow: 0 3px 10px rgba(29,35,39,0.12)">
+        <div style="display: flex; border-bottom: 2px solid #8c8f94">
+          <sc-for list="{{ steps }}" as="p" hint-placeholder-count="4">
+            <div onClick="{{ p.go }}" style="flex: 1; padding: 14px 16px; cursor: pointer; border-right: 1px solid #dcdcde; border-bottom: 3px solid {{ p.rule }}">
+              <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; font-size: 11px; font-weight: 700; background: {{ p.bg }}; color: {{ p.fg }}; border: 1px solid #1d2327; margin-right: 8px">{{ p.n }}</span>
+              <span style="font-size: 13px; font-weight: 600">{{ p.label }}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ stepIs1 }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 24px">
+            <h3 style="font-size: 20px; margin: 0 0 6px">Import from another plugin</h3>
+            <p style="font-size: 13.5px; color: #50575e; max-width: 62ch; margin: 0 0 18px">FolderFolio reads the data these plugins left behind. Nothing is written until you have read the preview, and nothing is ever removed from a folder you made.</p>
+            <div style="border-top: 1px solid #dcdcde">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #dcdcde">
+                <div style="flex: 1"><div style="font-size: 14px; font-weight: 700">FileBird</div><div style="font-size: 12px; color: #50575e">20 folders, 34 file assignments · plugin active</div></div>
+                <button type="button" style="height: 30px; padding: 0 12px; border: 0; background: #2271b1; color: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer">Preview import</button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #dcdcde">
+                <div style="flex: 1"><div style="font-size: 14px; font-weight: 700">CatFolders</div><div style="font-size: 12px; color: #50575e">7 folders, 12 file assignments · plugin deactivated, data still present</div></div>
+                <button type="button" style="height: 30px; padding: 0 12px; border: 1px solid #8c8f94; background: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 12.5px; cursor: pointer">Preview import</button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #dcdcde">
+                <div style="flex: 1"><div style="font-size: 14px; font-weight: 700; color: #646970">Real Media Library</div><div style="font-size: 12px; color: #646970">No data found</div></div>
+                <span style="font-size: 12px; color: #8c8f94">Nothing to import</span>
+              </div>
+            </div>
+            <div style="font-size: 11.5px; color: #50575e; margin-top: 14px; max-width: 62ch; text-wrap: pretty">Two questions, kept apart: which sources hold data — including plugins you have since deactivated — and which are worth offering in the rail right now.</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ stepIs2 }}" hint-placeholder-val="{{ true }}">
+          <div style="padding: 24px">
+            <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px">
+              <h3 style="font-size: 20px; margin: 0">Preview — FileBird</h3>
+              <span style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #135e96; font-weight: 700">Nothing has been written yet</span>
+            </div>
+            <p style="font-size: 13.5px; color: #50575e; max-width: 62ch; margin: 0 0 18px">This is what pressing Import would do.</p>
+            <div style="border-top: 2px solid #8c8f94">
+              <sc-for list="{{ previewLines }}" as="l" hint-placeholder-count="4">
+                <div style="display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid #dcdcde">
+                  <div style="width: 210px; flex: 0 0 210px; font-size: 14px; font-weight: 700">{{ l.label }}</div>
+                  <div style="flex: 1; font-size: 12.5px; color: #50575e; text-wrap: pretty">{{ l.detail }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 20px; align-items: center">
+              <button type="button" onClick="{{ goRun }}" style="height: 34px; padding: 0 14px; border: 0; background: #2271b1; color: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 13px; font-weight: 700; cursor: pointer">Import 14 folders</button>
+              <button type="button" style="height: 34px; padding: 0 14px; border: 1px solid #8c8f94; background: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 13px; cursor: pointer">Cancel</button>
+              <span style="font-size: 11.5px; color: #50575e; margin-left: 6px">No account, no licence, no telemetry.</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ stepIs3 }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 24px">
+            <h3 style="font-size: 20px; margin: 0 0 6px">Importing</h3>
+            <p style="font-size: 13.5px; color: #50575e; margin: 0 0 18px">You can leave this page — the import continues and picks up where it left off.</p>
+            <div style="height: 6px; background: #f0f0f1; margin-bottom: 8px"><div style="width: 62%; height: 6px; background: #2271b1"></div></div>
+            <div style="display: flex; justify-content: space-between; font-size: 12.5px; color: #50575e; margin-bottom: 20px"><span>Adding files to folders — 21 of 34</span><span style="font-variant-numeric: tabular-nums">62%</span></div>
+            <div style="border: 1px solid #dcdcde; padding: 12px; font-size: 12.5px; color: #50575e; line-height: 1.8">
+              <div>14 folders created</div>
+              <div>6 folders merged into existing names</div>
+              <div>21 files added</div>
+            </div>
+            <button type="button" style="margin-top: 18px; height: 32px; padding: 0 12px; border: 1px solid #8c8f94; background: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 12.5px; cursor: pointer">Stop after this file</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ stepIs4 }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 24px">
+            <h3 style="font-size: 20px; margin: 0 0 6px">Import finished</h3>
+            <p style="font-size: 13.5px; color: #50575e; max-width: 62ch; margin: 0 0 18px">14 folders created, 6 merged by name, 34 files added, 2 skipped. No file left a folder you had already made.</p>
+            <div style="border: 1px solid #dcdcde; padding: 14px; margin-bottom: 18px">
+              <div style="font-size: 12px; font-weight: 700; margin-bottom: 8px">Skipped — 2 files</div>
+              <div style="font-size: 12.5px; color: #50575e">Attachments 118 and 204 are referenced by FileBird but no longer exist in the media library.</div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+              <button type="button" style="height: 34px; padding: 0 14px; border: 0; background: #2271b1; color: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 13px; font-weight: 700; cursor: pointer">Open Media Library</button>
+              <button type="button" style="height: 34px; padding: 0 14px; border: 1px solid #135e96; background: #ffffff; color: #135e96; font-family: Archivo, system-ui, sans-serif; font-size: 13px; font-weight: 700; cursor: pointer">Undo this import</button>
+              <span style="font-size: 11.5px; color: #50575e">Every folder records where it came from, so a second run reconciles instead of duplicating.</span>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+      <div style="max-width: 880px; border: 1px solid #8c8f94; background: #ffffff; box-shadow: 0 3px 10px rgba(29,35,39,0.12)">
+        <div style="padding: 18px 24px 0">
+          <h1 style="font-size: 23px; font-weight: 400; margin: 0 0 14px">FolderFolio</h1>
+          <div style="display: flex; gap: 20px; border-bottom: 2px solid #8c8f94">
+            <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+              <div onClick="{{ t.go }}" style="padding: 8px 2px; margin-bottom: -2px; border-bottom: 3px solid {{ t.rule }}; color: {{ t.fg }}; font-weight: {{ t.weight }}; font-size: 14px; cursor: pointer">{{ t.label }}</div>
+            </sc-for>
+          </div>
+        </div>
+
+        <sc-if value="{{ tabSettings }}" hint-placeholder-val="{{ true }}">
+          <div style="padding: 20px 24px 28px">
+            <div style="display: flex; gap: 20px; padding: 14px 0; border-bottom: 1px solid #dcdcde">
+              <div style="width: 200px; flex: 0 0 200px"><div style="font-size: 13.5px; font-weight: 700">Folder counts</div><div style="font-size: 11.5px; color: #50575e">§4, the market's worst bug</div></div>
+              <div style="flex: 1">
+                <div style="display: flex; gap: 0; border: 1px solid #8c8f94; width: max-content; margin-bottom: 6px">
+                  <span style="padding: 6px 12px; background: #1d2327; color: #ffffff; font-size: 12.5px; font-weight: 700">Inherited</span>
+                  <span style="padding: 6px 12px; font-size: 12.5px; border-left: 1px solid #8c8f94; color: #50575e">Direct only</span>
+                </div>
+                <div style="font-size: 12px; color: #50575e">Inherited counts the subtree, so a parent holding a hundred files never reads 0.</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 20px; padding: 14px 0; border-bottom: 1px solid #dcdcde">
+              <div style="width: 200px; flex: 0 0 200px"><div style="font-size: 13.5px; font-weight: 700">Default sort</div></div>
+              <div style="flex: 1"><div style="height: 30px; border: 1px solid #8c8f94; display: inline-flex; align-items: center; padding: 0 8px; font-size: 12.5px; gap: 40px">Name, A–Z<span style="color: #646970">⌄</span></div></div>
+            </div>
+            <div style="display: flex; gap: 20px; padding: 14px 0; border-bottom: 1px solid #dcdcde">
+              <div style="width: 200px; flex: 0 0 200px"><div style="font-size: 13.5px; font-weight: 700">Undo window</div></div>
+              <div style="flex: 1; display: flex; align-items: center; gap: 10px">
+                <div style="height: 30px; width: 64px; border: 1px solid #8c8f94; display: flex; align-items: center; padding: 0 8px; font-size: 12.5px">5</div>
+                <span style="font-size: 12.5px; color: #50575e">seconds before a delete is final</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 20px; padding: 14px 0; border-bottom: 2px solid #8c8f94">
+              <div style="width: 200px; flex: 0 0 200px"><div style="font-size: 13.5px; font-weight: 700">Folder colours</div></div>
+              <div style="flex: 1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center">
+                <sc-for list="{{ swatches }}" as="w" hint-placeholder-count="10">
+                  <span style="width: 20px; height: 20px; background: {{ w.hex }}" title="{{ w.name }}"></span>
+                </sc-for>
+                <span style="font-size: 12px; color: #50575e; margin-left: 6px">Shown on the folder icon</span>
+              </div>
+            </div>
+            <div style="padding: 18px 0 0">
+              <div style="font-size: 13.5px; font-weight: 700; margin-bottom: 4px">Who can manage folders</div>
+              <div style="font-size: 12px; color: #50575e; margin-bottom: 10px">Two competitors charge for this table.</div>
+              <table style="width: 100%; border-collapse: collapse">
+                <thead>
+                  <tr style="border-bottom: 2px solid #8c8f94">
+                    <th style="text-align: left; padding: 7px 8px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase">Role</th>
+                    <th style="padding: 7px 8px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase">Create</th>
+                    <th style="padding: 7px 8px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase">Rename</th>
+                    <th style="padding: 7px 8px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase">Delete</th>
+                    <th style="padding: 7px 8px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase">Assign files</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <sc-for list="{{ roleRows }}" as="r" hint-placeholder-count="5">
+                    <tr style="border-bottom: 1px solid #f0f0f1">
+                      <td style="padding: 8px; font-size: 13px">{{ r.role }}</td>
+                      <td style="padding: 8px; text-align: center; font-size: 13px; color: #135e96">{{ r.create }}</td>
+                      <td style="padding: 8px; text-align: center; font-size: 13px; color: #135e96">{{ r.rename }}</td>
+                      <td style="padding: 8px; text-align: center; font-size: 13px; color: #135e96">{{ r.del }}</td>
+                      <td style="padding: 8px; text-align: center; font-size: 13px; color: #135e96">{{ r.assign }}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <button type="button" style="margin-top: 20px; height: 34px; padding: 0 14px; border: 0; background: #2271b1; color: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 13px; font-weight: 700; cursor: pointer">Save changes</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ tabImport }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 20px 24px 28px">
+            <p style="font-size: 13.5px; color: #50575e; max-width: 62ch; margin: 0 0 14px">The wizard lives here as well as in the rail. Screen 07 has all four steps.</p>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #dcdcde; border-bottom: 1px solid #dcdcde">
+              <div style="flex: 1"><div style="font-size: 14px; font-weight: 700">FileBird</div><div style="font-size: 12px; color: #50575e">20 folders, 34 file assignments</div></div>
+              <button type="button" onClick="{{ goWizard }}" style="height: 30px; padding: 0 12px; border: 0; background: #2271b1; color: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer">Preview import</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ tabStatus }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 20px 24px 28px">
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px">
+              <tbody>
+                <sc-for list="{{ statusRows }}" as="r" hint-placeholder-count="6">
+                  <tr style="border-bottom: 1px solid #f0f0f1">
+                    <td style="padding: 9px 8px 9px 0; font-size: 13px; color: #50575e; width: 220px">{{ r.k }}</td>
+                    <td style="padding: 9px 0; font-size: 13px; font-variant-numeric: tabular-nums">{{ r.v }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #8c8f94; background: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 12.5px; cursor: pointer">Rebuild counts</button>
+              <button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #8c8f94; background: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 12.5px; cursor: pointer">Rebuild paths</button>
+              <button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #8c8f94; background: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 12.5px; cursor: pointer">Copy report</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isBlock }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start">
+        <div>
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 8px">Inspector — 268px</div>
+          <div style="width: 268px; border: 1px solid #dcdcde; background: #ffffff">
+            <div style="padding: 10px 12px; border-bottom: 1px solid #dcdcde; font-size: 12px; font-weight: 700">Gallery</div>
+            <div style="padding: 12px">
+              <div style="font-size: 11px; font-weight: 700; margin-bottom: 6px">Folder</div>
+              <div style="border: 1px solid #dcdcde; max-height: 192px; overflow-y: auto">
+                <sc-for list="{{ blockRows }}" as="row" hint-placeholder-count="6">
+                  <div style="position: relative; display: flex; align-items: center; gap: 5px; height: 32px; padding-right: 8px; padding-left: {{ row.pad }}px; background: {{ row.bg }}; box-shadow: {{ row.mark }}">
+                    <sc-for list="{{ row.guides }}" as="g" hint-placeholder-count="0">
+                      <span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #dcdcde; left: {{ g }}px"></span>
+                    </sc-for>
+                    <span style="width: 16px; flex: 0 0 16px; display: inline-flex; justify-content: center; position: relative; z-index: 1">
+                      <sc-if value="{{ row.hasKids }}" hint-placeholder-val="{{ true }}">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#50575e" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="{{ row.chev }}"></path></svg>
+                      </sc-if>
+                    </span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ row.color }}" stroke-width="2" stroke-linecap="square" style="position: relative; z-index: 1; flex: 0 0 14px" aria-hidden="true"><path d="{{ row.folderIcon }}"></path></svg>
+                    <span style="flex: 1; min-width: 0; font-size: 12px; font-weight: {{ row.weight }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; z-index: 1">{{ row.name }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="font-size: 11px; color: #50575e; margin: 8px 0 14px">32px rows and 20px indent at this width; the count tag drops out — the file count is in the block itself.</div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px"><span style="font-size: 12px; flex: 1">Include subfolders</span><span style="width: 32px; height: 18px; background: #2271b1; display: inline-flex; align-items: center; justify-content: flex-end; padding: 2px"><span style="width: 14px; height: 14px; background: #ffffff"></span></span></div>
+              <div style="font-size: 11px; font-weight: 700; margin-bottom: 4px">Columns</div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px"><span style="flex: 1; height: 2px; background: #dcdcde; position: relative"><span style="position: absolute; left: 0; top: 0; height: 2px; width: 50%; background: #1d2327"></span><span style="position: absolute; left: calc(50% - 6px); top: -5px; width: 12px; height: 12px; background: #1d2327"></span></span><span style="font-size: 12px; font-variant-numeric: tabular-nums">3</span></div>
+              <div style="font-size: 11px; font-weight: 700; margin-bottom: 4px">Order</div>
+              <div style="height: 28px; border: 1px solid #8c8f94; display: flex; align-items: center; padding: 0 8px; font-size: 12px; justify-content: space-between; margin-bottom: 12px">Newest first<span style="color: #646970">⌄</span></div>
+              <div style="font-size: 11px; font-weight: 700; margin-bottom: 4px">Link to</div>
+              <div style="height: 28px; border: 1px solid #8c8f94; display: flex; align-items: center; padding: 0 8px; font-size: 12px; justify-content: space-between">Media file<span style="color: #646970">⌄</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 8px">Editor placeholder — no folder chosen</div>
+          <div style="width: 440px; border: 1px dashed #8c8f94; background: #ffffff; padding: 28px 24px">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px">
+              <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#1d2327"></path><rect x="2" y="4" width="12" height="2" fill="#1d2327"></rect><rect x="2" y="4" width="2" height="11" fill="#1d2327"></rect><rect x="4" y="8" width="7" height="2" fill="#1d2327"></rect><rect x="6" y="16" width="12" height="2" fill="#1d2327"></rect><rect x="16" y="7" width="2" height="11" fill="#1d2327"></rect><rect x="9" y="12" width="7" height="2" fill="#1d2327"></rect></svg>
+              <span style="font-size: 15px; font-weight: 700">Folder gallery</span>
+            </div>
+            <p style="font-size: 13px; color: #50575e; margin: 0 0 14px">Pick a folder. The gallery updates on the front end whenever its contents change.</p>
+            <button type="button" style="height: 32px; padding: 0 12px; border: 0; background: #1d2327; color: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer">Choose folder</button>
+          </div>
+
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin: 22px 0 8px">Front end — theme's type, not ours</div>
+          <div style="width: 440px; border: 1px solid #dcdcde; background: #ffffff; padding: 20px; font-family: Georgia, serif">
+            <div style="font-size: 17px; margin-bottom: 4px">Spring 2026</div>
+            <div style="font-size: 13px; color: #50575e; margin-bottom: 14px">11 photographs</div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px">
+              <sc-for list="{{ frontTiles }}" as="t" hint-placeholder-count="9">
+                <div style="aspect-ratio: 1; overflow: hidden; background: #f0f0f1"><img src="assets/photo.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: {{ t.pos }}"></div>
+              </sc-for>
+            </div>
+            <div style="font-size: 11.5px; color: #50575e; margin-top: 12px; font-family: Archivo, system-ui, sans-serif; text-wrap: pretty">No wrapper class of ours carries visual style, no plugin credit, no colour: a figure, a grid and the theme's own heading. Grayscale is off here — the front end shows the user's photographs as they are.</div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isAssets }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 28px">
+
+        <div>
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 10px">banner-772x250.png — 1:1 — ships</div>
+          <div style="overflow-x: auto; padding-bottom: 6px">
+            <div style="width: 772px; height: 250px; flex: 0 0 auto; background: #ec3013; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 32px; box-sizing: border-box">
+              <div style="display: flex; align-items: center; gap: 14px">
+                <svg width="44" height="44" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#f3f2f2"></path><rect x="2" y="4" width="12" height="2" fill="#f3f2f2"></rect><rect x="2" y="4" width="2" height="11" fill="#f3f2f2"></rect><rect x="4" y="8" width="7" height="2" fill="#f3f2f2"></rect><rect x="6" y="16" width="12" height="2" fill="#f3f2f2"></rect><rect x="16" y="7" width="2" height="11" fill="#f3f2f2"></rect><rect x="9" y="12" width="7" height="2" fill="#f3f2f2"></rect></svg>
+                <div style="font-size: 40px; font-weight: 800; letter-spacing: -0.035em; color: #f3f2f2; line-height: 1">FolderFolio</div>
+              </div>
+              <div style="height: 2px; background: rgba(243,242,242,0.45)"></div>
+              <div style="max-width: 62%; font-size: 26px; font-weight: 700; line-height: 1.3; color: #f3f2f2; text-wrap: pretty">Organize your WordPress Media Library with unlimited virtual folders. No tiers. No upsells.</div>
+            </div>
+          </div>
+          <div style="font-size: 11.5px; color: #50575e; margin-top: 8px; max-width: 78ch; text-wrap: pretty">Copy is the README's sentence, unedited. Text stays inside the left 62% because wp.org crops the banner's right edge on narrow viewports, and the plugin name is repeated above the banner by the directory itself — so the banner does not need to explain what the plugin is called twice.</div>
+        </div>
+
+        <div>
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 10px">banner-1544x500.png — same artwork at 2×, 1:1</div>
+          <div style="overflow-x: auto; padding-bottom: 6px">
+            <div style="width: 1544px; height: 500px; flex: 0 0 auto; background: #ec3013; display: flex; flex-direction: column; justify-content: space-between; padding: 56px 64px; box-sizing: border-box">
+              <div style="display: flex; align-items: center; gap: 28px">
+                <svg width="88" height="88" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#f3f2f2"></path><rect x="2" y="4" width="12" height="2" fill="#f3f2f2"></rect><rect x="2" y="4" width="2" height="11" fill="#f3f2f2"></rect><rect x="4" y="8" width="7" height="2" fill="#f3f2f2"></rect><rect x="6" y="16" width="12" height="2" fill="#f3f2f2"></rect><rect x="16" y="7" width="2" height="11" fill="#f3f2f2"></rect><rect x="9" y="12" width="7" height="2" fill="#f3f2f2"></rect></svg>
+                <div style="font-size: 80px; font-weight: 800; letter-spacing: -0.035em; color: #f3f2f2; line-height: 1">FolderFolio</div>
+              </div>
+              <div style="height: 4px; background: rgba(243,242,242,0.45)"></div>
+              <div style="max-width: 62%; font-size: 52px; font-weight: 700; line-height: 1.3; color: #f3f2f2; text-wrap: pretty">Organize your WordPress Media Library with unlimited virtual folders. No tiers. No upsells.</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 10px">Icon sheet — every size from the one drawing</div>
+          <div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end">
+            <sc-for list="{{ iconSizes }}" as="i" hint-placeholder-count="5">
+              <div>
+                <div style="background: {{ i.bg }}; border: 1px solid #dcdcde; padding: 12px; display: inline-flex">
+                  <svg width="{{ i.px }}" height="{{ i.px }}" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="{{ i.fill }}"></path><rect x="2" y="4" width="12" height="2" fill="{{ i.fill }}"></rect><rect x="2" y="4" width="2" height="11" fill="{{ i.fill }}"></rect><rect x="4" y="8" width="7" height="2" fill="{{ i.fill }}"></rect><rect x="6" y="16" width="12" height="2" fill="{{ i.fill }}"></rect><rect x="16" y="7" width="2" height="11" fill="{{ i.fill }}"></rect><rect x="9" y="12" width="7" height="2" fill="{{ i.fill }}"></rect></svg>
+                </div>
+                <div style="font-size: 10.5px; color: #50575e; margin-top: 5px">{{ i.label }}</div>
+              </div>
+            </sc-for>
+            <div>
+              <div style="width: 128px; height: 128px; background: #ec3013; display: flex; align-items: center; justify-content: center">
+                <svg width="76" height="76" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#f3f2f2"></path><rect x="2" y="4" width="12" height="2" fill="#f3f2f2"></rect><rect x="2" y="4" width="2" height="11" fill="#f3f2f2"></rect><rect x="4" y="8" width="7" height="2" fill="#f3f2f2"></rect><rect x="6" y="16" width="12" height="2" fill="#f3f2f2"></rect><rect x="16" y="7" width="2" height="11" fill="#f3f2f2"></rect><rect x="9" y="12" width="7" height="2" fill="#f3f2f2"></rect></svg>
+              </div>
+              <div style="font-size: 10.5px; color: #50575e; margin-top: 5px">icon-128x128.png</div>
+            </div>
+            <div>
+              <div style="width: 256px; height: 256px; background: #ec3013; display: flex; align-items: center; justify-content: center">
+                <svg width="152" height="152" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2H6L8 4H2Z" fill="#f3f2f2"></path><rect x="2" y="4" width="12" height="2" fill="#f3f2f2"></rect><rect x="2" y="4" width="2" height="11" fill="#f3f2f2"></rect><rect x="4" y="8" width="7" height="2" fill="#f3f2f2"></rect><rect x="6" y="16" width="12" height="2" fill="#f3f2f2"></rect><rect x="16" y="7" width="2" height="11" fill="#f3f2f2"></rect><rect x="9" y="12" width="7" height="2" fill="#f3f2f2"></rect></svg>
+              </div>
+              <div style="font-size: 10.5px; color: #50575e; margin-top: 5px">icon-256x256.png</div>
+            </div>
+          </div>
+          <div style="font-size: 11.5px; color: #50575e; margin-top: 12px; max-width: 78ch; text-wrap: pretty">S9: two F’s, the second rotated 180° about the pair’s centre so its lid becomes the base and its spine the right wall, plus a six-unit tab cut at 45°. Seven shapes, every edge on a whole unit and the diagonal running corner to corner, so the mark snaps to the pixel at 20px and needs no separate small-size drawing. In the admin menu it inherits the scheme’s icon colour (#a7aaad, #ffffff when current) rather than carrying red, per §6 — red is for the directory icons and the banner. Still worth a professional pass before wp.org.</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 28px">
+
+        <div>
+          <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 10px">Breadcrumb overflow — §9.5</div>
+          <div style="display: flex; flex-direction: column; gap: 10px; overflow-x: auto; padding-bottom: 4px">
+            <div style="width: 820px; flex: 0 0 auto; border: 1px solid #dcdcde; background: #ffffff; padding: 10px 12px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #50575e; flex-wrap: nowrap; overflow: hidden">
+              <span>All media</span><span style="color: #8c8f94">/</span><span>Brand</span><span style="color: #8c8f94">/</span><span>Logos</span><span style="color: #8c8f94">/</span><span>Primary</span><span style="color: #8c8f94">/</span><span>Dark</span><span style="color: #8c8f94">/</span><span style="font-weight: 700; color: #1d2327">On red</span>
+              <span style="margin-left: auto; font-size: 10.5px; color: #8c8f94">820px — all six fit</span>
+            </div>
+            <div style="width: 560px; flex: 0 0 auto; border: 1px solid #dcdcde; background: #ffffff; padding: 10px 12px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #50575e">
+              <span>All media</span><span style="color: #8c8f94">/</span>
+              <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; border: 1px solid #8c8f94; background: #f6f7f7; color: #1d2327; cursor: pointer; letter-spacing: 0.08em" title="Show 3 hidden levels">…</span>
+              <span style="color: #8c8f94">/</span><span>Dark</span><span style="color: #8c8f94">/</span><span style="font-weight: 700; color: #1d2327">On red</span>
+              <span style="margin-left: auto; font-size: 10.5px; color: #8c8f94">middle collapses</span>
+            </div>
+            <div style="display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap">
+              <div style="width: 380px; border: 1px solid #dcdcde; background: #ffffff; padding: 10px 12px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #50575e">
+                <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; border: 1px solid #8c8f94; background: #f6f7f7; color: #1d2327; cursor: pointer; letter-spacing: 0.08em">…</span>
+                <span style="color: #8c8f94">/</span><span style="font-weight: 700; color: #1d2327">On red</span>
+                <span style="margin-left: auto; font-size: 10.5px; color: #8c8f94">380px</span>
+              </div>
+              <div style="width: 240px; border: 1px solid #8c8f94; background: #ffffff; box-shadow: 0 3px 10px rgba(29,35,39,0.12)">
+                <div style="padding: 7px 10px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #646970; border-bottom: 1px solid #dcdcde">Hidden levels</div>
+                <div style="padding: 7px 10px; font-size: 12.5px; cursor: pointer; color: #1d2327" style-hover="background: #f6f7f7">Brand</div>
+                <div style="padding: 7px 10px 7px 22px; font-size: 12.5px; cursor: pointer; color: #1d2327" style-hover="background: #f6f7f7">Logos</div>
+                <div style="padding: 7px 10px 7px 34px; font-size: 12.5px; cursor: pointer; color: #1d2327" style-hover="background: #f6f7f7">Primary</div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size: 11.5px; color: #50575e; margin-top: 10px; max-width: 78ch; text-wrap: pretty">Root and the current folder are never dropped, and the parent is kept as long as it fits — so the crumb always answers "where am I" and "what is one level up". The ellipsis is a real 26×22 button, not a text glyph, and it lists the hidden levels indented.</div>
+        </div>
+
+        <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start">
+          <div>
+            <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 10px">Sort menu</div>
+            <div style="width: 300px; border: 1px solid #dcdcde; background: #ffffff">
+              <div style="display: flex; border-bottom: 1px solid #dcdcde">
+                <span style="flex: 1; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; border-right: 1px solid #dcdcde; font-size: 11.5px; color: #1d2327">Rename</span>
+                <span style="flex: 1; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; border-right: 1px solid #dcdcde; font-size: 11.5px; color: #1d2327">Delete</span>
+                <span style="flex: 1; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; border-right: 1px solid #dcdcde; font-size: 11.5px; color: #ffffff; background: #2271b1">Sort</span>
+                <span style="flex: 1; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; font-size: 11.5px; color: #1d2327">More</span>
+              </div>
+              <div style="border-left: 1px solid #8c8f94; border-right: 1px solid #8c8f94; border-bottom: 1px solid #8c8f94; margin: 0 0 0 auto; width: 200px; box-shadow: 0 3px 10px rgba(29,35,39,0.12)">
+                <sc-for list="{{ sortItems }}" as="i" hint-placeholder-count="5">
+                  <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 12.5px; color: #1d2327; cursor: pointer; border-bottom: 1px solid #f0f0f1" style-hover="background: #f6f7f7">
+                    <span style="width: 10px; color: #2271b1; font-size: 9px">{{ i.tick }}</span>
+                    <span>{{ i.label }}</span>
+                  </div>
+                </sc-for>
+                <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 12.5px; color: #50575e; border-top: 1px solid #dcdcde">
+                  <span style="width: 10px"></span><span>Applies to this level only</span>
+                </div>
+              </div>
+            </div>
+            <div style="width: 300px; font-size: 11.5px; color: #50575e; margin-top: 8px; text-wrap: pretty">Four labelled buttons, never seven unlabelled ones. The menu drops from its own button, is 200px wide, and states its scope at the bottom rather than in a tooltip.</div>
+          </div>
+
+          <div>
+            <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 10px">Native "All folders" select, expanded</div>
+            <div style="width: 300px">
+              <div style="height: 30px; border: 1px solid #2271b1; background: #ffffff; display: flex; align-items: center; padding: 0 8px; font-size: 12.5px; color: #1d2327; justify-content: space-between">Brand / Logos / Primary<span style="color: #646970">⌃</span></div>
+              <div style="border: 1px solid #8c8f94; border-top: 0; background: #ffffff; box-shadow: 0 3px 10px rgba(29,35,39,0.12); max-height: 260px; overflow-y: auto">
+                <div style="display: flex; align-items: center; height: 28px; padding: 0 10px; font-size: 12.5px; color: #1d2327; cursor: pointer" style-hover="background: #f6f7f7">All media<span style="margin-left: auto; color: #646970; font-size: 11px">41</span></div>
+                <div style="display: flex; align-items: center; height: 28px; padding: 0 10px; font-size: 12.5px; color: #1d2327; cursor: pointer; border-bottom: 1px solid #dcdcde" style-hover="background: #f6f7f7">Unassigned<span style="margin-left: auto; color: #646970; font-size: 11px">14</span></div>
+                <sc-for list="{{ dropRows }}" as="row" hint-placeholder-count="6">
+                  <div style="display: flex; align-items: center; height: 28px; padding-right: 10px; padding-left: {{ row.pad }}px; font-size: 12.5px; color: #1d2327; cursor: pointer; background: {{ row.bg }}; font-weight: {{ row.weight }}" style-hover="background: #f6f7f7">
+                    {{ row.name }}<span style="margin-left: auto; color: #646970; font-size: 11px">{{ row.count }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="width: 300px; font-size: 11.5px; color: #50575e; margin-top: 8px; text-wrap: pretty">WP's own filter-row control, so it degrades to a plain indented <strong>&lt;select&gt;</strong> when the rail is collapsed or scripts fail. Paths are indented, not concatenated with slashes.</div>
+          </div>
+
+          <div>
+            <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 10px">Bulk "Add to folder" flyout</div>
+            <div style="width: 300px; border: 1px solid #8c8f94; background: #ffffff; box-shadow: 0 3px 10px rgba(29,35,39,0.12)">
+              <div style="padding: 10px 12px; border-bottom: 1px solid #dcdcde; font-size: 12.5px; color: #1d2327"><strong>3 files</strong> selected</div>
+              <div style="padding: 10px 12px; border-bottom: 1px solid #dcdcde">
+                <div style="display: flex; align-items: center; gap: 6px; height: 28px; border: 1px solid #8c8f94; padding: 0 6px">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#646970" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                  <span style="font-size: 12px; color: #8c8f94">Find a folder</span>
+                </div>
+              </div>
+              <div style="max-height: 168px; overflow-y: auto">
+                <sc-for list="{{ dropRows }}" as="row" hint-placeholder-count="6">
+                  <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding-right: 10px; padding-left: {{ row.pad }}px; font-size: 12.5px; color: #1d2327; cursor: pointer" style-hover="background: #f6f7f7">
+                    <span style="width: 13px; height: 13px; border: 1px solid #8c8f94; flex: 0 0 13px"></span>{{ row.name }}
+                  </div>
+                </sc-for>
+              </div>
+              <div style="padding: 10px 12px; border-top: 1px solid #dcdcde; display: flex; align-items: center; gap: 8px">
+                <button type="button" style="height: 30px; padding: 0 12px; border: 0; background: #2271b1; color: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer" style-hover="background: #135e96">Add to folder</button>
+                <span style="font-size: 11px; color: #50575e">Adds a copy of the membership</span>
+              </div>
+            </div>
+            <div style="width: 300px; font-size: 11.5px; color: #50575e; margin-top: 8px; text-wrap: pretty">Checkboxes, not radios: the model is many-to-many, so this files a copy and never removes the file from where it already is. Drag is the operation that moves.</div>
+          </div>
+
+          <div>
+            <div style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #646970; margin-bottom: 10px">Colour picker — §9.8</div>
+            <div style="width: 240px; border: 1px solid #8c8f94; background: #ffffff; box-shadow: 0 3px 10px rgba(29,35,39,0.12)">
+              <div style="padding: 9px 12px; border-bottom: 1px solid #dcdcde; font-size: 12.5px; color: #1d2327">Colour for <strong>Campaigns</strong></div>
+              <div style="padding: 12px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px">
+                <sc-for list="{{ swatches }}" as="w" hint-placeholder-count="10">
+                  <span style="height: 28px; background: {{ w.hex }}; cursor: pointer" title="{{ w.name }}"></span>
+                </sc-for>
+              </div>
+              <div style="padding: 0 12px 12px">
+                <div style="display: flex; align-items: center; gap: 8px; height: 28px; border: 1px solid #dcdcde; padding: 0 8px; font-size: 12px; color: #50575e; cursor: pointer" style-hover="background: #f6f7f7">
+                  <span style="width: 13px; height: 13px; border: 1px dashed #8c8f94"></span>No colour
+                </div>
+              </div>
+            </div>
+            <div style="width: 240px; font-size: 11.5px; color: #50575e; margin-top: 8px; text-wrap: pretty">Ten fixed swatches, no free picker — a user-chosen hex cannot be guaranteed to survive eight admin schemes, and the colour only ever paints the 16px icon.</div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isModal }}" hint-placeholder-val="{{ false }}">
+      <div style="background: rgba(29,35,39,0.6); padding: 28px; max-width: 980px">
+        <div style="background: #ffffff; border: 1px solid #1d2327; box-shadow: 0 12px 32px rgba(29,35,39,0.18)">
+          <div style="display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid #dcdcde">
+            <span style="font-size: 17px; font-weight: 400">Select or Upload Media</span>
+            <span style="margin-left: auto; font-size: 18px; color: #50575e">×</span>
+          </div>
+          <div style="display: flex; gap: 20px; padding: 0 16px; border-bottom: 1px solid #dcdcde">
+            <span style="padding: 8px 0; margin-bottom: -1px; border-bottom: 3px solid #2271b1; font-size: 13px; font-weight: 700">Media Library</span>
+            <span style="padding: 8px 0; font-size: 13px; color: #50575e">Upload files</span>
+          </div>
+          <div style="display: flex; align-items: stretch; min-height: 380px">
+            <div style="width: 240px; flex: 0 0 240px; border-right: 2px solid #8c8f94; display: flex; flex-direction: column">
+              <div style="display: flex; align-items: center; gap: 6px; padding: 10px 10px 8px; border-bottom: 1px solid #dcdcde">
+                <span style="font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700">Folders</span>
+                <button type="button" title="Folder actions" style="margin-left: auto; width: 26px; height: 26px; border: 1px solid #dcdcde; background: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1d2327" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg>
+                </button>
+              </div>
+              <div style="padding: 8px 10px; border-bottom: 1px solid #dcdcde">
+                <div style="display: flex; align-items: center; gap: 6px; height: 28px; border: 1px solid #8c8f94; padding: 0 6px">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#646970" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                  <span style="font-size: 12px; color: #8c8f94">Search folders</span>
+                </div>
+              </div>
+              <div style="flex: 1; overflow-y: auto; padding: 4px 0">
+                <sc-for list="{{ modalRows }}" as="row" hint-placeholder-count="7">
+                  <div style="position: relative; display: flex; align-items: center; gap: 5px; height: 32px; padding-right: 8px; padding-left: {{ row.pad }}px; background: {{ row.bg }}; box-shadow: {{ row.mark }}">
+                    <sc-for list="{{ row.guides }}" as="g" hint-placeholder-count="0">
+                      <span style="position: absolute; top: 0; bottom: 0; width: 1px; background: #dcdcde; left: {{ g }}px"></span>
+                    </sc-for>
+                    <span style="width: 16px; flex: 0 0 16px; display: inline-flex; justify-content: center; position: relative; z-index: 1">
+                      <sc-if value="{{ row.hasKids }}" hint-placeholder-val="{{ true }}">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#50575e" stroke-width="2.25" stroke-linecap="square" aria-hidden="true"><path d="{{ row.chev }}"></path></svg>
+                      </sc-if>
+                    </span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ row.color }}" stroke-width="2" stroke-linecap="square" style="position: relative; z-index: 1; flex: 0 0 14px" aria-hidden="true"><path d="{{ row.folderIcon }}"></path></svg>
+                    <span style="flex: 1; min-width: 0; font-size: 12px; font-weight: {{ row.weight }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; z-index: 1">{{ row.name }}</span>
+                    <span style="font-size: 10.5px; font-variant-numeric: tabular-nums; color: #50575e; position: relative; z-index: 1">{{ row.count }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="flex: 1; min-width: 0; padding: 12px 16px">
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #50575e; margin-bottom: 10px"><span>Brand</span><span style="color: #8c8f94">/</span><span>Logos</span><span style="color: #8c8f94">/</span><span style="font-weight: 700; color: #1d2327">Primary</span></div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px">
+                <sc-for list="{{ frontTiles }}" as="t" hint-placeholder-count="9">
+                  <div style="aspect-ratio: 1; overflow: hidden; background: #f0f0f1; border: 1px solid #dcdcde"><img src="assets/photo.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); object-position: {{ t.pos }}"></div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; padding: 12px 16px; border-top: 1px solid #dcdcde">
+            <span style="font-size: 12px; color: #50575e">Uploads go to the selected folder.</span>
+            <button type="button" style="margin-left: auto; height: 32px; padding: 0 14px; border: 0; background: #2271b1; color: #ffffff; font-family: Archivo, system-ui, sans-serif; font-size: 13px; font-weight: 700; cursor: pointer">Select</button>
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 11.5px; color: #50575e; margin-top: 10px; max-width: 70ch; text-wrap: pretty">At 240px the four-button toolbar collapses into one overflow button, rows drop to 32px and indent to 20px, and the count moves from a tag to plain text. Fixed rows and search stay — they are how you get out of a deep folder in a small frame.</div>
+    </sc-if>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:980},&quot;countMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;inherited&quot;,&quot;direct&quot;],&quot;default&quot;:&quot;inherited&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behaviour&quot;},&quot;indent&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:24,&quot;min&quot;:16,&quot;max&quot;:32,&quot;step&quot;:2,&quot;unit&quot;:&quot;px&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Geometry&quot;}}">
+const ICON = {
+  folder: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
+  folderOpen: 'M6 14l1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2',
+  chevRight: 'm9 18 6-6-6-6',
+  chevDown: 'm6 9 6 6 6-6',
+  layers: 'M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5',
+  image: 'M3 3h18v18H3zM3 16l5-5 4 4 3-3 6 6',
+  gauge: 'M12 2a10 10 0 1 0 10 10H12z',
+  pen: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
+  comment: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+  users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  plug: 'M12 2v6M9 8h6l-1 6H10zM11 14v8',
+  settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3',
+  rename: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
+  trash: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+  sort: 'M11 5h10M11 9h7M11 13h4M3 17l3 3 3-3M6 20V4',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
+};
+
+const SWATCHES = [
+  { name: 'Slate', hex: '#50575e', dark: '#c3c4c7' },
+  { name: 'Red', hex: '#d63638', dark: '#f39a9b' },
+  { name: 'Clay', hex: '#9e3526', dark: '#ff9784' },
+  { name: 'Ochre', hex: '#8a6a12', dark: '#e0bb52' },
+  { name: 'Moss', hex: '#008a20', dark: '#8fd9a0' },
+  { name: 'Teal', hex: '#135e96', dark: '#9ec8d6' },
+  { name: 'Steel', hex: '#2271b1', dark: '#9ec8e8' },
+  { name: 'Indigo', hex: '#3858e9', dark: '#a9b7f5' },
+  { name: 'Plum', hex: '#6d2a58', dark: '#d79bc2' },
+  { name: 'Ink', hex: '#1d2327', dark: '#f0f0f1' }
+];
+
+const TREE = [
+  { id: 1, name: 'Brand', own: 0, files: 12, color: '#50575e', children: [
+    { id: 2, name: 'Logos', own: 0, files: 8, color: '#50575e', children: [
+      { id: 3, name: 'Primary', own: 5, files: 5, color: '#d63638', children: [
+        { id: 4, name: 'Dark', own: 2, files: 2, color: '#1d2327', children: [
+          { id: 5, name: 'On red', own: 1, files: 1, color: '#d63638', children: [] }
+        ] },
+        { id: 6, name: 'Light', own: 3, files: 3, color: '#50575e', children: [] }
+      ] },
+      { id: 7, name: 'Secondary', own: 3, files: 3, color: '#50575e', children: [] }
+    ] },
+    { id: 8, name: 'Typography', own: 4, files: 4, color: '#3858e9', children: [] }
+  ] },
+  { id: 9, name: 'Campaigns', own: 0, files: 19, color: '#135e96', children: [
+    { id: 10, name: 'Spring 2026', own: 5, files: 11, color: '#135e96', children: [
+      { id: 11, name: 'Social', own: 6, files: 6, color: '#135e96', children: [] }
+    ] },
+    { id: 12, name: 'Print', own: 8, files: 8, color: '#8a6a12', children: [] }
+  ] },
+  { id: 13, name: 'Archive', own: 3, files: 6, color: '#8c8f94', children: [
+    { id: 14, name: 'Events', own: 3, files: 3, color: '#8c8f94', children: [] }
+  ] }
+];
+
+const SCHEMES = {
+  fresh: { label: 'Fresh', swatch: '#1d2327', sel: '#2271b1', selHover: '#135e96', bar: '#1d2327', canvas: '#f0f0f1', panel: '#ffffff', ink: '#1d2327', line: '#dcdcde', soft: '#f0f0f1', muted: '#50575e', dim: '#646970', off: '#8c8f94', field: '#ffffff', fieldLine: '#8c8f94', wash: '#f0f6fc', hover: '#f6f7f7', onSel: '#ffffff', guide: '#e6e6e8' },
+  modern: { label: 'Modern', swatch: '#3858e9', sel: '#3858e9', selHover: '#1d35b4', bar: '#1e1e1e', canvas: '#f0f0f1', panel: '#ffffff', ink: '#1d2327', line: '#dcdcde', soft: '#f0f0f1', muted: '#50575e', dim: '#646970', off: '#8c8f94', field: '#ffffff', fieldLine: '#8c8f94', wash: '#f0f6fc', hover: '#f6f7f7', onSel: '#ffffff', guide: '#e6e6e8' },
+  midnight: { label: 'Midnight', swatch: '#26292c', sel: '#69a8bb', selHover: '#89bac9', bar: '#26292c', canvas: '#32373c', panel: '#26292c', ink: '#f0f0f1', line: '#4f5559', soft: '#3c4145', muted: '#d7dade', dim: '#b4b9bd', off: '#8c8f94', field: '#32373c', fieldLine: '#8c8f94', wash: 'rgba(105,168,187,0.20)', hover: 'rgba(240,240,241,0.07)', onSel: '#1d2327', guide: '#3c4145' }
+};
+
+const SCREENS = [
+  { id: 'today', num: '00', label: 'What ships today', kicker: 'assets/src/core · v0.2.0', title: 'The current UI, recreated', blurb: 'Rebuilt from admin.css and folder-tree.ts rather than from memory: the panel renders on all_admin_notices and is moved into .wrap by JS, so it is a 300px box above the grid rather than a rail. Counts are child counts. Create is a prompt().' },
+  { id: 'brand', num: '01', label: 'Mark and palette', kicker: '§6.1 · §6.2 · §9.8', title: 'Mark, wordmark, folder colours', blurb: 'The identity lives here and in the wizard, not in the rail. Ten folder colours that hold at 16px on light and dark rows.' },
+  { id: 'rows', num: '02', label: 'Folder row, depth 1–5', kicker: '§9.1 · §9.2', title: 'The folder row', blurb: '24px per level with low-contrast guide lines, a reserved switcher slot on leaves, and a square count tag — Modernist forbids the rounded pill, so the shape carries the count instead of the radius.' },
+  { id: 'grid', num: '03', label: 'Media Library — grid', kicker: '§5.1 · §5.2 · §9.4', title: 'Media Library, rail expanded', blurb: 'Rail as a sibling of #wpbody-content, 300px, sticky. Breadcrumb, then child folders as cards above the file grid, then the files. Click the tree; the whole screen is live.' },
+  { id: 'collapsed', num: '04', label: 'Rail collapsed', kicker: '§9.7', title: 'Collapsed rail', blurb: 'A 28px tab with a reopen chevron and a vertical label. The native All-folders select in the filter row keeps filtering available while the tree is away.' },
+  { id: 'states', num: '05', label: 'Rail states', kicker: '§5.1 · §3 · §7.1', title: 'Empty, create, drag, undo', blurb: 'One line and one action for empty. Inline create with explicit Save and Cancel, in place. Undo instead of a confirm dialog. The migration offer sized to 96px.' },
+  { id: 'list', num: '06', label: 'Media Library — list', kicker: '§5.1 · §5.3 · §9.4', title: 'List mode and the native toolbar', blurb: 'In list mode the drill-down cards become a single folder strip above the table, and a Folder column carries membership. The All-folders select and Add-to-folder bulk control sit in WordPress\u2019s own filter row.' },
+  { id: 'wizard', num: '07', label: 'Migration wizard', kicker: '§5.4 · §7', title: 'Detect, preview, run, summary', blurb: 'The step nobody in this market does is the second one. Nothing is written until the preview has been read, nothing is moved out of a folder the user made, and name collisions merge.' },
+  { id: 'settings', num: '08', label: 'Settings', kicker: '§5.5', title: 'What settings look like with nothing to sell', blurb: 'Three tabs, no dark branded header, no Go Pro. The roles matrix two competitors charge for sits in plain sight, and Status is diagnostics rather than a dashboard.' },
+  { id: 'block', num: '09', label: 'Gallery block', kicker: '§5.7', title: 'The only front-end surface', blurb: 'The tree squeezed to 268px inside Gutenberg\u2019s inspector, the unconfigured placeholder, and a front-end grid that inherits the theme rather than announcing itself.' },
+  { id: 'modal', num: '10', label: 'Media modal', kicker: '§5.6', title: 'The cramped case', blurb: 'The tree inside the post editor\u2019s media frame: 240px, the toolbar dropped to a single overflow button, fixed rows and search kept.' },
+  { id: 'open', num: '11', label: 'Open states', kicker: '§9.5 · §5.3 · §9.8', title: 'Menus, dropdowns, overflow', blurb: 'The five states a static mock usually skips: breadcrumb overflow past depth 5, the Sort menu, the native All-folders select expanded, the bulk Add-to-folder flyout, and the colour picker.' },
+  { id: 'assets', num: '12', label: 'wp.org assets', kicker: '§6.1 · §6.9', title: 'Banners and the icon sheet', blurb: 'The plugin listing is one of the four places §6 allows the identity to show, so the banner is the poster statement: red as a field, the wordmark flush left, and the README’s own sentence rather than a slogan. Everything is drawn at 1:1.' },
+];
+
+class Component extends DCLogic {
+  state = {
+    screen: 'grid',
+    scheme: 'fresh',
+    expanded: [1, 2, 3, 4],
+    selected: 3,
+    railOpen: true,
+    query: '',
+    step: 2,
+    tab: 'settings'
+  };
+
+  countOf(f) {
+    return this.props.countMode === 'direct' ? f.own : f.files;
+  }
+
+  flatten() {
+    const out = [];
+    const walk = (list, depth) => {
+      list.forEach((f) => {
+        const open = this.state.expanded.includes(f.id);
+        const sel = this.state.selected === f.id;
+        const kids = f.children.length > 0;
+        const guides = [];
+        for (let k = 0; k < depth; k++) guides.push(12 + 24 * k + 10);
+        out.push({
+          id: f.id,
+          name: f.name,
+          pad: 12 + depth * 24,
+          guides,
+          hasKids: kids,
+          chev: open ? ICON.chevDown : ICON.chevRight,
+          folderIcon: open && kids ? ICON.folderOpen : ICON.folder,
+          color: sel ? 'var(--ink, #1d2327)' : f.color,
+          count: this.countOf(f),
+          weight: sel ? 700 : 400,
+          bg: sel ? 'var(--wash, #f0f6fc)' : 'transparent',
+          mark: sel ? 'inset 3px 0 0 var(--sel, #2271b1)' : 'none',
+          pillBg: sel ? 'var(--sel, #2271b1)' : 'var(--soft, #f0f0f1)',
+          pillFg: sel ? 'var(--onSel, #ffffff)' : 'var(--muted, #50575e)',
+          toggle: () => this.toggle(f.id),
+          select: () => this.setState({ selected: f.id })
+        });
+        if (open && kids) walk(f.children, depth + 1);
+      });
+    };
+    walk(TREE, 0);
+    return out;
+  }
+
+  compact(indent, base, withCount) {
+    const out = [];
+    const open = [1, 2, 3];
+    const sel = 3;
+    const walk = (list, depth) => {
+      list.forEach((f) => {
+        const isOpen = open.includes(f.id);
+        const kids = f.children.length > 0;
+        const guides = [];
+        for (let k = 0; k < depth; k++) guides.push(10 + indent * k + 8);
+        out.push({
+          name: f.name,
+          pad: 10 + depth * indent,
+          guides,
+          hasKids: kids,
+          chev: isOpen ? ICON.chevDown : ICON.chevRight,
+          folderIcon: isOpen && kids ? ICON.folderOpen : ICON.folder,
+          color: f.id === sel ? 'var(--ink, #1d2327)' : f.color,
+          weight: f.id === sel ? 700 : 400,
+          bg: f.id === sel ? '#f0f6fc' : 'transparent',
+          mark: f.id === sel ? 'inset 3px 0 0 #2271b1' : 'none',
+          count: withCount ? f.files : ''
+        });
+        if (isOpen && kids) walk(f.children, depth + 1);
+      });
+    };
+    walk(TREE, 0);
+    return out;
+  }
+
+  flatAll(indent) {
+    const out = [];
+    const walk = (list, depth) => {
+      list.forEach((f) => {
+        out.push({
+          name: f.name,
+          pad: 10 + depth * indent,
+          count: f.files,
+          bg: f.id === 3 ? '#f0f6fc' : 'transparent',
+          weight: f.id === 3 ? 700 : 400
+        });
+        walk(f.children, depth + 1);
+      });
+    };
+    walk(TREE, 0);
+    return out;
+  }
+
+  toggle(id) {
+    const e = this.state.expanded;
+    this.setState({ expanded: e.includes(id) ? e.filter((x) => x !== id) : e.concat(id) });
+  }
+
+  paths() {
+    const out = [];
+    const walk = (list, trail) => {
+      list.forEach((f) => {
+        out.push({ f, trail });
+        walk(f.children, trail.concat(f.name));
+      });
+    };
+    walk(TREE, []);
+    return out;
+  }
+
+  crumbFor(id) {
+    const found = this.paths().find((p) => p.f.id === id);
+    const parts = id === 0 ? ['Unassigned'] : found ? found.trail.concat(found.f.name) : [];
+    const all = ['All media'].concat(parts);
+    return all.map((label, i) => ({
+      label,
+      sep: i === all.length - 1 ? '' : '/',
+      fg: i === all.length - 1 ? 'var(--ink, #201e1d)' : 'var(--muted, #605d5d)',
+      weight: i === all.length - 1 ? 700 : 400
+    }));
+  }
+
+  childrenOf(id) {
+    if (id === 0) return [];
+    const found = this.paths().find((p) => p.f.id === id);
+    const list = id === null ? TREE : found ? found.f.children : [];
+    return list.map((c) => ({
+      name: c.name,
+      count: this.countOf(c) + ' files',
+      color: c.color,
+      go: () => this.setState({ selected: c.id, expanded: this.state.expanded.concat(c.id) })
+    }));
+  }
+
+  renderVals() {
+    const s = this.state;
+    const scheme = SCHEMES[s.scheme] || SCHEMES.fresh;
+    const meta = SCREENS.find((x) => x.id === s.screen) || SCREENS[0];
+    const q = s.query.trim().toLowerCase();
+    const matches = q
+      ? this.paths().filter((p) => p.f.name.toLowerCase().includes(q))
+      : [];
+
+    const depthNames = ['Brand', 'Logos', 'Primary', 'Dark', 'On red'];
+    const depthRows = depthNames.map((name, d) => {
+      const guides = [];
+      for (let k = 0; k < d; k++) guides.push(12 + 24 * k + 10);
+      const last = d === depthNames.length - 1;
+      return {
+        name,
+        pad: 12 + d * 24,
+        guides,
+        hasKids: !last,
+        chev: ICON.chevDown,
+        folderIcon: last ? ICON.folder : ICON.folderOpen,
+        color: last ? '#2271b1' : '#50575e',
+        count: [12, 8, 5, 2, 1][d],
+        weight: 400,
+        bg: 'transparent',
+        mark: 'none',
+        pillBg: '#f0f0f1',
+        pillFg: '#50575e'
+      };
+    });
+
+    const stateRows = [
+      { state: 'Default', bg: 'transparent', mark: 'none', ring: 'none', fg: 'var(--ink, #1d2327)', weight: 400, color: '#50575e', folderIcon: ICON.folder, name: 'Campaigns', count: 19, pillBg: '#f0f0f1', pillFg: '#50575e', note: 'Ink on ground, colour on the icon only.' },
+      { state: 'Hover', bg: '#f6f7f7', mark: 'none', ring: 'none', fg: 'var(--ink, #1d2327)', weight: 400, color: '#50575e', folderIcon: ICON.folder, name: 'Campaigns', count: 19, pillBg: '#f0f0f1', pillFg: '#50575e', note: 'A 5% ink wash. No border change, so nothing shifts.' },
+      { state: 'Selected', bg: '#f0f6fc', mark: 'inset 3px 0 0 #2271b1', ring: 'none', fg: 'var(--ink, #1d2327)', weight: 700, color: '#1d2327', folderIcon: ICON.folderOpen, name: 'Campaigns', count: 19, pillBg: '#2271b1', pillFg: '#ffffff', note: 'A 3px flush-left bar, a 10% wash, bold name, filled tag. Selection owns the row, which is why colour never does.' },
+      { state: 'Keyboard focus', bg: 'transparent', mark: 'none', ring: '2px solid #2271b1', fg: 'var(--ink, #1d2327)', weight: 400, color: '#50575e', folderIcon: ICON.folder, name: 'Campaigns', count: 19, pillBg: '#f0f0f1', pillFg: '#50575e', note: 'The system focus ring, inset so it is not clipped by the rail edge.' },
+      { state: 'Drag over', bg: '#f0f6fc', mark: 'inset 0 0 0 2px #2271b1', ring: 'none', fg: '#135e96', weight: 700, color: '#2271b1', folderIcon: ICON.folderOpen, name: 'Campaigns', count: '+3', pillBg: '#2271b1', pillFg: '#ffffff', note: 'Frame, not fill — the row reads as a container you are about to drop into, and the tag previews the delta.' },
+      { state: 'Renaming', bg: '#f0f6fc', mark: 'inset 3px 0 0 #2271b1', ring: 'none', fg: '#1d2327', weight: 400, color: '#2271b1', folderIcon: ICON.folder, name: 'Campaigns 2026', count: 19, pillBg: '#f0f0f1', pillFg: '#50575e', note: 'Same row, same geometry, an input in place of the label.' },
+      { state: 'Leaf', bg: 'transparent', mark: 'none', ring: 'none', fg: 'var(--ink, #1d2327)', weight: 400, color: '#8c8f94', folderIcon: ICON.folder, name: 'Events', count: 3, pillBg: '#f0f0f1', pillFg: '#50575e', note: 'No switcher, but the 20px slot stays — titles line up with their siblings.' }
+    ];
+
+    return {
+      sel: scheme.sel,
+      bar: scheme.bar,
+      canvas: scheme.canvas,
+      panel: scheme.panel,
+      ink: scheme.ink,
+      line: scheme.line,
+      soft: scheme.soft,
+      muted: scheme.muted,
+      dim: scheme.dim,
+      off: scheme.off,
+      field: scheme.field,
+      fieldLine: scheme.fieldLine,
+      wash: scheme.wash,
+      hover: scheme.hover,
+      onSel: scheme.onSel,
+      guide: scheme.guide,
+      kicker: meta.kicker,
+      title: meta.title,
+      blurb: meta.blurb,
+      screens: SCREENS.map((x) => ({ num: x.num, label: x.label, go: () => this.setState({ screen: x.id }) })),
+      schemeOpts: Object.keys(SCHEMES).map((k) => ({
+        label: SCHEMES[k].label,
+        swatch: SCHEMES[k].swatch,
+        tick: s.scheme === k ? '●' : '',
+        go: () => this.setState({ scheme: k })
+      })),
+      inShell: s.screen === 'grid' || s.screen === 'collapsed' || s.screen === 'list' || s.screen === 'today',
+      isModern: s.screen === 'grid' || s.screen === 'collapsed' || s.screen === 'list',
+      isLegacy: s.screen === 'today',
+      legacyRows: TREE.map((t) => ({
+        name: t.name,
+        count: t.children.length,
+        bg: t.id === 1 ? '#e8ecff' : '#ffffff',
+        edge: t.id === 1 ? '3px solid #3047a8' : '0',
+        padLeft: t.id === 1 ? 5 : 8
+      })),
+      legacyNotes: [
+        { t: 'Mounted on all_admin_notices, then moved', d: 'positionPanel() looks for .wp-header-end and inserts after it, so the panel is a block above the grid and the tree scrolls away with the page. Two competitors inject a sibling of #wpbody-content instead.' },
+        { t: 'The badge counts children, not files', d: 'renderTree() prints folder.children.length — Brand reads 2 while holding 12 files, and a leaf always reads 0.' },
+        { t: 'Create is a window.prompt()', d: 'handleNewFolder() — unstyleable, untranslatable, and it cannot be driven programmatically. Failure is an alert().' },
+        { t: 'The chevron points down while collapsed', d: 'Children render with display:none until .expanded is added, but the icon is set to dashicons-arrow-down-alt2 at first paint.' },
+        { t: 'No fixed rows, no breadcrumb', d: 'There is no All media or Unassigned row, so clearing the filter is only possible from the info bar that appears above the grid.' },
+        { t: 'The filter bar names a number', d: '“Filtering by folder #3” — the id, not the path.' }
+      ],
+      isRows: s.screen === 'rows',
+      isBrand: s.screen === 'brand',
+      isStates: s.screen === 'states',
+      isGridView: s.screen === 'grid' || s.screen === 'collapsed',
+      isListView: s.screen === 'list',
+      isWizard: s.screen === 'wizard',
+      isSettings: s.screen === 'settings',
+      isBlock: s.screen === 'block',
+      isModal: s.screen === 'modal',
+      isOpen: s.screen === 'open',
+      isAssets: s.screen === 'assets',
+      iconSizes: [
+        { px: 20, label: '20 × 20 — admin menu', fill: '#a7aaad', bg: '#1d2327' },
+        { px: 20, label: '20 × 20 — current item', fill: '#ffffff', bg: '#1d2327' },
+        { px: 24, label: '24 × 24 — block icon', fill: '#1d2327', bg: '#ffffff' },
+        { px: 40, label: '40 × 40 — retina menu', fill: '#a7aaad', bg: '#1d2327' },
+        { px: 64, label: '64 × 64', fill: '#1d2327', bg: '#ffffff' }
+      ],
+      dropRows: this.flatAll(14),
+      crumbCases: [
+        { w: 'Wide — 820px content', width: 820, mode: 'full' },
+        { w: 'Medium — 560px', width: 560, mode: 'elided' },
+        { w: 'Narrow — 380px, rail open', width: 380, mode: 'tight' }
+      ],
+      sortItems: [
+        { label: 'Name, A\u2013Z', tick: '\u25cf' },
+        { label: 'Name, Z\u2013A', tick: '' },
+        { label: 'Newest first', tick: '' },
+        { label: 'Most files first', tick: '' },
+        { label: 'Manual order', tick: '' }
+      ],
+      steps: [1, 2, 3, 4].map((n) => ({
+        n: String(n),
+        label: ['Detect', 'Preview', 'Run', 'Summary'][n - 1],
+        fg: s.step === n ? '#ffffff' : '#50575e',
+        bg: s.step === n ? '#1d2327' : 'transparent',
+        rule: s.step === n ? '#1d2327' : '#dcdcde',
+        go: () => this.setState({ step: n })
+      })),
+      stepIs1: s.step === 1,
+      stepIs2: s.step === 2,
+      stepIs3: s.step === 3,
+      stepIs4: s.step === 4,
+      tabs: [
+        { id: 'settings', label: 'Settings' },
+        { id: 'import', label: 'Import' },
+        { id: 'status', label: 'Status' }
+      ].map((t) => ({
+        label: t.label,
+        fg: s.tab === t.id ? '#1d2327' : '#50575e',
+        weight: s.tab === t.id ? 700 : 400,
+        rule: s.tab === t.id ? '#2271b1' : 'transparent',
+        go: () => this.setState({ tab: t.id })
+      })),
+      tabSettings: s.tab === 'settings',
+      tabImport: s.tab === 'import',
+      tabStatus: s.tab === 'status',
+      listRows: [
+        { name: 'logo-primary-dark.svg', folders: 'Brand / Logos / Primary / Dark', author: 'ana', date: '2026/09/02', pos: '30% 40%' },
+        { name: 'logo-primary-light.svg', folders: 'Brand / Logos / Primary', author: 'ana', date: '2026/09/02', pos: '60% 30%' },
+        { name: 'logo-lockup-01.png', folders: 'Brand / Logos / Primary', author: 'jo', date: '2026/08/28', pos: '45% 55%' },
+        { name: 'spring-hero.jpg', folders: 'Campaigns / Spring 2026  ·  Brand', author: 'jo', date: '2026/08/19', pos: '20% 65%' },
+        { name: 'poster-a2-print.pdf', folders: 'Campaigns / Print', author: 'ana', date: '2026/08/11', pos: '75% 45%' }
+      ],
+      previewLines: [
+        { icon: 'plus', label: '14 folders created', detail: 'Spring 2026, Print, Events, Logos, Typography…' },
+        { icon: 'merge', label: '6 folders merged by name', detail: 'Brand, Campaigns, Archive already exist — files are added to yours, not duplicated.' },
+        { icon: 'file', label: '34 files added to folders', detail: 'Added, never moved: nothing leaves a folder you made.' },
+        { icon: 'skip', label: '2 files skipped', detail: 'Attachments 118 and 204 no longer exist in the media library.' }
+      ],
+      cardsLabel: s.selected === 0
+        ? 'Files in no folder — nothing to drill into'
+        : s.selected === null
+          ? '3 top-level folders'
+          : (this.childrenOf(s.selected).length || 'No') + ' folders in ' + (this.paths().find((p) => p.f.id === s.selected) || { f: { name: 'All media' } }).f.name,
+      filesLabel: (s.selected === null ? 41 : s.selected === 0 ? 14 : (this.paths().find((p) => p.f.id === s.selected) || { f: { own: 0 } }).f.own) + ' files here',
+      railOpen: (s.screen === 'grid' || s.screen === 'list') && s.railOpen,
+      railClosed: s.screen === 'collapsed',
+      collapseRail: () => this.setState({ screen: 'collapsed', railOpen: false }),
+      openRail: () => this.setState({ screen: 'grid', railOpen: true }),
+      adminMenu: [
+        { label: 'Dashboard', icon: ICON.gauge, isBrand: false, isLucide: true, mark: 'transparent', bg: 'transparent', fg: '#c3c4c7', weight: 400 },
+        { label: 'Posts', icon: ICON.pen, isBrand: false, isLucide: true, mark: 'transparent', bg: 'transparent', fg: '#c3c4c7', weight: 400 },
+        { label: 'Media', icon: ICON.image, isBrand: false, isLucide: true, mark: scheme.sel, bg: 'rgba(255,255,255,0.08)', fg: '#ffffff', weight: 700 },
+        { label: 'FolderFolio', icon: ICON.layers, isBrand: true, isLucide: false, mark: 'transparent', bg: 'transparent', fg: '#c3c4c7', weight: 400 },
+        { label: 'Comments', icon: ICON.comment, isBrand: false, isLucide: true, mark: 'transparent', bg: 'transparent', fg: '#c3c4c7', weight: 400 },
+        { label: 'Users', icon: ICON.users, isBrand: false, isLucide: true, mark: 'transparent', bg: 'transparent', fg: '#c3c4c7', weight: 400 },
+        { label: 'Plugins', icon: ICON.plug, isBrand: false, isLucide: true, mark: 'transparent', bg: 'transparent', fg: '#c3c4c7', weight: 400 },
+        { label: 'Settings', icon: ICON.settings, isBrand: false, isLucide: true, mark: 'transparent', bg: 'transparent', fg: '#c3c4c7', weight: 400 }
+      ],
+      railTools: ['Rename', 'Delete', 'Sort', 'More'].map((label, i) => ({
+        label,
+        icon: [ICON.rename, ICON.trash, ICON.sort, ICON.more][i],
+        fg: s.selected ? 'var(--ink, #201e1d)' : 'var(--off, #bab6b6)',
+        cursor: s.selected ? 'pointer' : 'not-allowed'
+      })),
+      fixedRows: [
+        {
+          label: 'All media', count: 41, icon: ICON.folderOpen,
+          bg: s.selected === null ? 'var(--wash, #f0f6fc)' : 'transparent',
+          mark: s.selected === null ? 'inset 3px 0 0 var(--sel, #2271b1)' : 'none',
+          weight: s.selected === null ? 700 : 400,
+          iconFg: 'var(--muted, #50575e)',
+          go: () => this.setState({ selected: null })
+        },
+        {
+          label: 'Unassigned', count: 14, icon: ICON.folder,
+          bg: s.selected === 0 ? 'var(--wash, #f0f6fc)' : 'transparent',
+          mark: s.selected === 0 ? 'inset 3px 0 0 var(--sel, #2271b1)' : 'none',
+          weight: s.selected === 0 ? 700 : 400,
+          iconFg: 'var(--dim, #646970)',
+          go: () => this.setState({ selected: 0 })
+        }
+      ],
+      query: s.query,
+      onQuery: (e) => this.setState({ query: e.target.value }),
+      searching: q.length > 0,
+      browsing: q.length === 0,
+      noMatches: q.length > 0 && matches.length === 0,
+      resultLabel: matches.length + ' matching folders',
+      results: matches.map((p) => ({
+        name: p.f.name,
+        path: p.trail.length ? p.trail.join(' / ') : 'Top level',
+        count: this.countOf(p.f)
+      })),
+      rows: this.flatten(),
+      depthRows,
+      stateRows,
+      skeleton: [{ w: '58%' }, { w: '40%' }, { w: '68%' }],
+      swatches: SWATCHES,
+      goRun: () => this.setState({ step: 3 }),
+      goWizard: () => this.setState({ screen: 'wizard', step: 2 }),
+      roleRows: [
+        { role: 'Administrator', create: '●', rename: '●', del: '●', assign: '●' },
+        { role: 'Editor', create: '●', rename: '●', del: '●', assign: '●' },
+        { role: 'Author', create: '●', rename: '○', del: '○', assign: '●' },
+        { role: 'Contributor', create: '○', rename: '○', del: '○', assign: '●' },
+        { role: 'Subscriber', create: '○', rename: '○', del: '○', assign: '○' }
+      ],
+      statusRows: [
+        { k: 'Schema version', v: '4 — current' },
+        { k: 'Folders', v: '14' },
+        { k: 'Deepest path', v: '5 levels (Brand / Logos / Primary / Dark / On red)' },
+        { k: 'File assignments', v: '41 rows, 38 distinct files' },
+        { k: 'Files in no folder', v: '14' },
+        { k: 'Orphaned assignments', v: '0' },
+        { k: 'Materialised paths', v: 'In step with the adjacency list' }
+      ],
+      blockRows: this.compact(20, 32),
+      modalRows: this.compact(20, 32, true),
+      frontTiles: ['20% 30%', '50% 40%', '70% 60%', '30% 70%', '60% 20%', '40% 50%', '80% 35%', '25% 55%', '55% 75%'].map((pos) => ({ pos })),
+      folderTotal: this.paths().length,
+      crumbs: this.crumbFor(s.selected === null ? -1 : s.selected),
+      cards: this.childrenOf(s.selected),
+      tiles: [
+        { name: 'logo-primary-dark.svg', pos: '30% 40%' },
+        { name: 'logo-primary-light.svg', pos: '60% 30%' },
+        { name: 'logo-lockup-01.png', pos: '45% 55%' },
+        { name: 'logo-lockup-02.png', pos: '20% 65%' },
+        { name: 'logo-clearspace.pdf', pos: '75% 45%' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

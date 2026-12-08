@@ -14,6 +14,14 @@ Two bundles accompany this document:
   `FolderFolio UI.dc.html` (13 screens) and `FolderFolio spec.dc.html`
   (18 sections). Open either directly in a browser.
 
+**The design references are in this repository, under `design/`** — the two
+`.dc.html` files with what they load (`support.js`, `doc-page.js`, `_ds/`).
+One file is not: `design/assets/photo.jpg`, the placeholder photograph the
+mocks use for a media thumbnail. Where it came from is not written down, and
+every other photograph in this repository is credited (`docs/screenshots.md`),
+so it is ignored rather than committed; without it two thumbnails in the UI
+mock show as empty boxes.
+
 ## The design files are references, not code
 
 `FolderFolio UI.dc.html` and `FolderFolio spec.dc.html` are prototypes showing

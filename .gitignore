@@ -49,5 +49,10 @@ Thumbs.db
 # Local mise overrides
 .mise.local.toml
 
+# The design mocks' placeholder photograph: no source or licence on record,
+# and every photograph in this repository has one (docs/screenshots.md). The
+# mocks themselves are committed; see DESIGN-TO-CODE.md.
+design/assets/photo.jpg
+
 # Files delivered into the folder by Claude
 Claude outputs/
