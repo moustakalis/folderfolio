@@ -19,6 +19,11 @@ if (!defined('ABSPATH')) {
  * - **Nothing can climb out.** No `/` or `\` inside a segment, no `.` or `..`
  *   as a whole segment, no control characters. A folder named `../../etc`
  *   arrives as a folder named `.._.._etc`, inside the archive's own root.
+ * - **Nothing reads as something else.** No character that turns the text
+ *   after it around: WordPress lets U+202E into an uploaded file's name, and
+ *   `photo` + U+202E + `gnp.exe` is shown as `photoexe.png` (security audit,
+ *   N1). The same nine characters `Support\Plain` takes out of a folder's
+ *   name.
  * - **Nothing Windows refuses.** `: * ? " < > |` become `_`; a trailing dot
  *   or space is trimmed (Explorer drops it and then cannot find the file);
  *   `CON`, `NUL`, `COM1` and the rest get a `_`, because Windows will not
@@ -52,7 +57,7 @@ final class ArchiveNames
             $name = mb_convert_encoding($name, 'UTF-8', 'UTF-8');
         }
 
-        $name = (string) preg_replace('/[\x00-\x1F\x7F]/u', '', $name);
+        $name = (string) preg_replace('/[\x{00}-\x{1F}\x{7F}-\x{9F}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', $name);
         $name = strtr($name, ['/' => '_', '\\' => '_', ':' => '_', '*' => '_', '?' => '_', '"' => '_', '<' => '_', '>' => '_', '|' => '_']);
         $name = rtrim(trim($name), '. ');
 

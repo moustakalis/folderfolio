@@ -32,6 +32,28 @@ final class ArchiveNamesTest extends TestCase
         $this->assertSame('Console', ArchiveNames::clean('Console', 'x'));
     }
 
+    public function test_a_name_cannot_turn_the_text_after_it_around(): void
+    {
+        // Security audit, N1: WordPress lets U+202E into an uploaded file's
+        // name, and `photo` + U+202E + `gnp.exe_.png` reads as an `.exe`.
+        $this->assertSame('photognp.exe_.png', ArchiveNames::clean("photo\u{202E}gnp.exe_.png", 'x'));
+
+        foreach (["\u{202A}", "\u{202B}", "\u{202C}", "\u{202D}", "\u{202E}", "\u{2066}", "\u{2067}", "\u{2068}", "\u{2069}"] as $character) {
+            $this->assertSame('ab.png', ArchiveNames::clean('a' . $character . 'b.png', 'x'), bin2hex($character));
+        }
+
+        // The C1 controls too — U+009B is an ESC [ in one character.
+        $this->assertSame('a[31mb', ArchiveNames::clean("a\u{9B}[31mb", 'x'));
+        // Nothing but overrides is no name at all.
+        $this->assertSame('x', ArchiveNames::clean("\u{202E}\u{2066}", 'x'));
+
+        // What holds a name together stays: a right-to-left mark in a Hebrew
+        // name, the joiner inside an emoji.
+        $this->assertSame("\u{200F}שלום.png", ArchiveNames::clean("\u{200F}שלום.png", 'x'));
+        $family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}";
+        $this->assertSame($family, ArchiveNames::clean($family, 'x'));
+    }
+
     public function test_a_greek_name_is_kept_as_itself(): void
     {
         $this->assertSame('Φωτογραφίες 2024', ArchiveNames::clean('Φωτογραφίες 2024', 'x'));
