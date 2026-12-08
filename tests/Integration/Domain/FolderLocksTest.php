@@ -99,6 +99,40 @@ class FolderLocksTest extends WP_UnitTestCase
     }
 
     /**
+     * @test
+     *
+     * Security audit S5: moving a folder that has a locked folder inside it
+     * moves the locked folder — its path is its ancestors. Deleting such a
+     * parent was already refused; moving it was not.
+     */
+    public function a_parent_with_a_locked_folder_inside_cannot_be_moved(): void
+    {
+        $admin = $this->service(true);
+        [$clients, $acme] = $this->acme($admin);
+        $elsewhere = $admin->create(['name' => 'Elsewhere']);
+        $free = $admin->create(['name' => 'Free', 'parent_id' => $clients->id]);
+        $user = $this->service(false);
+
+        $before = $admin->get($acme->id)->path;
+
+        // The locked folder's parent: to another parent, and through a
+        // reorder that would bring it into a level.
+        $this->assertLocked($user->move($clients->id, $elsewhere->id));
+        $this->assertLocked($user->reorder($elsewhere->id, [$clients->id]));
+        $this->assertSame($before, $admin->get($acme->id)->path, 'the locked folder is where it was');
+
+        // The positive controls: a sibling with nothing locked inside moves;
+        // the same parent may still be renamed and re-placed among its own
+        // siblings, neither of which moves what is inside it; and it moves
+        // for someone who may lock.
+        $this->assertInstanceOf(Folder::class, $user->move($free->id, $elsewhere->id));
+        $this->assertInstanceOf(Folder::class, $user->update($clients->id, ['name' => 'Customers']));
+        $this->assertIsInt($user->reorder(null, [$elsewhere->id, $clients->id]));
+        $this->assertSame($before, $admin->get($acme->id)->path);
+        $this->assertInstanceOf(Folder::class, $admin->move($clients->id, $elsewhere->id));
+    }
+
+    /**
      * Colour, Sort inside, files, and copying out stay allowed (answer 6).
      *
      * @test

@@ -643,8 +643,18 @@ class FolderService
             return $folder;
         }
 
-        // Out of a locked folder, or a locked folder itself.
+        // Out of a locked folder, or a locked folder itself — or a folder
+        // with a locked one somewhere inside it. Moving an ancestor carries
+        // the locked folder to another place in the tree as surely as moving
+        // it does, and `delete()` has refused the same thing since locks
+        // shipped (a reparent "would move the locked folder"); `move()` did
+        // not ask (security audit S5, December 2026). Only when something is
+        // locked at all: the subtree is a query, and most sites lock nothing.
         $locked = $this->locks->guard($folder->path, $this->nameOf());
+
+        if ($locked === null && $this->locks->locked() !== []) {
+            $locked = $this->locks->guardSubtree($this->folders->subtreeIds($folder->path), $this->nameOf());
+        }
 
         if ($locked !== null) {
             return $locked;
@@ -890,6 +900,14 @@ class FolderService
      * moving past it shifts its index but is not it moving, and stays
      * allowed. The rail never offers the move (its rows are disabled); this
      * is the rule for a request that did not come from the rail.
+     *
+     * **So a lock does not fix a folder's place among its siblings, and this
+     * check is not what would.** Whatever arrangement a list asks for can be
+     * reached by moving the unlocked folders round the locked one, one honest
+     * drag at a time — which is why a list that changes two things at once is
+     * not refused here (security audit S5, December 2026: examined and left).
+     * Fixing the place would mean refusing every reorder that carries a
+     * sibling across a locked folder, which is a different rule.
      *
      * @param list<int> $existing The level as stored.
      * @param list<int> $requested The level as asked for.
