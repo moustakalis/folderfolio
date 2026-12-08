@@ -7,6 +7,20 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# The token every job gets can read the repository and nothing else. With no
+# block here its reach was whatever the repository's default is — which is a
+# setting, not something this file showed. No job needs more: artifacts and
+# the cache use the runner's own token, and Plugin Check reports through
+# annotations (security audit, lead 14).
+permissions:
+  contents: read
+
+# Every action is named by the commit it is, with its version beside it. A tag
+# is a pointer its owner can move, and `@v2` ran whatever it pointed at on the
+# day — with this repository's code checked out beside it. To update one:
+# `git ls-remote --tags https://github.com/<owner>/<action>`, take the commit
+# of the release, and change the comment with it. `WorkflowTest` refuses a tag.
+
 jobs:
   build:
     name: Build Plugin ZIP
@@ -14,8 +28,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
-
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       # Corepack must be enabled BEFORE setup-node.
       #
       # `cache: yarn` makes setup-node run `yarn cache dir` during its own
@@ -33,7 +46,7 @@ jobs:
           corepack enable
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: '22'
           cache: 'yarn'
@@ -81,7 +94,7 @@ jobs:
       # Keyed on the lockfile so a Playground upgrade re-downloads rather than
       # restoring a build it no longer wants.
       - name: Cache WordPress Playground
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.wordpress-playground
           key: playground-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
@@ -108,7 +121,7 @@ jobs:
       # stalled 120s once on a cold Playground and never reproduced).
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: playwright-report-${{ github.sha }}
           path: playwright-report/
@@ -128,7 +141,7 @@ jobs:
 
       # v5 of this action still runs on Node 20; v6 is the first on Node 24.
       - name: Upload plugin ZIP
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: folderfolio-plugin-${{ github.sha }}
           path: dist/folderfolio.zip
@@ -144,10 +157,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
-
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Download the plugin ZIP
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           name: folderfolio-plugin-${{ github.sha }}
           path: dist
@@ -156,7 +168,7 @@ jobs:
         run: unzip -q dist/folderfolio.zip -d dist/check
 
       - name: Plugin Check
-        uses: WordPress/plugin-check-action@v1
+        uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
           build-dir: dist/check/folderfolio
 
@@ -218,10 +230,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
-
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
           tools: composer:v2
@@ -275,7 +286,7 @@ jobs:
           echo "WordPress ${version}"
 
       - name: Cache WordPress and the test library
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             var/wordpress
