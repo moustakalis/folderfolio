@@ -110,6 +110,16 @@ final class UploadTarget
             return $file;
         }
 
+        // The refusal is for somebody who would otherwise have filed the
+        // file there. An upload by anyone else is never filed, whatever
+        // folder its request names (FolderService asks, in UploadRouter) —
+        // so there is nothing to refuse, and answering would tell a visitor
+        // on a site whose form plugin lets visitors upload that folder 12 is
+        // a gallery, and what it is called (security audit, phase 1, Notes).
+        if (!Capabilities::can('assign')) {
+            return $file;
+        }
+
         $kinds = new FolderKinds();
 
         if (!$kinds->isGallery($folderId)) {

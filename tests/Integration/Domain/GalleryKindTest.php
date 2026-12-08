@@ -248,6 +248,62 @@ class GalleryKindTest extends WP_UnitTestCase
         unlink($png);
     }
 
+    /**
+     * @test
+     *
+     * Security audit, phase 1, Notes: the refusal asked nobody who was
+     * uploading, and named the gallery in its answer. On a site where another
+     * plugin lets visitors upload, any of them could learn which folder ids
+     * are galleries and what they are called.
+     */
+    public function an_upload_by_someone_who_may_not_file_is_not_told_about_the_gallery(): void
+    {
+        $hero = $this->folder('Hero shots');
+        $this->service->setKind($hero->id, FolderKinds::GALLERY);
+
+        (new UploadTarget())->register();
+
+        $pdf = get_temp_dir() . 'folderfolio-visitor.pdf';
+        file_put_contents($pdf, "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
+
+        $upload = static fn (): array => apply_filters(
+            'wp_handle_upload_prefilter',
+            ['name' => 'brief.pdf', 'tmp_name' => $pdf, 'type' => 'application/pdf', 'error' => 0, 'size' => filesize($pdf)]
+        );
+
+        $_REQUEST[UploadTarget::PARAM] = (string) $hero->id;
+
+        // The control: somebody who files is refused, and told why.
+        $this->assertStringContainsString('“Hero shots” is a gallery', (string) $upload()['error']);
+
+        // A visitor, through somebody else's upload form.
+        wp_set_current_user(0);
+        $this->assertSame(0, $upload()['error'], 'nothing is said to a visitor');
+
+        // A Subscriber: signed in, and still nobody who files.
+        wp_set_current_user(self::factory()->user->create(['role' => 'subscriber']));
+        $this->assertSame(0, $upload()['error']);
+
+        // And a role the matrix has taken Assign from.
+        wp_set_current_user(self::factory()->user->create(['role' => 'author']));
+        $this->assertStringContainsString('is a gallery', (string) $upload()['error'], 'an Author files by default');
+
+        $deny = static fn (bool $allowed, string $ability): bool => $ability === 'assign' ? false : $allowed;
+        add_filter('folderfolio_user_can', $deny, 10, 2);
+        $this->assertSame(0, $upload()['error']);
+        remove_filter('folderfolio_user_can', $deny, 10);
+
+        // Not refused is not filed: the file such a person uploads goes to no
+        // folder, the gallery least of all.
+        (new UploadRouter())->register();
+        wp_set_current_user(self::factory()->user->create(['role' => 'subscriber']));
+        $late = self::factory()->attachment->create(['post_mime_type' => 'application/pdf']);
+        $this->assertSame([], $this->service->foldersOf($late));
+
+        unset($_REQUEST[UploadTarget::PARAM]);
+        unlink($pdf);
+    }
+
     /** @test */
     public function the_route_is_organise(): void
     {
