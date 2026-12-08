@@ -62,6 +62,40 @@ done
 
 find "${STAGE_DIR}" -name '.DS_Store' -delete
 
+# The list above is of directories, and a directory holds whatever was left in
+# it. On 8 Dec 2026 iCloud put six conflict copies — `GalleryQuery 2.php`, old
+# versions of files a commit had just replaced — into includes/, minutes after
+# a release ZIP was built; one build later they would have shipped (security
+# audit, leads 16 and 12). So every staged file is checked, by name:
+#
+#   - letters, digits, `_`, `-`, `.` and `/` only — a conflict copy, a backup
+#     and an editor's swap file all fail on a space, a `~` or a `#`;
+#   - of a kind the plugin has: PHP, JS, CSS, JSON, the translation files, the
+#     readme and the licence;
+#   - and under includes/, PHP and nothing else.
+#
+# A file that fails stops the staging. It is not skipped: a file somebody
+# meant to ship and misnamed should be heard about too.
+STRAY="$(
+  cd "${STAGE_DIR}" && find . -type f | sed 's#^\./##' | LC_ALL=C sort | while IFS= read -r staged; do
+    case "${staged}" in
+      *[!A-Za-z0-9_./-]*) echo "${staged}"; continue ;;
+    esac
+    case "${staged}" in
+      includes/*.php) ;;
+      includes/*) echo "${staged}" ;;
+      *.php|*.js|*.css|*.json|*.pot|*.po|*.mo|readme.txt|LICENSE) ;;
+      *) echo "${staged}" ;;
+    esac
+  done
+)"
+
+if [ -n "${STRAY}" ]; then
+  echo "FATAL: files that are not the plugin's were staged — remove them from the checkout:" >&2
+  echo "${STRAY}" | sed 's/^/  /' >&2
+  exit 1
+fi
+
 # The activation fatal this project already hit once was a ZIP without the
 # autoloader. Fail here rather than ship that again — and, since the e2e suite
 # stages through this script too, fail in a test run rather than in a release.

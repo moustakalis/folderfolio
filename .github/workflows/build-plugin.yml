@@ -119,6 +119,13 @@ jobs:
       - name: Assemble installable plugin
         run: bash bin/build-zip.sh
 
+      # A clean checkout builds a clean ZIP whether the two scripts guard
+      # anything or not. This plants what they are there to refuse — a
+      # conflict copy, a stray file, the repository's README, a test login —
+      # in copies of the tree, and expects each build to stop and name it.
+      - name: The build refuses what is not the plugin's
+        run: bash tests/build/zip-guards.sh
+
       # v5 of this action still runs on Node 20; v6 is the first on Node 24.
       - name: Upload plugin ZIP
         uses: actions/upload-artifact@v6

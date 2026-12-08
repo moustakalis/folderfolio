@@ -23,6 +23,22 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 rm -rf "${DIST_DIR}"
 mkdir -p "${DIST_DIR}"
 
+# A release is built from what is committed. An untracked file under a
+# directory that is copied whole is in nobody's review and in no commit — the
+# ZIP would be the only place it exists. Modified files are let through: a
+# build of work in progress is what `mise run dev:zip` is for.
+#
+# FF_ALLOW_UNTRACKED=1 builds anyway, for a new file not committed yet.
+if [ "${FF_ALLOW_UNTRACKED:-0}" != "1" ] && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  UNTRACKED="$(git ls-files --others --exclude-standard -- folderfolio.php uninstall.php includes blocks languages)"
+
+  if [ -n "${UNTRACKED}" ]; then
+    echo "FATAL: untracked files would ship — commit or remove them (FF_ALLOW_UNTRACKED=1 to build anyway):" >&2
+    echo "${UNTRACKED}" | sed 's/^/  /' >&2
+    exit 1
+  fi
+fi
+
 bash "${HERE}/stage-plugin.sh" "${STAGE_DIR}"
 
 (
@@ -41,6 +57,32 @@ FORBIDDEN='(^|/)(node_modules|vendor|tests|\.git|\.github|assets/src|src/|phpsta
 if zipinfo -1 "${ZIP_FILE}" | grep -Eq "${FORBIDDEN}"; then
   echo "FATAL: development files found in ${ZIP_FILE}:" >&2
   zipinfo -1 "${ZIP_FILE}" | grep -E "${FORBIDDEN}" >&2
+  exit 1
+fi
+
+# The repository tracks three files that sign a request in as somebody else:
+# tests/e2e/rig/e2e-login.php and e2e-as.php, and tests/security/sec-as.php.
+# They are out of the ZIP because tests/ is — a side effect. This says it of
+# them by name, and of their mechanism by what it is made of, wherever such a
+# file might turn up and whatever it might be called (security audit, lead 12).
+# The plugin itself never decides who the current user is.
+LOGINS='(^|/)(e2e-login|e2e-as|sec-as)\.php$'
+
+if zipinfo -1 "${ZIP_FILE}" | grep -Eq "${LOGINS}"; then
+  echo "FATAL: a test login is in ${ZIP_FILE}:" >&2
+  zipinfo -1 "${ZIP_FILE}" | grep -E "${LOGINS}" >&2
+  exit 1
+fi
+
+CHECK_DIR="$(mktemp -d)"
+trap 'rm -rf "${CHECK_DIR}"' EXIT
+unzip -q "${ZIP_FILE}" -d "${CHECK_DIR}"
+
+MARKS='determine_current_user|wp_set_auth_cookie|wp_set_current_user|X-FF-As|FF_SECURITY_RIG|ff_e2e_as'
+
+if grep -rlE --include='*.php' "${MARKS}" "${CHECK_DIR}" >/dev/null; then
+  echo "FATAL: code that signs a request in is in ${ZIP_FILE}:" >&2
+  (cd "${CHECK_DIR}" && grep -rnE --include='*.php' "${MARKS}" . | cut -c1-160) >&2
   exit 1
 fi
 
