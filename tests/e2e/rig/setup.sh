@@ -27,6 +27,10 @@
 #
 # ELEMENTOR_ZIP=/path/to/elementor.zip installs Elementor (inactive) for
 # elementor.spec.ts, which skips without it.
+#
+# E2E_SLOW_WRITES=700 makes every FolderFolio write answer 700 ms late. Run
+# the suite that way, with --retries=0, before a release: a test that reads
+# the server before its own write has landed fails every time.
 
 set -euo pipefail
 
@@ -44,6 +48,16 @@ WP="php $WPCLI --allow-root --path=$SITE"
 mysql -uroot -e "CREATE DATABASE IF NOT EXISTS wp_e2e;
   CREATE USER IF NOT EXISTS 'wp'@'localhost' IDENTIFIED BY 'wp';
   GRANT ALL ON wp_e2e.* TO 'wp'@'localhost'; FLUSH PRIVILEGES;"
+
+# A server from an earlier run would keep the port — and its working
+# directory is the site this is about to delete, so every request to it is a
+# 500 ("Failed opening required 'router.php'") while the new server fails to
+# start behind it. All 140 tests failed that way on 8 Dec 2026, on a second
+# setup in one session. Only processes named php, picked by the exact argument
+# and killed by PID: `pkill -f` can match the shell running this script.
+for pid in $(pgrep -x php -a | grep -F -- "-S 127.0.0.1:$PORT" | awk '{ print $1 }' || true); do
+  kill "$pid" 2>/dev/null || true
+done
 
 rm -rf "$SITE"
 cp -r "$WP_CORE" "$SITE"
@@ -70,6 +84,14 @@ mkdir -p "$SITE/wp-content/mu-plugins"
 cp "$ROOT/tests/e2e/rig/e2e-login.php" "$SITE/wp-content/mu-plugins/"
 # roles.spec.ts: a request with the ff_e2e_as cookie is that user's.
 cp "$ROOT/tests/e2e/rig/e2e-as.php" "$SITE/wp-content/mu-plugins/"
+
+# E2E_SLOW_WRITES=<milliseconds>: every FolderFolio write answers that late,
+# so a test that looks at the server before its write has landed fails every
+# time instead of once in a while (see slow-writes.php). Off unless asked.
+if [ -n "${E2E_SLOW_WRITES:-}" ]; then
+  sed "s/__MS__/$((E2E_SLOW_WRITES))/" "$ROOT/tests/e2e/rig/slow-writes.php" \
+    > "$SITE/wp-content/mu-plugins/zz-slow-writes.php"
+fi
 cp "$ROOT/tests/e2e/rig/router.php" "$SITE/"
 $WP plugin activate folderfolio
 
