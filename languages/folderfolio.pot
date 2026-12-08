@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T11:34:52+00:00\n"
+"POT-Creation-Date: 2026-12-08T16:01:25+00:00\n"
 "Project-Id-Version: FolderFolio 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/moustakalis/folderfolio/issues\n"
 "X-Domain: folderfolio\n"
@@ -55,9 +55,9 @@ msgstr ""
 #: includes/Domain/FolderService.php:1230
 #: includes/Domain/FolderService.php:1401
 #: includes/Domain/FolderService.php:1585
-#: includes/Rest/FolderController.php:799
-#: includes/Rest/FolderController.php:835
-#: includes/Rest/FolderController.php:1025
+#: includes/Rest/FolderController.php:804
+#: includes/Rest/FolderController.php:840
+#: includes/Rest/FolderController.php:1030
 msgid "Folder not found."
 msgstr ""
 
@@ -2411,14 +2411,14 @@ msgid "An import is already running. Wait for it to finish, or stop it first."
 msgstr ""
 
 #: includes/Modules/Import/Catalog.php:205
-#: includes/Rest/ImportController.php:257
-#: includes/Rest/ImportController.php:292
+#: includes/Rest/ImportController.php:272
+#: includes/Rest/ImportController.php:307
 msgid "That plugin is not one FolderFolio can import from."
 msgstr ""
 
 #. translators: %s is a plugin name, e.g. FileBird.
 #: includes/Modules/Import/Catalog.php:214
-#: includes/Rest/ImportController.php:267
+#: includes/Rest/ImportController.php:282
 #, php-format
 msgid "There is no %s data on this site to import."
 msgstr ""
@@ -2544,7 +2544,7 @@ msgid "Untitled folder %d"
 msgstr ""
 
 #. translators: 1: folder name, 2: a size such as "2 GB".
-#: includes/Rest/FolderController.php:818
+#: includes/Rest/FolderController.php:823
 #, php-format
 msgid "“%1$s” is larger than this site allows in one download (%2$s). Download a subfolder at a time instead."
 msgstr ""
