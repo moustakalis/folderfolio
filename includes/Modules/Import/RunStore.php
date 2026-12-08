@@ -66,11 +66,28 @@ final class RunStore
         update_option(self::STOP, $runId, false);
     }
 
+    /**
+     * Read from the table itself, never through `get_option()`.
+     *
+     * The option does not exist until Stop is pressed, and core remembers an
+     * option's *absence* for the rest of the process (`notoptions`), which
+     * deleting the option's own cache entry does not clear. So the first read
+     * in a process — "no" — was the answer for as long as that process ran:
+     * a web batch saw Stop one batch late, and `wp folderfolio import run`,
+     * one process from start to finish, never saw it at all while
+     * `import stop` reported the run stopped (security audit S7, December
+     * 2026).
+     */
     public function stopRequested(string $runId): bool
     {
-        wp_cache_delete(self::STOP, 'options');
+        global $wpdb;
 
-        return get_option(self::STOP, '') === $runId;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- read live on purpose: the options API caches this option's absence for the whole process, which is the bug this replaces.
+        $asked = $wpdb->get_var(
+            $wpdb->prepare('SELECT option_value FROM %i WHERE option_name = %s LIMIT 1', $wpdb->options, self::STOP)
+        );
+
+        return is_string($asked) && $asked === $runId;
     }
 
     public function clearStop(): void
