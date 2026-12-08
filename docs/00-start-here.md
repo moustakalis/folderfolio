@@ -120,6 +120,53 @@ fixes after Nick's picks — is in the Claude project as
     500.
   - **A4, left on purpose** — 403 against 404 tells whether a folder id
     exists in another tree. Ids are sequential and say nothing else.
+- **Phase 3 is done** (8 Dec): injection and output. Nothing Critical, High
+  or Medium; **one Low and three Notes, not fixed — Nick picks**. The record
+  is `progress-2026-12-08d-security-audit-phase-3.md`. What it left in the
+  repo:
+  - **`tests/Integration/Security/SqlCanaryTest`** (with `SqlText`, which
+    reads a query far enough to say whether a piece of text is inside a
+    quoted string, a name, a comment or in the open). One hostile value in
+    **every parameter of every route** — as text, a list, a map, a key, and
+    in every leaf of the structured ones: 12,899 requests — then in every
+    text column the plugin reads back, then in the query variables other
+    code may hand `WP_Query`. Bound everywhere. **A parameter a handler
+    starts to read goes in `NAMES`** (a test fails until it does); the
+    routes come from the server and the requests from the authorisation
+    table's `requests()`, which is public for that.
+  - **`tests/e2e/hostile.spec.ts`** and the rig's **`e2e-hostile.php`** —
+    sixteen names nobody should have (a tag with a handler, a quote that
+    ends an attribute, `</script>`, entities, format specifiers,
+    `javascript:`, a right-to-left override…) written **past the
+    sanitisers**, then every screen that prints a name: nothing ran,
+    nothing became markup, and the names are there as text. It reads the
+    page **as the server sent it** too, because the rail redraws some of
+    what PHP printed. **A new screen that prints a name belongs in that
+    file.** `bin/build-zip.sh` refuses a ZIP holding the seeder.
+  - **`tests/security/hostile-import.php`** — the nine importers on the rig,
+    against rival tables and terms that hold only hostile names: every
+    query read, everything stored checked, undo counted. Not in CI (it
+    needs real tables); run it after touching an importer.
+  - `StartupFolderTest` — the redirect cannot be pointed at another site.
+  - Open: **Q1** `sort_order` on `POST /folders` and `PATCH /folders/{id}`
+    kills the request with a 500 (`'sanitize_callback' => 'intval'`: core
+    passes three arguments, PHP 8 refuses the third); **Q2** a list where a
+    word is expected is a PHP warning (`order` on `/folders/{id}/sort`,
+    `source` in an import route's body); **P1** a name may hold a
+    right-to-left override, so `‮gnp.exe` reads `exe.png`; **P2** a name
+    holding `%s` or `$&` garbles the sentence that mentions it
+    (`core/api.ts`, `fill()`). Q1 and Q2 are in `SqlCanaryTest::PENDING`.
+  - **Trap: a `sanitize_callback` that is a PHP built-in dies.** Core calls
+    it with `( $value, $request, $key )`; `intval`, `trim`, `boolval` take
+    fewer and PHP 8 throws. WordPress's own (`absint`,
+    `sanitize_text_field`) and closures are fine.
+  - **Trap: Playwright re-stages the plugin.** `global-setup.ts` runs
+    `bin/stage-plugin.sh` on every run, so a negative control that edits
+    `var/e2e-plugin/` is overwritten before the first test; edit the source
+    and restore it.
+  - **Trap: Elementor redirects the first admin page after activation** to
+    its welcome screen; a test that activates it loads one page before the
+    editor.
 - **The gate for `v1.0.0`** (Nick, 6 Dec): phases 0–5 and 7 complete with no
   open Critical or High; phases 6 and 8 block the tag only on a High.
 - **Attacks run on that rig, never on the dev site.** The dev site confirms,
