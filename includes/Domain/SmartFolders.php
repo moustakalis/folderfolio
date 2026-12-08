@@ -12,6 +12,7 @@ use FolderFolio\Admin\MediaLibraryFilter;
 use FolderFolio\Support\FileSizes;
 use FolderFolio\Support\PostTypes;
 use WP_Error;
+use FolderFolio\Support\Plain;
 
 /**
  * Smart folders — a name and a set of rules, kept by the site (tier 3 item
@@ -278,7 +279,7 @@ final class SmartFolders
      */
     private function check(string $name, string $objectType, $rules, ?int $id): array|WP_Error
     {
-        $name = trim(sanitize_text_field($name));
+        $name = trim(Plain::text(sanitize_text_field($name)));
 
         if ($name === '') {
             return new WP_Error('folderfolio_name_required', __('Give the smart folder a name.', 'folderfolio'), ['status' => 400]);

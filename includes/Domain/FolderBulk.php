@@ -10,6 +10,7 @@ if (!defined('ABSPATH')) {
 
 use FolderFolio\Database\Transaction;
 use WP_Error;
+use FolderFolio\Support\Plain;
 
 /**
  * Many folders from a list — tier 1 item 4.
@@ -331,7 +332,7 @@ final class FolderBulk
             $error = null;
 
             foreach (explode('/', $line) as $part) {
-                $part = sanitize_text_field($part);
+                $part = Plain::text(sanitize_text_field($part));
 
                 // Empty segments are dropped rather than refused, so "/a//b/"
                 // and "a/b" mean the same thing — matching splitPath(), which

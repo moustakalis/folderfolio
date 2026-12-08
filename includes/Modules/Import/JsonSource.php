@@ -11,6 +11,7 @@ if (!defined('ABSPATH')) {
 use FolderFolio\Domain\FolderExport;
 use FolderFolio\Domain\FolderKinds;
 use FolderFolio\Domain\FolderSorts;
+use FolderFolio\Support\Plain;
 use FolderFolio\Support\Swatches;
 use WP_Error;
 
@@ -151,7 +152,7 @@ final class JsonSource extends Source
             $folders[] = $folder;
         }
 
-        $site = is_string($document['site'] ?? null) ? (string) $document['site'] : '';
+        $site = is_string($document['site'] ?? null) ? Plain::text((string) $document['site']) : '';
         $sameSite = $site !== '' && self::normalise($site) === self::normalise(home_url());
 
         $pairs = $document['assignments'] ?? [];

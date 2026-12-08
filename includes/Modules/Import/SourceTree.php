@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
 }
 
 use FolderFolio\Domain\FolderPath;
+use FolderFolio\Support\Plain;
 
 /**
  * A source's folders, put in an order that can be walked.
@@ -97,7 +98,7 @@ final class SourceTree
                 // every folder has exactly one parent.
                 $unreachable[] = [
                     'id' => $folder->id,
-                    'name' => $folder->name,
+                    'name' => Plain::text($folder->name),
                     'reason' => 'cycle',
                 ];
 
@@ -106,12 +107,12 @@ final class SourceTree
 
             $seen[$folder->id] = true;
 
-            $trail = [...$frame['trail'], $folder->name];
+            $trail = [...$frame['trail'], Plain::text($folder->name)];
 
             if (count($trail) > FolderPath::MAX_DEPTH) {
                 $unreachable[] = [
                     'id' => $folder->id,
-                    'name' => $folder->name,
+                    'name' => Plain::text($folder->name),
                     'reason' => 'too_deep',
                 ];
 
@@ -138,7 +139,7 @@ final class SourceTree
             if (!isset($seen[$folder->id])) {
                 $unreachable[] = [
                     'id' => $folder->id,
-                    'name' => $folder->name,
+                    'name' => Plain::text($folder->name),
                     'reason' => 'stranded',
                 ];
             }

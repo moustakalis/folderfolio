@@ -14,6 +14,7 @@ use FolderFolio\Support\PostTypes;
 use FolderFolio\Support\Settings;
 use FolderFolio\Support\Swatches;
 use WP_Error;
+use FolderFolio\Support\Plain;
 
 /**
  * Every folder invariant lives here.
@@ -1880,7 +1881,7 @@ class FolderService
         $result = [];
 
         if ($creating || array_key_exists('name', $data)) {
-            $result['name'] = sanitize_text_field((string) ($data['name'] ?? ''));
+            $result['name'] = Plain::text(sanitize_text_field((string) ($data['name'] ?? '')));
         }
 
         if ($creating || array_key_exists('parent_id', $data)) {
@@ -2129,7 +2130,7 @@ class FolderService
                 continue;
             }
 
-            $segment = sanitize_text_field($segment);
+            $segment = Plain::text(sanitize_text_field($segment));
 
             if ($segment === '') {
                 return null;

@@ -8,6 +8,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use FolderFolio\Support\Plain;
+
 /**
  * One folder as the source plugin stored it, in FolderFolio's terms.
  *
@@ -70,7 +72,7 @@ final class SourceFolder
      */
     public function folderName(): string
     {
-        $name = trim(sanitize_text_field($this->name));
+        $name = trim(Plain::text(sanitize_text_field($this->name)));
 
         if (mb_strlen($name) > self::NAME_MAX) {
             $name = rtrim(mb_substr($name, 0, self::NAME_MAX));

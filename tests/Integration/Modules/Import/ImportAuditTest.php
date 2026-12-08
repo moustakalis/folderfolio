@@ -549,4 +549,145 @@ class ImportAuditTest extends WP_UnitTestCase
         $this->assertCount(Run::UNREACHABLE_KEPT, $again->unreachable);
         $this->assertSame(250, $again->toArray()['unreachable_total'], 'the number survives the record');
     }
+
+    // --------------------------------------------------------------- S13
+
+    /**
+     * @test
+     *
+     * S13: `sanitize_text_field()` leaves ESC and BEL in a name, and
+     * `wp folderfolio` prints names into a terminal.
+     */
+    public function a_name_is_stored_without_control_characters(): void
+    {
+        $made = $this->service->create(['name' => "Brand\x1b]0;owned\x07"]);
+        $this->assertNotInstanceOf(WP_Error::class, $made);
+        $this->assertSame('Brand]0;owned', $made->name);
+
+        $renamed = $this->service->update($made->id, ['name' => "\x1b[2JBrand"]);
+        $this->assertNotInstanceOf(WP_Error::class, $renamed);
+        $this->assertSame('[2JBrand', $renamed->name);
+
+        $smart = (new SmartFolders())->create(
+            "Images\x1b[31m",
+            'attachment',
+            [['field' => 'type', 'op' => 'is', 'value' => 'image']]
+        );
+        $this->assertIsArray($smart);
+        $this->assertSame('Images[31m', $smart['name']);
+
+        $bulk = (new FolderBulk())->run("Press\x1b[1m\n  Kit\x07");
+        $this->assertIsArray($bulk);
+        $this->assertContains('Press[1m', $this->names());
+        $this->assertContains('Kit', $this->names());
+    }
+
+    /**
+     * @test
+     *
+     * S13: the list somebody pastes is previewed before it is run — in the
+     * browser, and by `wp folderfolio create-many` in a terminal — and the
+     * preview finds what exists by comparing names itself. So the names it
+     * shows and compares are the names that would be written.
+     */
+    public function a_pasted_list_is_previewed_under_the_names_it_would_write(): void
+    {
+        $this->folder('Press[1m');
+
+        $plan = (new FolderBulk())->plan("Press\x1b[1m\nPress\x1b[1m/Kit\x07");
+
+        $this->assertIsArray($plan);
+        $this->assertSame(['Press[1m'], $plan['rows'][0]['segments']);
+        $this->assertSame(['Press[1m', 'Kit'], $plan['rows'][1]['segments']);
+        $this->assertSame(1, $plan['counts']['unchanged'], 'the folder that exists is recognised');
+        $this->assertSame(1, $plan['counts']['folders'], 'and one new folder is promised, not two');
+    }
+
+    /**
+     * @test
+     *
+     * S13, and trap 72: a name looked up one way and written another is
+     * never found again. The path is cleaned where it is split, so the
+     * second call finds what the first made.
+     */
+    public function a_path_with_control_characters_is_found_again(): void
+    {
+        $first = $this->service->getOrCreateByPath("Clients\x1b[0m/Acme\x07");
+        $second = $this->service->getOrCreateByPath("Clients\x1b[0m/Acme\x07");
+
+        $this->assertNotInstanceOf(WP_Error::class, $first);
+        $this->assertNotInstanceOf(WP_Error::class, $second);
+        $this->assertSame($first->id, $second->id);
+        $this->assertSame(['Acme', 'Clients[0m'], $this->names());
+        $this->assertSame($first->id, $this->service->findByPath("Clients\x1b[0m/Acme")?->id);
+
+        // Asked of the method itself, because the database hides the
+        // difference on this server: under a Unicode collation a control
+        // character weighs nothing, so the lookup finds the folder either
+        // way. Under a binary one it would not, and that is not a thing to
+        // leave to the collation a host chose.
+        $split = new \ReflectionMethod(FolderService::class, 'splitPath');
+        $split->setAccessible(true);
+
+        $this->assertSame(['Clients[0m', 'Acme'], $split->invoke($this->service, "Clients\x1b[0m/Acme\x07"));
+        $this->assertNull($split->invoke($this->service, "Clients/\x1b\x07/Acme"), 'a segment that is nothing but controls is refused, not dropped');
+    }
+
+    /**
+     * @test
+     *
+     * S13: the names an import brings are another plugin's rows, or a file
+     * somebody handed over.
+     */
+    public function an_imported_name_loses_its_control_characters_and_still_reconciles(): void
+    {
+        ScriptedSource::$folders = [
+            new SourceFolder(1, null, "\x1b]0;owned\x07Press"),
+            new SourceFolder(2, 1, "Kit\x1b[2J"),
+        ];
+
+        $this->assertSame(']0;ownedPress', ScriptedSource::$folders[0]->folderName());
+
+        // Two siblings that are one name once the controls are gone. The
+        // preview compares names itself: it must call them one folder, which
+        // is what the run will make of them.
+        ScriptedSource::$folders[] = new SourceFolder(3, 1, "K\x07it[2J");
+
+        $before = (new Planner())->plan(new ScriptedSource())->toArray();
+        $this->assertSame(2, $before['counts']['create']);
+        $this->assertSame(1, $before['counts']['duplicate']);
+
+        $runner = new Runner();
+        $runner->start(new ScriptedSource());
+        $this->assertSame(Run::DONE, $this->finish($runner)->status);
+        $this->assertSame([']0;ownedPress', 'Kit[2J'], $this->names());
+
+        // Forget where they came from: a second look has only the names to
+        // go by, and must find the two it made rather than plan two more.
+        global $wpdb;
+        $wpdb->query("DELETE FROM {$wpdb->prefix}folderfolio_folder_meta");
+
+        $plan = (new Planner())->plan(new ScriptedSource())->toArray();
+        $this->assertSame(0, $plan['counts']['create']);
+        $this->assertSame(2, $plan['counts']['merge']);
+        $this->assertSame(1, $plan['counts']['duplicate']);
+        $this->assertSame([']0;ownedPress', ']0;ownedPress / Kit[2J'], $plan['samples']['merge']);
+    }
+
+    /**
+     * @test
+     *
+     * S13: the site a file says it came from is printed in the preview's
+     * sentence and by the command line.
+     */
+    public function the_site_a_file_names_is_plain_text(): void
+    {
+        $document = $this->document();
+        $document['site'] = "https://elsewhere.example\x1b]0;owned\x07";
+
+        $source = JsonSource::fromDocument($document);
+
+        $this->assertInstanceOf(JsonSource::class, $source);
+        $this->assertSame('https://elsewhere.example]0;owned', $source->facts()['site']);
+    }
 }
