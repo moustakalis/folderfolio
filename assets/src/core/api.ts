@@ -91,7 +91,19 @@ function fill(template: string, values: Array<string | number>): string {
     });
   }
 
-  return values.reduce<string>((out, value) => out.replace('%s', String(value)), template);
+  // One pass, and a function for what goes in. Filling them one after
+  // another re-read each value as part of the sentence: a folder called
+  // "Report %s", moved into Archive, was reported as “Report Archive” moved
+  // into “%s” — and `replace()` reads `$&` and `$'` in a replacement *string*
+  // as patterns, so a name holding either pasted a piece of the sentence
+  // into itself (security audit, P2). A value is text and nothing else.
+  let next = 0;
+
+  return template.replace(/%s/g, (match) => {
+    const value = values[next++];
+
+    return value === undefined ? match : String(value);
+  });
 }
 
 /**
