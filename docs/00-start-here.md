@@ -173,6 +173,30 @@ fixes after Nick's picks — is in the Claude project as
   - **Trap: Elementor redirects the first admin page after activation** to
     its welcome screen; a test that activates it loads one page before the
     editor.
+- **Phase 4 is done** (8 Dec): files. Nothing Critical or High; **one
+  Medium and three Notes, not fixed — Nick picks**. The record is
+  `progress-2026-12-08e-security-audit-phase-4.md`. What it left in the
+  repo: two more cases in `FolderArchiveTest` (no stored path leads out of
+  uploads — absolute, wrapper, linked file, linked directory, a climbing
+  `original_image`; a file that changes size after it was measured) and
+  four rig scripts (`tests/security/README.md`, *The ZIP, attacked*).
+  - Open: **F1, Medium** — a download holds a PHP worker for as long as
+    its reader likes, so anyone with Download (Authors by default) stops
+    the site with as many slow downloads as PHP has workers. Reproduced on
+    nginx + PHP-FPM (`tests/security/slow-downloads.sh`); the plugin's own
+    `X-Accel-Buffering: no` is what turns nginx's protection off. **R1**
+    `Range: bytes=-0` is answered 206 with an impossible range; **N1** a
+    ZIP entry keeps a direction override WordPress let into a file's name;
+    **U1** a file sideloaded at a gallery (REST with a raw body,
+    `wp media import`) is uploaded and left unfiled rather than refused.
+  - **Trap: PHP's built-in server is no model for a slow reader.** It
+    buffers a script's output and frees the script. Availability is
+    measured behind PHP-FPM.
+  - **Trap: a PHPUnit failure is a `RuntimeException`.** `$this->fail()`
+    inside a `try` that catches `\RuntimeException` is swallowed by it.
+  - **Trap: the rig's mu-plugins are copied at setup**, not on every
+    Playwright run as the plugin is. After changing `e2e-hostile.php`,
+    copy it or rebuild the rig.
 - **The gate for `v1.0.0`** (Nick, 6 Dec): phases 0–5 and 7 complete with no
   open Critical or High; phases 6 and 8 block the tag only on a High.
 - **Attacks run on that rig, never on the dev site.** The dev site confirms,
