@@ -52,6 +52,41 @@ describe('planStructure — the folders a dropped directory needs', () => {
 
         assert.deepEqual(plan.paths, ['Two Lines']);
     });
+
+    // Security audit, phase 4. No disk has a directory called `..`, but a
+    // forged drop can say one: such a file is left behind, like any other
+    // under a dot, and no path sent to the server has a `.` or `..` in it.
+    // (The server would not climb either: there `..` is a name.)
+    it('leaves behind a file whose path tries to climb', () => {
+        const plan = planStructure([
+            '/../up.png',
+            '/../../Elsewhere/up.png',
+            '/./dot.png',
+            '/Ok/../mid.png',
+            '/Ok/fine.png',
+            '/Ok/.../dots.png',
+        ]);
+
+        assert.deepEqual(plan.paths, ['Ok']);
+        assert.deepEqual(plan.place, [null, null, null, null, 0, null]);
+
+        for (const path of plan.paths) {
+            assert.ok(!path.split('/').some((segment) => segment === '.' || segment === '..'), path);
+        }
+    });
+
+    // What a disk does allow in a directory's name stays one segment: the
+    // server decides what the name becomes.
+    it('keeps a hostile name as one segment of one line', () => {
+        const names = ['C:\\Windows', '<img src=x onerror=alert(1)>', '%s %1$s $&', ' lead', 'tab\tname', '\u202Egnp.exe'];
+        const plan = planStructure(names.map((name) => `/${name}/a.png`));
+
+        assert.equal(plan.paths.length, names.length);
+
+        for (const path of plan.paths) {
+            assert.ok(!path.includes('/') && !path.includes('\n') && !path.includes('\r'), JSON.stringify(path));
+        }
+    });
 });
 
 describe('isInDirectory', () => {

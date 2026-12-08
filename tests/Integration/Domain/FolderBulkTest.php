@@ -98,6 +98,74 @@ class FolderBulkTest extends WP_UnitTestCase
     }
 
     /**
+     * Security audit, phase 4: a dropped directory's paths become this
+     * route's lines, under the folder the drop landed on. `..` and `.` are
+     * names here and nothing more — a line cannot climb out of the folder it
+     * is run under, start from the top with a leading slash, or reach a
+     * folder that already exists beside it.
+     *
+     * @test
+     */
+    public function no_line_climbs_out_of_the_folder_it_is_run_under(): void
+    {
+        $here = $this->service->create(['name' => 'Dropped here']);
+        $beside = $this->service->create(['name' => 'Beside']);
+        $inside = $this->service->create(['name' => 'Kept', 'parent_id' => $beside->id]);
+        $this->assertNotWPError($here);
+
+        $result = $this->bulk->run(
+            "../Beside/Climbed\n../../Beside\n./Dot\n..\n/Beside/Kept/Absolute\nC:\\Beside\\Kept\nOk/../Beside",
+            $here->id
+        );
+        $this->assertIsArray($result);
+        $this->assertCount(7, $result['rows'], 'every line is answered');
+
+        // Everything made is under the folder it was run under…
+        foreach ($this->rows() as $folder) {
+            if (in_array((int) $folder['id'], [$here->id, $beside->id, $inside->id], true)) {
+                continue;
+            }
+
+            $this->assertStringStartsWith($here->path, (string) $folder['path'], "“{$folder['name']}” was made outside.");
+        }
+
+        // …each line ended inside it…
+        foreach ($result['rows'] as $row) {
+            $this->assertStringStartsWith($here->path, (string) $this->service->get((int) $row['folder_id'])?->path, $row['text']);
+        }
+
+        // …and what was beside it is as it was: nothing new in it or at the top.
+        $this->assertSame(['Beside', 'Dropped here'], $this->names(null));
+        $this->assertSame(['Kept'], $this->names($beside->id));
+        $this->assertSame([], $this->names($inside->id));
+        $this->assertEqualsCanonicalizing(['..', '.', 'Beside', 'C:\\Beside\\Kept', 'Ok'], $this->names($here->id));
+    }
+
+    /** @return list<array<string, mixed>> Every folder, as stored. */
+    private function rows(): array
+    {
+        return (new \FolderFolio\Domain\FolderRepository())->all();
+    }
+
+    /** @return list<string> The names directly under a folder, sorted. */
+    private function names(?int $parentId): array
+    {
+        $names = [];
+
+        foreach ($this->rows() as $folder) {
+            $parent = null === $folder['parent_id'] ? null : (int) $folder['parent_id'];
+
+            if ($parent === $parentId) {
+                $names[] = (string) $folder['name'];
+            }
+        }
+
+        sort($names);
+
+        return $names;
+    }
+
+    /**
      * Review L7: `parent_id: 0` is the top level to the preview, and was a
      * missing folder to the run.
      *
