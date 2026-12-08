@@ -260,4 +260,108 @@ class ImportAuditTest extends WP_UnitTestCase
         $this->assertGreaterThan(0.9, $waited, 'and the answer took about a second');
         $this->assertLessThan(5.0, $waited);
     }
+
+    // ---------------------------------------------------------------- S9
+
+    /**
+     * @test
+     *
+     * S9: the place a run has reached is a place in a list, and the list is
+     * read again every batch. Turned upside down after the first batch, the
+     * run picked up after "the folder it ended on" — now near the far end —
+     * redid what it had done and called the import finished with thirty-five
+     * folders never read.
+     */
+    public function a_source_reordered_mid_run_loses_no_folder(): void
+    {
+        ScriptedSource::$folders = $this->flat(60);
+        $runner = new Runner();
+        $runner->start(new ScriptedSource());
+
+        $first = $runner->step();
+        $this->assertSame(Runner::BATCH, $first->cursor);
+
+        // Somebody sorts the old plugin's folders the other way.
+        ScriptedSource::$folders = array_map(
+            static fn (SourceFolder $f): SourceFolder => new SourceFolder($f->id, null, $f->name, 100 - $f->id),
+            ScriptedSource::$folders
+        );
+
+        $run = $this->finish($runner);
+
+        $this->assertSame(Run::DONE, $run->status);
+        $this->assertSame('', $run->error);
+        $this->assertCount(60, $this->names(), 'every folder was brought over');
+        $this->assertSame(60, $run->foldersCreated, 'and counted once');
+        $this->assertSame(0, $run->foldersMerged, 'the ones the first pass made are not "merged into yours"');
+        $this->assertSame(1, $run->restarts);
+        $this->assertCount(1, $run->warnings, 'the report says it started again');
+    }
+
+    /**
+     * @test
+     *
+     * S9, the other half: the folder the run ended on dragged to the end.
+     * "After it" was then past the last folder, the batch did nothing, and
+     * the run was handed back unfinished every time it was asked.
+     */
+    public function a_source_reordered_mid_run_does_not_stall(): void
+    {
+        ScriptedSource::$folders = $this->flat(60);
+        $runner = new Runner();
+        $runner->start(new ScriptedSource());
+
+        $first = $runner->step();
+        $last = (int) $first->lastSourceId;
+
+        ScriptedSource::$folders = array_map(
+            static fn (SourceFolder $f): SourceFolder => $f->id === $last
+                ? new SourceFolder($f->id, null, $f->name, 1000)
+                : $f,
+            ScriptedSource::$folders
+        );
+
+        $run = $this->finish($runner);
+
+        $this->assertSame(Run::DONE, $run->status, 'the run ends');
+        $this->assertCount(60, $this->names());
+    }
+
+    /**
+     * @test
+     *
+     * S9: a source that never holds still. Starting again is free once and
+     * is not a plan — after three, the run stops and says why.
+     */
+    public function a_source_that_keeps_changing_ends_the_run_with_a_reason(): void
+    {
+        ScriptedSource::$folders = $this->flat(60);
+        $runner = new Runner();
+        $runner->start(new ScriptedSource());
+
+        $turn = 0;
+        ScriptedSource::$during = static function (int $id) use (&$turn): void {
+            if (1 !== $id) {
+                return;
+            }
+
+            // Every pass over the first folder, the last-but-`turn` folder
+            // is dragged to the front: a different order each batch.
+            ++$turn;
+            $moved = 60 - $turn;
+
+            ScriptedSource::$folders = array_map(
+                static fn (SourceFolder $f): SourceFolder => $f->id === $moved
+                    ? new SourceFolder($f->id, null, $f->name, -$turn)
+                    : $f,
+                ScriptedSource::$folders
+            );
+        };
+
+        $run = $this->finish($runner);
+
+        $this->assertSame(Run::DONE, $run->status, 'the run ends rather than going round for ever');
+        $this->assertNotSame('', $run->error, 'and says why');
+        $this->assertSame(3, $run->restarts);
+    }
 }

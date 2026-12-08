@@ -95,6 +95,9 @@ final class Runner
      */
     private const PATIENCE = 240;
 
+    /** How often a run begins again because its source changed under it. */
+    private const RESTARTS = 3;
+
     public function __construct(
         private readonly RunStore $store = new RunStore(),
         private readonly FolderService $service = new FolderService(),
@@ -142,7 +145,8 @@ final class Runner
             unreachable: $tree->unreachable,
             // To the second, and never rewritten: undo finds this run's
             // assignments by the window between these two timestamps.
-            startedAt: current_time('mysql', true)
+            startedAt: current_time('mysql', true),
+            sourceOrder: self::orderOf($tree->entries)
         );
 
         $this->store->save($run);
@@ -227,13 +231,43 @@ final class Runner
         // stale the moment somebody adds a folder in the old plugin mid-run.
         $targets = $this->targetsSoFar($run, $source->key());
 
-        // Carry on after the folder the last batch ended on, found by its id
-        // (review L5). The cursor is a position in a list rebuilt every batch,
-        // so a folder deleted in the old plugin before it shifted every later
-        // folder back one, and the one now at the cursor was never imported.
-        // When that folder is itself gone, one step back: redoing a folder is
-        // idempotent, skipping one is not.
+        // The list is rebuilt every batch, and the place the run has reached
+        // is a place in the list it last saw. When the list has changed —
+        // somebody added, removed or re-ordered folders in the old plugin
+        // while this ran — no position in the new one is known to have
+        // everything before it done: resuming after the last folder's id
+        // (review L5) is right when a folder was removed before it, and
+        // stalls or skips when that folder was dragged somewhere else
+        // (security audit S9). So the run starts again from the first folder.
+        // That costs time and nothing else: a folder already brought over is
+        // found by its provenance and neither made nor counted again, and its
+        // files are diffed against what is filed. The counts a pass re-derives
+        // are reset so that it derives them once.
+        $order = self::orderOf($entries);
+
+        if ($run->cursor > 0 && '' !== $run->sourceOrder && $order !== $run->sourceOrder) {
+            if ($run->restarts >= self::RESTARTS) {
+                $run->error = __('The folders being imported kept changing while the import ran. Run it again when nobody is rearranging them — nothing is brought over twice.', 'folderfolio');
+
+                return $this->finish($run);
+            }
+
+            ++$run->restarts;
+            $run->cursor = 0;
+            $run->lastSourceId = null;
+            $run->foldersSkipped = 0;
+            $run->filesNotImages = 0;
+            $run->skipped = [];
+            $run->skippedTotal = 0;
+            $run->warnings = [];
+            $run->warn(__('The folders being imported changed while the import was running, so it started again from the first. Nothing is brought over twice.', 'folderfolio'));
+        }
+
+        $run->sourceOrder = $order;
+        $run->total = count($entries);
+
         $start = $this->resume($run, $entries);
+        $position = $start;
 
         $isFile = $source instanceof JsonSource;
         $end = min($start + ($isFile ? self::FILE_BATCH : self::BATCH), count($entries));
@@ -278,17 +312,34 @@ final class Runner
                 $targets[$entry['folder']->id] = $result;
             }
 
-            $run->cursor = $i + 1;
+            $position = $i + 1;
+            $run->cursor = $position;
             $run->lastSourceId = $entry['folder']->id;
         }
 
-        if ($run->cursor >= count($entries) || $this->store->stopRequested($run->id)) {
+        // By where this batch got to in the list as it is now, not by a
+        // cursor only the loop moves: a batch with nothing left to do has
+        // finished, and used to be handed back unfinished for ever (S9).
+        if ($position >= count($entries) || $this->store->stopRequested($run->id)) {
             return $this->finish($run);
         }
 
         $this->store->save($run);
 
         return $run;
+    }
+
+    /**
+     * A source's folders in order, as one comparable value.
+     *
+     * @param list<array{folder: SourceFolder, trail: list<string>}> $entries
+     */
+    private static function orderOf(array $entries): string
+    {
+        return md5(implode(',', array_map(
+            static fn (array $entry): int => $entry['folder']->id,
+            $entries
+        )));
     }
 
     /**

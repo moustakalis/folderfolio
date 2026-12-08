@@ -70,7 +70,15 @@ final class Run
         public array $warnings = [],
         public ?int $lastSourceId = null,
         public int $foldersSkipped = 0,
-        public int $filesNotImages = 0
+        public int $filesNotImages = 0,
+        /**
+         * The source's folders, in order, as the run last saw them — a hash
+         * of their ids. A position in a list means something only while the
+         * list is that list (security audit S9, December 2026).
+         */
+        public string $sourceOrder = '',
+        /** How often the run began again because that list had changed. */
+        public int $restarts = 0
     ) {
     }
 
@@ -179,7 +187,9 @@ final class Run
             array_values(array_map('strval', (array) ($stored['warnings'] ?? []))),
             isset($stored['last_source_id']) ? (int) $stored['last_source_id'] : null,
             (int) ($stored['folders_skipped'] ?? 0),
-            (int) ($stored['files_not_images'] ?? 0)
+            (int) ($stored['files_not_images'] ?? 0),
+            (string) ($stored['source_order'] ?? ''),
+            (int) ($stored['restarts'] ?? 0)
         );
     }
 
@@ -211,6 +221,8 @@ final class Run
             'last_source_id' => $this->lastSourceId,
             'folders_skipped' => $this->foldersSkipped,
             'files_not_images' => $this->filesNotImages,
+            'source_order' => $this->sourceOrder,
+            'restarts' => $this->restarts,
         ];
     }
 }
