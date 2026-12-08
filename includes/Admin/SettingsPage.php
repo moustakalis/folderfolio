@@ -134,7 +134,7 @@ final class SettingsPage
     public function renderPage(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have permission to manage FolderFolio settings.', 'folderfolio'));
+            $this->refuse();
         }
 
         $tab = $this->currentTab();
@@ -811,10 +811,27 @@ final class SettingsPage
     private function guard(string $action): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have permission to manage FolderFolio settings.', 'folderfolio'));
+            $this->refuse();
         }
 
         check_admin_referer($action);
+    }
+
+    /**
+     * "You may not", as 403.
+     *
+     * `wp_die()` with a message and nothing else answers 500, which says the
+     * server broke: a monitor counts it as an outage and a log reader goes
+     * looking for a fault. Nothing was ever saved or run either way; this is
+     * the status the refusal should always have had (security audit, A3).
+     */
+    private function refuse(): never
+    {
+        wp_die(
+            esc_html__('You do not have permission to manage FolderFolio settings.', 'folderfolio'),
+            '',
+            ['response' => 403]
+        );
     }
 
     /**
