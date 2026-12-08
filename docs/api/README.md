@@ -290,7 +290,7 @@ of this site, where the file ids are the same.
 #### `zipFolder( int $id, string $file ): array|WP_Error`
 
 Writes a media folder's ZIP — the download's own archive, without the site's download size
-limit — to `$file`, or into `$file` when it is a directory, under the download's file name.
+limit or its limit on downloads open at once — to `$file`, or into `$file` when it is a directory, under the download's file name.
 Never replaces a file (`folderfolio_zip_exists`). Files the current user may not read are left
 out and counted in `not-included.txt`. Returns `{path, files, bytes, left_out, length}`.
 
@@ -456,6 +456,8 @@ add_filter( 'folderfolio_user_can', fn ( $allowed, $ability ) => $allowed || ( '
 folderfolio_settings( array $settings ): array               // the site settings, sanitised
 folderfolio_zip_confirm_bytes( int $bytes ): int             // ask before a ZIP this large — 1 GB
 folderfolio_zip_max_bytes( int $bytes ): int                 // refuse a ZIP larger — 0, no limit
+folderfolio_zip_max_open( int $downloads ): int              // ZIP downloads streaming at once, on the whole install — 3; 0, no limit
+folderfolio_zip_max_open_per_user( int $downloads ): int     // … and for one person — 2; 0, no limit
 folderfolio_media_frame_screens( array $hookSuffixes ): array // where the media picker gets folders
 folderfolio_import_sources( array $sources ): array          // the importer's sources
 folderfolio_import_file_batch_seconds( float $seconds ): float
@@ -511,7 +513,7 @@ permission is asked. Send the id once, in the path.
 | `POST` | `/folders/{id}/pin` — `{pinned}` | rename |
 | `POST` | `/folders/{id}/kind` — `{kind: folder\|gallery}`; a gallery holds images only (media folders; refused while the folder holds a non-image) | rename |
 | `POST` | `/folders/{id}/star` — `{starred}`, the person's own | use |
-| `GET` | `/folders/{id}/zip` — what the ZIP would hold, and its URL; media folders only | download |
+| `GET` | `/folders/{id}/zip` — what the ZIP would hold, and its URL; media folders only. `refused` is a sentence and `url` is null when the folder is over the site's size limit, or when as many downloads are open as the site allows at once | download |
 | `POST` | `/folders/bulk/plan` — `{text, parent_id?, object_type?}`, writes nothing | create |
 | `POST` | `/folders/bulk` — the same, all or nothing | create |
 | `GET` | `/folders/{id}/ancestors` | use |

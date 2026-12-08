@@ -76,6 +76,27 @@ final class FolderDownloadRangeTest extends TestCase
         }
     }
 
+    public function test_nginx_is_not_told_to_stop_buffering(): void
+    {
+        // Security audit, F1: `X-Accel-Buffering: no` made nginx hand a slow
+        // reader's wait to the PHP worker. Six slow downloads with nginx's
+        // buffer left on cost nothing; four with the header stopped the site.
+        // A comment may name the header; no string the code sends may.
+        $sent = [];
+
+        foreach (token_get_all((string) file_get_contents(dirname(__DIR__, 3) . '/includes/Admin/FolderDownload.php')) as $token) {
+            if (is_array($token) && T_CONSTANT_ENCAPSED_STRING === $token[0]) {
+                $sent[] = strtolower($token[1]);
+            }
+        }
+
+        $this->assertNotEmpty($sent);
+
+        foreach ($sent as $string) {
+            $this->assertStringNotContainsString('x-accel-buffering', $string);
+        }
+    }
+
     public function test_an_if_range_for_another_archive_starts_over(): void
     {
         $this->assertSame([500, 999], $this->range('bytes=500-', self::ETAG));

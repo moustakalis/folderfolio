@@ -20,6 +20,7 @@ use FolderFolio\Domain\FolderService;
 use FolderFolio\Domain\FolderSorts;
 use FolderFolio\Domain\FolderTree;
 use FolderFolio\Support\Capabilities;
+use FolderFolio\Support\DownloadSlots;
 use FolderFolio\Support\PostTypes;
 use WP_Error;
 use WP_REST_Request;
@@ -809,6 +810,9 @@ class FolderController
 
         $max = FolderDownload::maxBytes();
         $refused = $max > 0 && $manifest['bytes'] > $max;
+        // Asked here so that the rail can say it: the download itself is the
+        // browser's, and a 429 there is only "failed" in its list.
+        $busy = $refused || 0 === $manifest['files'] ? null : (new DownloadSlots())->busy(get_current_user_id());
 
         return $this->success([
             'name' => $manifest['folder']->name,
@@ -824,8 +828,8 @@ class FolderController
                     $manifest['folder']->name,
                     size_format($max)
                 )
-                : null,
-            'url' => $refused ? null : FolderDownload::url($this->routeId($request)),
+                : (null !== $busy ? FolderDownload::busyMessage($busy) : null),
+            'url' => $refused || null !== $busy ? null : FolderDownload::url($this->routeId($request)),
         ]);
     }
 

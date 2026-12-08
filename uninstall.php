@@ -69,6 +69,23 @@ function folderfolio_uninstall_site(): void
     delete_transient('folderfolio_elsewhere');
 }
 
+/**
+ * Remove the download slots' lock files: a few empty files in the server's
+ * temporary directory, named for this install (`Support\DownloadSlots`,
+ * whose `install()` this repeats — the uninstaller runs without the plugin).
+ */
+function folderfolio_uninstall_lock_files(): void
+{
+    global $wpdb;
+
+    $database = defined('DB_NAME') ? (string) constant('DB_NAME') : '';
+    $install = substr(wp_hash('folderfolio-zip|' . $database . '|' . $wpdb->base_prefix), 0, 12);
+
+    foreach (glob(get_temp_dir() . 'folderfolio-zip-' . $install . '-*.lock') ?: [] as $folderfolio_lock_file) {
+        @unlink($folderfolio_lock_file); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.unlink_unlink -- an empty lock file in the temporary directory.
+    }
+}
+
 if (is_multisite()) {
     foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $folderfolio_site_id) {
         switch_to_blog((int) $folderfolio_site_id);
@@ -78,3 +95,5 @@ if (is_multisite()) {
 } else {
     folderfolio_uninstall_site();
 }
+
+folderfolio_uninstall_lock_files();

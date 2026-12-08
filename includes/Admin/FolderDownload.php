@@ -6,6 +6,7 @@ namespace FolderFolio\Admin;
 
 use FolderFolio\Domain\FolderArchive;
 use FolderFolio\Support\Capabilities;
+use FolderFolio\Support\DownloadSlots;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -24,10 +25,21 @@ if (!defined('ABSPATH')) {
  *
  * The rail asks `GET /folders/{id}/zip` first (count, size, the confirmation
  * above a size) and then points the browser here; see `FolderController`.
+ *
+ * Each download open is one PHP worker until its reader has all of it, so
+ * only so many stream at once — see `Support\DownloadSlots`. One over the
+ * limit is answered 429 with `Retry-After`; the rail's first request says so
+ * beforehand, in words.
  */
 final class FolderDownload
 {
     public const ACTION = 'folderfolio_zip';
+
+    /** What a refused download is told to wait, in seconds. */
+    public const RETRY_SECONDS = 60;
+
+    /** Held for the length of the response; the request's end gives it back. */
+    private ?DownloadSlots $slots = null;
 
     public function register(): void
     {
@@ -78,6 +90,31 @@ final class FolderDownload
         return Capabilities::canUseFolders() && Capabilities::can('download');
     }
 
+    /**
+     * The sentence for a download refused because too many are open.
+     *
+     * @param string $limit `DownloadSlots::PERSON` or `DownloadSlots::SITE`.
+     */
+    public static function busyMessage(string $limit): string
+    {
+        if (DownloadSlots::PERSON === $limit) {
+            $open = DownloadSlots::personLimit();
+
+            return sprintf(
+                /* translators: %d: how many downloads this person has running. */
+                _n(
+                    'You already have %d download running. Wait for it to finish, then try again.',
+                    'You already have %d downloads running. Wait for one to finish, then try again.',
+                    $open,
+                    'folderfolio'
+                ),
+                $open
+            );
+        }
+
+        return __('Too many downloads are running on this site right now. Try again in a minute.', 'folderfolio');
+    }
+
     public function handle(): void
     {
         $folderId = isset($_GET['folder']) ? absint(wp_unslash($_GET['folder'])) : 0;
@@ -126,6 +163,25 @@ final class FolderDownload
         }
 
         [$start, $end] = $range;
+        $head = 'HEAD' === strtoupper(sanitize_key(wp_unslash((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'))));
+
+        // A HEAD sends no bytes and holds no worker; everything else takes a
+        // slot before the first header, while a refusal can still be one.
+        if (!$head) {
+            $this->slots = new DownloadSlots();
+            $busy = $this->slots->take(get_current_user_id());
+            // The lock goes with the request whatever happens; this is for
+            // the person's lock file, which is removed when the slot is.
+            register_shutdown_function([$this->slots, 'release']);
+
+            if (null !== $busy) {
+                if (!headers_sent()) {
+                    header('Retry-After: ' . self::RETRY_SECONDS);
+                }
+
+                $this->fail(429, self::busyMessage($busy));
+            }
+        }
 
         $this->prepareOutput();
 
@@ -135,8 +191,9 @@ final class FolderDownload
         header('Accept-Ranges: bytes');
         header('ETag: ' . $manifest['etag']);
         header('X-Content-Type-Options: nosniff');
-        // nginx: send it as it comes rather than buffering it to disk first.
-        header('X-Accel-Buffering: no');
+        // No `X-Accel-Buffering: no`: behind nginx, its buffer is what lets
+        // this worker finish while a slow reader is still reading. Sending
+        // the header made every slow download a held worker (audit, F1).
 
         if (0 !== $start || $end !== $length - 1) {
             status_header(206);
@@ -145,7 +202,7 @@ final class FolderDownload
 
         header('Content-Length: ' . ($end - $start + 1));
 
-        if ('HEAD' === strtoupper(sanitize_key(wp_unslash((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'))))) {
+        if ($head) {
             exit;
         }
 
