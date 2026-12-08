@@ -174,21 +174,54 @@ fixes after Nick's picks — is in the Claude project as
     its welcome screen; a test that activates it loads one page before the
     editor.
 - **Phase 4 is done** (8 Dec): files. Nothing Critical or High; **one
-  Medium and three Notes, not fixed — Nick picks**. The record is
+  Medium and three Notes, all four fixed the same day** (Nick: "F1: both,
+  R1, N1, U1: all"). The record is
   `progress-2026-12-08e-security-audit-phase-4.md`. What it left in the
   repo: two more cases in `FolderArchiveTest` (no stored path leads out of
   uploads — absolute, wrapper, linked file, linked directory, a climbing
   `original_image`; a file that changes size after it was measured) and
   four rig scripts (`tests/security/README.md`, *The ZIP, attacked*).
-  - Open: **F1, Medium** — a download holds a PHP worker for as long as
-    its reader likes, so anyone with Download (Authors by default) stops
-    the site with as many slow downloads as PHP has workers. Reproduced on
-    nginx + PHP-FPM (`tests/security/slow-downloads.sh`); the plugin's own
-    `X-Accel-Buffering: no` is what turns nginx's protection off. **R1**
-    `Range: bytes=-0` is answered 206 with an impossible range; **N1** a
-    ZIP entry keeps a direction override WordPress let into a file's name;
-    **U1** a file sideloaded at a gallery (REST with a raw body,
-    `wp media import`) is uploaded and left unfiled rather than refused.
+  - **F1, fixed** — a download holds a PHP worker for as long as its
+    reader likes; four slow ones stopped a site with four workers. Now a
+    download takes a **slot** first (`Support\DownloadSlots`): **3 for the
+    install, 2 for one person** (`folderfolio_zip_max_open`,
+    `folderfolio_zip_max_open_per_user`; 0 is no limit). One over is 429
+    with `Retry-After: 60`, and `GET /folders/{id}/zip` says so first
+    (`refused`, no `url`), so the rail shows the sentence. And
+    `X-Accel-Buffering: no` is **no longer sent**: behind nginx its buffer
+    frees the worker. `DownloadSlotsTest`; measured with
+    `tests/security/slow-downloads.sh` (`SLOW_NO_BUFFER=1` is Apache's
+    behaviour).
+  - **A slot is an `flock()`, not a MySQL named lock.** A worker waiting on
+    a slow reader sends the database nothing; the server closes the idle
+    connection at `wait_timeout` and a named lock goes with it while the
+    download carries on (measured). The lock files are empty, 0600, in
+    `get_temp_dir()`, named `folderfolio-zip-<salted hash>-s-N.lock` (the
+    install's, kept) and `…-uID-N.lock` (a person's, removed with the
+    slot). `uninstall.php` removes them and repeats the name's formula —
+    `DownloadSlotsTest` runs that function from its source. Where no lock
+    can be made, downloads go ahead unlimited.
+  - **R1, fixed** — `Range: bytes=-0` is a 416. The range rules are
+    `FolderDownload::range()`, pure (`FolderDownloadRangeTest`).
+    **N1, fixed** — `ArchiveNames::clean()` takes out what `Plain::text()`
+    does. **U1, fixed** — the gallery's refusal is on
+    `wp_handle_sideload_prefilter` too (`GalleryKindTest` sends the real
+    `POST /wp/v2/media` with a raw body).
+  - **A dropped folder's `relativePath` never reaches the server.** The
+    rail turns the paths into lines for `POST /folders/bulk` under the
+    folder the drop landed on; there `..` and `.` are names
+    (`FolderBulkTest`), and the rail leaves such files behind anyway
+    (`structure.test.ts`). **Open, a Note (D1):** a line that is only NUL
+    is blank to PHP's `trim()` and not to the rail, so the rows come back
+    one short and the files after it land one folder off. No disk has such
+    a directory; it takes a forged drop, and moves only that person's own
+    upload among folders they just made.
+  - **What the download link leaves behind** (measured in Chromium with a
+    real profile): the server's log has the address with its nonce, as it
+    has every nonce'd link in wp-admin; the browser's visited history does
+    not have it, its downloads list does; the page keeps no link; both
+    responses are `no-store, private`. The nonce is one person's, session's
+    and folder's.
   - **Trap: PHP's built-in server is no model for a slow reader.** It
     buffers a script's output and frees the script. Availability is
     measured behind PHP-FPM.
@@ -1833,11 +1866,15 @@ Boards `PpiAmXsixk3sG9yygJQnw5` (five decisions) and `XdRT8n1BYg2Pam9uWnLQ5y`
 - **`Admin\FolderDownload`** — `admin-post.php?action=folderfolio_zip`, a
   **GET** so a browser's Resume can re-send it with `Range`; nonce per folder.
   Clears every output buffer, `zlib.output_compression` off,
-  `X-Accel-Buffering: no`, `set_time_limit(0)` where allowed, `ETag`,
-  `Accept-Ranges`, one range (`N-`, `N-M`, `-N`), `If-Range` mismatch → whole.
+  `set_time_limit(0)` where allowed, `ETag`, `Accept-Ranges`, one range
+  (`N-`, `N-M`, `-N`; `FolderDownload::range()`), `If-Range` mismatch →
+  whole. Takes a slot first (`Support\DownloadSlots`, 3 for the install, 2
+  for one person; 429 past that) and no longer sends
+  `X-Accel-Buffering: no` — security audit, F1.
 - **`GET /folders/{id}/zip`** — the summary the rail asks first: files, bytes,
   `confirm` (≥ `folderfolio_zip_confirm_bytes`, 1 GB), `refused` (>
-  `folderfolio_zip_max_bytes`, 0 = none), `url`.
+  `folderfolio_zip_max_bytes`, 0 = none; or as many downloads open as the
+  site allows), `url`.
 - **Client**: `apps/rail/download.ts` — summary, then the notice sheet (which
   can now carry one **action**) above the threshold, then a hidden
   `a[download]` click, so a refused response is a failed download in the
