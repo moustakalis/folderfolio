@@ -117,7 +117,10 @@ $news = FolderFolio::getOrCreateByPath( 'Newsroom/2026', 'post' );
 Nested arrays. Each node carries the folder's columns plus `children`, `count` (the folder's
 own items) and `total_count` (its subtree), and `sort_folders`, `sort_files`, `locked`,
 `locked_by`, `pinned` and `kind` (`folder` or `gallery`). With a `$rootId`, the root's own tree. A post folder counts what
-its list screen calls *All* — not the trash, not auto-drafts.
+its list screen calls *All* — not the trash, not auto-drafts — and, for whoever is signed in, what
+that list would show them: without `read_private_posts` for the type, a private post counts only for
+its author (`wp_count_posts( $type, 'readable' )`). With nobody signed in — WP-CLI without `--user`,
+cron — everything is counted.
 
 #### `getChildren( int $id ): Folder[]`
 
@@ -171,7 +174,8 @@ image into a Posts folder is `folderfolio_invalid_attachment`. Errors:
 
 #### `countAttachments( int $folderId, bool $includeDescendants = true ): int`
 
-Exact — `COUNT(DISTINCT attachment_id)`, so a file filed twice inside one subtree counts once.
+Exact — `COUNT(DISTINCT attachment_id)`, so a file filed twice inside one subtree counts once. A post
+folder counts by the same rule as `getTree()`, with or without its subfolders.
 (The number on the tree badge is a cheaper roll-up that can differ; see
 `docs/architecture-plan.md` §4.3.)
 
@@ -512,7 +516,7 @@ permission is asked. Send the id once, in the path.
 | `POST` | `/folders/bulk` — the same, all or nothing | create |
 | `GET` | `/folders/{id}/ancestors` | use |
 | `GET` | `/folders/{id}/attachments` — `?include_descendants=1`; only the items this person may read | use |
-| `GET` | `/counts` — `?object_type=`; every folder's counts and the fixed rows' | use |
+| `GET` | `/counts` — `?object_type=`; every folder's counts and the fixed rows', as the list would show them to this person | use |
 | **Filing** | | |
 | `POST` | `/assignments` — `{attachment_ids, folder_id, mode: add\|move}` | assign, and `edit_post` per item |
 | `DELETE` | `/assignments` — `{attachment_ids, folder_id?}`; no folder is every folder | assign, and `edit_post` per item |

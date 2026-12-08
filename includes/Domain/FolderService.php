@@ -1774,7 +1774,7 @@ class FolderService
         }
 
         if (!$includeDescendants) {
-            return count($this->assignments->attachmentIdsForFolder($folderId));
+            return $this->assignments->directCount($folderId, $folder->objectType);
         }
 
         return $this->assignments->subtreeCount($folder->path, $folder->objectType);

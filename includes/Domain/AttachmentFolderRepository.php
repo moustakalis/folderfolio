@@ -52,7 +52,45 @@ class AttachmentFolderRepository
             $this->wpdb->posts,
             $alias,
             $objectType
-        ) . " AND ff_p.post_status IN ({$statuses})";
+        ) . " AND ff_p.post_status IN ({$statuses})" . $this->readable($objectType, 'ff_p');
+    }
+
+    /**
+     * Leaves out the private posts this person could not read — security
+     * audit, A2.
+     *
+     * Core's own rule for a count somebody is shown,
+     * `wp_count_posts( $type, 'readable' )`: without `read_private_posts` for
+     * the type, a private post counts only for its author. It is the rule the
+     * list inside the folder follows, so the number on the rail is the number
+     * of rows the folder opens to; before it, a Contributor's rail counted an
+     * Editor's private post that core tells them nothing about. The status
+     * line above the list (`Admin\FolderViews`) has always counted this way.
+     *
+     * Empty for everybody who may read them, so their query is the one it
+     * was; and empty with nobody signed in, as core's is — WP-CLI and cron
+     * count everything.
+     *
+     * @param string $alias The posts table's alias in the query.
+     */
+    private function readable(string $objectType, string $alias): string
+    {
+        if (!is_user_logged_in()) {
+            return '';
+        }
+
+        $object = get_post_type_object($objectType);
+
+        if ($object === null || current_user_can($object->cap->read_private_posts)) {
+            return '';
+        }
+
+        return (string) $this->wpdb->prepare(
+            " AND (%i.post_status <> 'private' OR %i.post_author = %d)",
+            $alias,
+            $alias,
+            get_current_user_id()
+        );
     }
 
     /**
@@ -556,15 +594,17 @@ class AttachmentFolderRepository
             PostTypes::statuses($objectType)
         ));
 
+        $readable = $this->readable($objectType, 'p');
+
         // The interpolation sits mid-string, where a phpcs:ignore cannot reach.
-        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $statuses is each status quoted by prepare('%s') above.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- joins our own table, no core API; read live, as the rail's count must be; $statuses is each status quoted by prepare('%s').
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $statuses is each status quoted by prepare('%s') above, $readable is readable()'s prepare()d fragment.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- joins our own table, no core API; read live, as the rail's count must be; $statuses is each status quoted by prepare('%s'), $readable is readable()'s prepare()d fragment.
         $row = $wpdb->get_row(
             $wpdb->prepare(
                 "SELECT COUNT(*) AS total,
                         SUM(NOT EXISTS (SELECT 1 FROM %i a WHERE a.attachment_id = p.ID)) AS unassigned
                  FROM %i p
-                 WHERE p.post_type = %s AND p.post_status IN ({$statuses})",
+                 WHERE p.post_type = %s AND p.post_status IN ({$statuses}){$readable}",
                 $table,
                 $wpdb->posts,
                 $objectType
@@ -577,6 +617,29 @@ class AttachmentFolderRepository
             'all' => (int) ($row['total'] ?? 0),
             'unassigned' => (int) ($row['unassigned'] ?? 0),
         ];
+    }
+
+    /**
+     * Exact count of what is filed directly in one folder.
+     *
+     * For media, its rows. For a post type the same join every other count
+     * makes: `count( attachmentIdsForFolder() )` counted a post in the trash
+     * and a private post the person may not read (security audit, A2).
+     */
+    public function directCount(int $folderId, ?string $objectType = null): int
+    {
+        $wpdb = $this->wpdb;
+        $join = $this->statusJoin($objectType, 'a');
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- our own table, no core API; read live, and the cached reader (GalleryQuery) keys on the 'folderfolio' last_changed every write bumps; $join is statusJoin()'s prepare()d fragment.
+        return (int) $wpdb->get_var(
+            $wpdb->prepare(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $join is statusJoin()'s fragment, built with prepare().
+                "SELECT COUNT(*) FROM %i AS a{$join} WHERE a.folder_id = %d",
+                $this->table(),
+                $folderId
+            )
+        );
     }
 
     public function subtreeCount(string $path, ?string $objectType = null): int
