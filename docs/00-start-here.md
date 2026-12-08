@@ -86,9 +86,10 @@ fixes after Nick's picks — is in the Claude project as
   (`post-new.php?folderfolio_folder=N`, phase 5) and the schema upgrade on
   `admin_init`.
 - **Phase 2 is done** (8 Dec): the authorisation table. Nothing Critical,
-  High or Medium; two Lows and two Notes, **not fixed — Nick picks**. The
-  record is `progress-2026-12-08c-security-audit-phase-2.md`. What it left
-  in the repo:
+  High or Medium; two Lows and two Notes — **A1, A2 and A3 fixed the same
+  day, A4 left** (below). The record is
+  `progress-2026-12-08c-security-audit-phase-2.md`. What it left in the
+  repo:
   - **`AuthorisationMatrixTest`** — every handler and method × nine people ×
     five kinds of content, under three saved matrices (4,860 cells), against
     the *Ability* column of `docs/api/README.md` and rules restated in the
@@ -99,11 +100,26 @@ fixes after Nick's picks — is in the Claude project as
     two trees in one request, refused.
   - **`ItemLevelTest`** — every route that carries items, with an item the
     person could not edit.
-  - Open: **A1** `/preferences` refuses anyone who reaches only Posts or
-    Pages (a Contributor's rail cannot save); **A2** a folder's count
-    includes other people's private items; **A3** two `admin-post` refusals
-    answer 500; **A4** 403 against 404 tells whether a folder id exists in
-    another tree.
+  - **A1, fixed** — `/preferences` asked for the media library's
+    capability and refused a Contributor their own rail. It asks
+    `Capabilities::canUseAnyFolders()` now (`OwnPreferencesTest`).
+    `PENDING` is empty.
+  - **A2, fixed** — **a post folder counts what its list would show the
+    person**: `wp_count_posts( $type, 'readable' )`'s rule, in
+    `AttachmentFolderRepository::readable()`, on every count that joins
+    the posts table and on the fixed rows (`ReadableCountsTest`, whose
+    oracle is core's own query). Signed in and without
+    `read_private_posts`, a private post counts only for its author; with
+    nobody signed in (WP-CLI, cron) everything counts. **A new count
+    query for a post type goes through `statusJoin()`**, or it puts the
+    finding back. Media counts make no join and are as they were — a
+    private attachment, which core has no screen to make, is still
+    counted for an Author.
+  - **A3, fixed** — `SettingsPage`'s three refusals answer 403
+    (`refuse()`, `SettingsRefusalTest`). `wp_die( $message )` alone is a
+    500.
+  - **A4, left on purpose** — 403 against 404 tells whether a folder id
+    exists in another tree. Ids are sequential and say nothing else.
 - **The gate for `v1.0.0`** (Nick, 6 Dec): phases 0–5 and 7 complete with no
   open Critical or High; phases 6 and 8 block the tag only on a High.
 - **Attacks run on that rig, never on the dev site.** The dev site confirms,
