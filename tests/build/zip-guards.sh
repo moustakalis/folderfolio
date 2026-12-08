@@ -154,7 +154,27 @@ expect "README.md, if the staging ever copies it again" fail "README.md" -- buil
 base "${WORK}/login-name"
 printf '<?php\n\nif (!defined("ABSPATH")) {\n    exit;\n}\n' > "${WORK}/login-name/includes/sec-as.php"
 commit "${WORK}/login-name"
-expect "a test login by its name" fail "a test login is in" -- build "${WORK}/login-name"
+expect "a test login by its name" fail "a test login or a test's hostile data is in" -- build "${WORK}/login-name"
+
+base "${WORK}/hostile-name"
+printf '<?php\n\nif (!defined("ABSPATH")) {\n    exit;\n}\n' > "${WORK}/hostile-name/includes/e2e-hostile.php"
+commit "${WORK}/hostile-name"
+expect "the hostile-names seeder by its name" fail "a test login or a test's hostile data is in" -- build "${WORK}/hostile-name"
+
+base "${WORK}/hostile-code"
+cat > "${WORK}/hostile-code/includes/Support/Seeder.php" <<'PHP'
+<?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+add_action('rest_api_init', static function (): void {
+    register_rest_route('folderfolio-e2e/v1', '/hostile', ['methods' => 'POST', 'callback' => '__return_true', 'permission_callback' => '__return_false']);
+});
+PHP
+commit "${WORK}/hostile-code"
+expect "…and by what it registers, under any name" fail "or a test's hostile data, is in" -- build "${WORK}/hostile-code"
 
 base "${WORK}/login-code"
 cat > "${WORK}/login-code/includes/Support/Whoami.php" <<'PHP'

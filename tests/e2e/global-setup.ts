@@ -104,6 +104,9 @@ function mediaBlueprint(): string {
   // into mu-plugins here as the rig's setup.sh copies it there (Playground
   // ships that directory for its own mu-plugins).
   const actAs = readFileSync(join(root, 'tests/e2e/rig/e2e-as.php'), 'utf8');
+  // hostile.spec.ts fills the site with names no sanitiser would store,
+  // through a route this file adds (the rig copies it the same way).
+  const hostile = readFileSync(join(root, 'tests/e2e/rig/e2e-hostile.php'), 'utf8');
 
   writeFileSync(
     path,
@@ -112,6 +115,7 @@ function mediaBlueprint(): string {
       steps: [
         { step: 'runPHP', code },
         { step: 'writeFile', path: '/wordpress/wp-content/mu-plugins/e2e-as.php', data: actAs },
+        { step: 'writeFile', path: '/wordpress/wp-content/mu-plugins/e2e-hostile.php', data: hostile },
       ],
     })
   );

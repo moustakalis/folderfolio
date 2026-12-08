@@ -76,10 +76,14 @@ fi
 # them by name, and of their mechanism by what it is made of, wherever such a
 # file might turn up and whatever it might be called (security audit, lead 12).
 # The plugin itself never decides who the current user is.
-LOGINS='(^|/)(e2e-login|e2e-as|sec-as)\.php$'
+#
+# And the two that fill a site with hostile data for the audit's phase 3:
+# tests/e2e/rig/e2e-hostile.php and tests/security/hostile-import.php. Not
+# logins — they change no one's identity — but nothing a site should carry.
+LOGINS='(^|/)(e2e-login|e2e-as|sec-as|e2e-hostile|hostile-import)\.php$'
 
 if grep -Eq "${LOGINS}" <<<"${NAMES}"; then
-  echo "FATAL: a test login is in ${ZIP_FILE}:" >&2
+  echo "FATAL: a test login or a test's hostile data is in ${ZIP_FILE}:" >&2
   grep -E "${LOGINS}" <<<"${NAMES}" >&2
   exit 1
 fi
@@ -88,10 +92,10 @@ CHECK_DIR="$(mktemp -d)"
 trap 'rm -rf "${CHECK_DIR}"' EXIT
 unzip -q "${ZIP_FILE}" -d "${CHECK_DIR}"
 
-MARKS='determine_current_user|wp_set_auth_cookie|wp_set_current_user|X-FF-As|FF_SECURITY_RIG|ff_e2e_as'
+MARKS='determine_current_user|wp_set_auth_cookie|wp_set_current_user|X-FF-As|FF_SECURITY_RIG|ff_e2e_as|folderfolio-e2e/v1|__ffx'
 
 if grep -rlE --include='*.php' "${MARKS}" "${CHECK_DIR}" >/dev/null; then
-  echo "FATAL: code that signs a request in is in ${ZIP_FILE}:" >&2
+  echo "FATAL: code that signs a request in, or a test's hostile data, is in ${ZIP_FILE}:" >&2
   (cd "${CHECK_DIR}" && grep -rnE --include='*.php' "${MARKS}" . | cut -c1-160) >&2
   exit 1
 fi
