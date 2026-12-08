@@ -46,6 +46,27 @@ for tool in curl tar; do
   fi
 done
 
+# The wordpress-develop tag that holds a release's test library.
+#
+# That repository tags every release with three parts: WordPress 7.2 is
+# `7.2.0` there, and `7.2` is nothing. Found the day 7.2 came out — "latest"
+# resolved to 7.2, the tag asked for was 7.2, and every PHP job of CI failed
+# on a 404 for a reason that had nothing to do with the plugin.
+tests_tag() {
+  case "$1" in
+    *.*.*) echo "$1" ;;
+    *.*) echo "$1.0" ;;
+    *) echo "$1" ;;
+  esac
+}
+
+# `bin/setup-wp-tests.sh --tag 7.2` prints the tag and does nothing else
+# (tests/Unit/Build/TestLibraryTagTest.php).
+if [ "${1:-}" = "--tag" ]; then
+  tests_tag "${2:?a WordPress version}"
+  exit 0
+fi
+
 mkdir -p "${TARGET}"
 
 if [ ! -d "${CORE_DIR}" ]; then
@@ -68,7 +89,8 @@ CORE_VERSION="$(sed -n "s/^\$wp_version = '\(.*\)';/\1/p" "${CORE_DIR}/wp-includ
 if [ ! -f "${LIB_DIR}/includes/bootstrap.php" ]; then
   echo "Downloading the test library for ${CORE_VERSION}…"
 
-  TESTS_URL="https://github.com/WordPress/wordpress-develop/archive/refs/tags/${CORE_VERSION}.tar.gz"
+  TESTS_TAG="$(tests_tag "${CORE_VERSION}")"
+  TESTS_URL="https://github.com/WordPress/wordpress-develop/archive/refs/tags/${TESTS_TAG}.tar.gz"
   WORK="$(mktemp -d)"
   trap 'rm -rf "${WORK}"' EXIT
 
@@ -77,8 +99,8 @@ if [ ! -f "${LIB_DIR}/includes/bootstrap.php" ]; then
   # cached — in CI by actions/cache, locally by this directory existing.
   if ! curl -fsSL "${TESTS_URL}" \
     | tar xz -C "${WORK}" \
-        "wordpress-develop-${CORE_VERSION}/tests/phpunit/includes" \
-        "wordpress-develop-${CORE_VERSION}/tests/phpunit/data"; then
+        "wordpress-develop-${TESTS_TAG}/tests/phpunit/includes" \
+        "wordpress-develop-${TESTS_TAG}/tests/phpunit/data"; then
     echo "FATAL: could not fetch the test library for WordPress ${CORE_VERSION}." >&2
     echo "       Tried ${TESTS_URL}" >&2
     exit 1
@@ -86,8 +108,8 @@ if [ ! -f "${LIB_DIR}/includes/bootstrap.php" ]; then
 
   mkdir -p "${LIB_DIR}"
   rm -rf "${LIB_DIR}/includes" "${LIB_DIR}/data"
-  mv "${WORK}/wordpress-develop-${CORE_VERSION}/tests/phpunit/includes" "${LIB_DIR}/includes"
-  mv "${WORK}/wordpress-develop-${CORE_VERSION}/tests/phpunit/data" "${LIB_DIR}/data"
+  mv "${WORK}/wordpress-develop-${TESTS_TAG}/tests/phpunit/includes" "${LIB_DIR}/includes"
+  mv "${WORK}/wordpress-develop-${TESTS_TAG}/tests/phpunit/data" "${LIB_DIR}/data"
 fi
 
 # Written every run, never cached: the database and the paths are the part
