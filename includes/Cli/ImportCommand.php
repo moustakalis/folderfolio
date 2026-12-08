@@ -415,11 +415,20 @@ final class ImportCommand
             'reconcile' => 'Already imported before',
             'duplicate' => 'Duplicate names collapsed',
             'files' => 'Files to add',
+            // Where, not only how many — the wizard's line (audit S11).
+            'receive' => 'Folders of yours that gain files',
             'already' => 'Files already filed there',
             'skipped' => 'Files that no longer exist',
             'unreachable' => 'Folders that cannot be placed',
         ] as $key => $label) {
             $example = $samples[$key] ?? [];
+
+            if ('receive' === $key) {
+                $example = array_map(
+                    static fn (array $row): string => sprintf('%s (%d)', $row['path'], $row['files']),
+                    $example
+                );
+            }
 
             $rows[] = [
                 'what' => $label,

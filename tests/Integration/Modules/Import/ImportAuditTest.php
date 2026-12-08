@@ -690,4 +690,104 @@ class ImportAuditTest extends WP_UnitTestCase
         $this->assertInstanceOf(JsonSource::class, $source);
         $this->assertSame('https://elsewhere.example]0;owned', $source->facts()['site']);
     }
+
+    // --------------------------------------------------------------- S11
+
+    /**
+     * @test
+     *
+     * S11: a file merges into folders by name, and the preview said how
+     * many files would be filed and never where. It names the folders of
+     * yours that gain files, and how many each.
+     */
+    public function the_preview_names_the_folders_of_yours_that_gain_files(): void
+    {
+        $brand = $this->folder('Brand');
+        $logos = $this->folder('Logos', $brand);
+        $this->folder('Untouched');
+
+        $here = $this->image();
+        $this->service->assignAttachments($logos, [$here]);
+
+        $new = [$this->image(), $this->image()];
+
+        ScriptedSource::$folders = [
+            new SourceFolder(1, null, 'Brand'),
+            new SourceFolder(2, 1, 'Logos'),
+            new SourceFolder(3, null, 'Fresh'),
+            new SourceFolder(4, null, 'Untouched'),
+        ];
+        ScriptedSource::$files = [
+            1 => [$new[0]],
+            2 => [$here, $new[0], $new[1]],
+            3 => [$new[1]],
+            4 => [],
+        ];
+
+        $plan = (new Planner())->plan(new ScriptedSource())->toArray();
+
+        $this->assertSame(4, $plan['counts']['files']);
+        $this->assertSame(1, $plan['counts']['already']);
+        $this->assertSame(2, $plan['counts']['receive'], 'Brand and Logos: not the new folder, not the one that gains nothing');
+        $this->assertSame(
+            [
+                ['path' => 'Brand / Logos', 'files' => 2],
+                ['path' => 'Brand', 'files' => 1],
+            ],
+            $plan['samples']['receive'],
+            'most files first'
+        );
+    }
+
+    /**
+     * @test
+     *
+     * S11: a folder is named as it is called here. One an earlier import
+     * made and somebody renamed since is still where the files go.
+     */
+    public function a_receiving_folder_is_named_as_it_is_called_here(): void
+    {
+        ScriptedSource::$folders = [new SourceFolder(1, null, 'Brand'), new SourceFolder(2, 1, 'Logos')];
+        ScriptedSource::$files = [2 => [$this->image()]];
+
+        $runner = new Runner();
+        $runner->start(new ScriptedSource());
+        $this->assertSame(Run::DONE, $this->finish($runner)->status);
+
+        $ours = $this->service->findByPath('Brand/Logos');
+        $this->assertNotNull($ours);
+        $this->service->update($ours->id, ['name' => 'Marks']);
+
+        ScriptedSource::$files[2][] = $this->image();
+
+        $plan = (new Planner())->plan(new ScriptedSource())->toArray();
+
+        $this->assertSame(1, $plan['counts']['receive']);
+        $this->assertSame([['path' => 'Brand / Marks', 'files' => 1]], $plan['samples']['receive']);
+    }
+
+    /**
+     * @test
+     *
+     * S11: eight are named and the count is of all of them.
+     */
+    public function the_preview_names_eight_and_counts_them_all(): void
+    {
+        $folders = [];
+        $files = [];
+
+        for ($i = 1; $i <= 12; $i++) {
+            $this->folder(sprintf('Mine %02d', $i));
+            $folders[] = new SourceFolder($i, null, sprintf('Mine %02d', $i));
+            $files[$i] = [$this->image()];
+        }
+
+        ScriptedSource::$folders = $folders;
+        ScriptedSource::$files = $files;
+
+        $plan = (new Planner())->plan(new ScriptedSource())->toArray();
+
+        $this->assertSame(12, $plan['counts']['receive']);
+        $this->assertCount(8, $plan['samples']['receive']);
+    }
 }

@@ -165,6 +165,30 @@ export function Preview({
                       )
                     : t('importFilesDetail', 'Added, never moved: nothing leaves a folder you made.'),
         },
+        /*
+         * Which of your folders, not only how many files. A file somebody was
+         * handed merges into folders by name, so this is the line that shows
+         * what it reaches for before Import is pressed (security audit S11).
+         */
+        (counts.receive ?? 0) > 0
+            ? {
+                  label: tn(
+                      'importReceiveOne',
+                      'importReceiveMany',
+                      counts.receive ?? 0,
+                      '%s of your folders gains files',
+                      '%s of your folders gain files',
+                      counts.receive ?? 0
+                  ),
+                  detail: t(
+                      'importReceiveDetail',
+                      'These exist here already and would hold files they do not hold now: %s',
+                      (samples.receive ?? [])
+                          .map((row) => t('importReceiveEach', '%1$s (%2$s)', row.path, row.files))
+                          .join(', ') + ((counts.receive ?? 0) > (samples.receive ?? []).length ? '…' : '')
+                  ),
+              }
+            : null,
         (counts.not_images ?? 0) > 0
             ? {
                   label: tn(

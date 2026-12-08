@@ -10,6 +10,7 @@ if (!defined('ABSPATH')) {
 
 use FolderFolio\Domain\AttachmentFolderRepository;
 use FolderFolio\Domain\FolderKinds;
+use FolderFolio\Domain\FolderPath;
 use FolderFolio\Domain\FolderRepository;
 
 /**
@@ -91,7 +92,7 @@ final class Planner
         $reconcile = [];
         $duplicate = [];
 
-        /** @var array<string, array{target: int|null, ids: array<int, true>, gallery: bool}> $work by identity */
+        /** @var array<string, array{target: int|null, path: string, ids: array<int, true>, gallery: bool}> $work by identity */
         $work = [];
 
         /** @var array<int, true> $named every attachment id the source mentions */
@@ -148,6 +149,7 @@ final class Planner
                 // promises what the run will do (review L4).
                 $work[$slot] = [
                     'target' => $ours,
+                    'path' => $row['path'],
                     'ids' => [],
                     'gallery' => null === $ours ? $folder->gallery : $this->kinds->isGallery($ours),
                 ];
@@ -164,8 +166,12 @@ final class Planner
         $already = 0;
         $notImages = 0;
 
+        /** @var list<array{id: int, path: string, files: int}> $receive */
+        $receive = [];
+
         foreach ($work as $item) {
             $ours = $item['target'];
+            $before = $toAdd;
 
             $filed = null === $ours
                 ? []
@@ -198,6 +204,25 @@ final class Planner
 
                 ++$toAdd;
             }
+
+            if (null !== $ours && $toAdd > $before) {
+                $receive[] = ['id' => $ours, 'path' => $item['path'], 'files' => $toAdd - $before];
+            }
+        }
+
+        // Most files first, so the eight the preview names are the eight that
+        // matter; then by id, so the same file reads the same way twice.
+        usort(
+            $receive,
+            static fn (array $a, array $b): int => [$b['files'], $a['id']] <=> [$a['files'], $b['id']]
+        );
+
+        // Named as the folder is called here, not as the source calls it: one
+        // a previous import made may have been renamed or moved since, and it
+        // is the folder on this site that somebody has to recognise. Only for
+        // the ones shown — a walk up the tree each.
+        foreach (array_slice(array_keys($receive), 0, Plan::SAMPLE) as $index) {
+            $receive[$index]['path'] = $this->pathOf($receive[$index]['id']) ?? $receive[$index]['path'];
         }
 
         $skipped = array_values(array_diff(array_keys($named), array_keys($existing)));
@@ -214,8 +239,37 @@ final class Planner
             $already,
             $skipped,
             $tree->unreachable,
-            $notImages
+            $notImages,
+            $receive
         );
+    }
+
+    /**
+     * A folder of ours by its names from the top, or null when it has gone.
+     */
+    private function pathOf(int $id): ?string
+    {
+        $names = [];
+
+        // The depth limit is the bound: a parent chain longer than that is a
+        // loop somebody wrote into the table by hand.
+        for ($step = 0; $step <= FolderPath::MAX_DEPTH + 1; $step++) {
+            $row = $this->folders->find($id);
+
+            if (null === $row) {
+                return [] === $names ? null : implode(' / ', $names);
+            }
+
+            array_unshift($names, (string) $row['name']);
+
+            if (null === $row['parent_id']) {
+                break;
+            }
+
+            $id = (int) $row['parent_id'];
+        }
+
+        return implode(' / ', $names);
     }
 
     /**

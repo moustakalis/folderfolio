@@ -206,6 +206,16 @@ class ImportPage
                 'importFilesDetail' => __('Added, never moved: nothing leaves a folder you made.', 'folderfolio'),
                 /* translators: %s is a number of files already in the destination folder. */
                 'importFilesDetailAlready' => __('Added, never moved: nothing leaves a folder you made. %s are already filed where this would put them.', 'folderfolio'),
+                /* translators: %s is a number of folders that exist on this site already. */
+                'importReceiveOne' => Plurals::forms(_n_noop(
+                    '%s of your folders gains files',
+                    '%s of your folders gain files',
+                    'folderfolio'
+                )),
+                /* translators: %s is a list of folders, each with the number of files it would gain: "Brand / Logos (12), Press (3)". */
+                'importReceiveDetail' => __('These exist here already and would hold files they do not hold now: %s', 'folderfolio'),
+                /* translators: 1: a folder's path, 2: the number of files it would gain. */
+                'importReceiveEach' => __('%1$s (%2$s)', 'folderfolio'),
                 /* translators: %s is a number of files. */
                 'importSkipOne' => Plurals::forms(_n_noop('%s file skipped', '%s files skipped', 'folderfolio')),
                 /* translators: %s: number of files that are not images, named by the source for a gallery. */

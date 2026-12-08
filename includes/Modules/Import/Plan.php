@@ -24,6 +24,9 @@ if (!defined('ABSPATH')) {
  */
 final class Plan
 {
+    /** How many names a line of the preview shows. */
+    public const SAMPLE = 8;
+
     /**
      * @param list<Entry>                                        $create    Folders this import would add.
      * @param list<Entry>                                        $merge     Folders that already exist here by name.
@@ -31,6 +34,7 @@ final class Plan
      * @param list<Entry>                                        $duplicate Same-named siblings in the source, which become one folder here.
      * @param list<int>                                          $skipped   Attachment ids the source names that no longer exist.
      * @param list<array{id: int, name: string, reason: string}> $unreachable
+     * @param list<array{id: int, path: string, files: int}>     $receive   Folders that exist here already and would gain files, most files first.
      */
     public function __construct(
         public readonly string $sourceKey,
@@ -43,7 +47,8 @@ final class Plan
         public readonly int $filesAlreadyFiled,
         public readonly array $skipped,
         public readonly array $unreachable,
-        public readonly int $filesNotImages = 0
+        public readonly int $filesNotImages = 0,
+        public readonly array $receive = []
     ) {
     }
 
@@ -77,6 +82,10 @@ final class Plan
                 'not_images' => $this->filesNotImages,
                 'skipped' => count($this->skipped),
                 'unreachable' => count($this->unreachable),
+                // Folders of yours that gain files. A count of files says how
+                // much; this says where, which is what somebody reading a
+                // file they were handed needs before pressing Import (S11).
+                'receive' => count($this->receive),
             ],
             'samples' => [
                 'create' => self::sample(array_column($this->create, 'path')),
@@ -85,6 +94,10 @@ final class Plan
                 'duplicate' => self::sample(array_column($this->duplicate, 'path')),
                 'skipped' => self::sample(array_map('strval', $this->skipped)),
                 'unreachable' => self::sample(array_column($this->unreachable, 'name')),
+                'receive' => array_map(
+                    static fn (array $row): array => ['path' => $row['path'], 'files' => $row['files']],
+                    array_slice($this->receive, 0, self::SAMPLE)
+                ),
             ],
         ];
     }
@@ -94,7 +107,7 @@ final class Plan
      *
      * @return list<string>
      */
-    private static function sample(array $values, int $limit = 8): array
+    private static function sample(array $values, int $limit = self::SAMPLE): array
     {
         return array_values(array_slice($values, 0, $limit));
     }

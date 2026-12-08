@@ -61,6 +61,8 @@ export interface PlanCounts {
     unreachable: number;
     /** Files named for a gallery that are not images: left where they are. */
     not_images?: number;
+    /** Folders that exist here already and would gain files. */
+    receive?: number;
 }
 
 /** What only an export file can say about itself — see JsonSource::facts(). */
@@ -84,6 +86,8 @@ export interface PlanState {
         duplicate: string[];
         skipped: string[];
         unreachable: string[];
+        /** The folders that gain the most, as they are called here. */
+        receive?: Array<{ path: string; files: number }>;
     };
 }
 
