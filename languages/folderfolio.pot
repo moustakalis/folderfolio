@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T16:01:25+00:00\n"
+"POT-Creation-Date: 2026-12-08T17:07:46+00:00\n"
 "Project-Id-Version: FolderFolio 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/moustakalis/folderfolio/issues\n"
 "X-Domain: folderfolio\n"
@@ -36,15 +36,27 @@ msgstr ""
 msgid "Nickos Moustakas"
 msgstr ""
 
-#: includes/Admin/FolderDownload.php:87
+#. translators: %d: how many downloads this person has running.
+#: includes/Admin/FolderDownload.php:105
+#, php-format
+msgid "You already have %d download running. Wait for it to finish, then try again."
+msgid_plural "You already have %d downloads running. Wait for one to finish, then try again."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/FolderDownload.php:115
+msgid "Too many downloads are running on this site right now. Try again in a minute."
+msgstr ""
+
+#: includes/Admin/FolderDownload.php:124
 msgid "This download link has expired. Start the download again from the folder’s menu."
 msgstr ""
 
-#: includes/Admin/FolderDownload.php:91
+#: includes/Admin/FolderDownload.php:128
 msgid "You are not allowed to download folders."
 msgstr ""
 
-#: includes/Admin/FolderDownload.php:98
+#: includes/Admin/FolderDownload.php:135
 #: includes/Domain/FolderService.php:133
 #: includes/Domain/FolderService.php:176
 #: includes/Domain/FolderService.php:217
@@ -55,14 +67,14 @@ msgstr ""
 #: includes/Domain/FolderService.php:1230
 #: includes/Domain/FolderService.php:1401
 #: includes/Domain/FolderService.php:1585
-#: includes/Rest/FolderController.php:804
-#: includes/Rest/FolderController.php:840
-#: includes/Rest/FolderController.php:1030
+#: includes/Rest/FolderController.php:805
+#: includes/Rest/FolderController.php:844
+#: includes/Rest/FolderController.php:1034
 msgid "Folder not found."
 msgstr ""
 
 #. translators: %s: a size such as "2 GB".
-#: includes/Admin/FolderDownload.php:106
+#: includes/Admin/FolderDownload.php:143
 #, php-format
 msgid "This folder is larger than this site allows in one download (%s). Download a subfolder at a time instead."
 msgstr ""
@@ -2544,7 +2556,7 @@ msgid "Untitled folder %d"
 msgstr ""
 
 #. translators: 1: folder name, 2: a size such as "2 GB".
-#: includes/Rest/FolderController.php:823
+#: includes/Rest/FolderController.php:827
 #, php-format
 msgid "“%1$s” is larger than this site allows in one download (%2$s). Download a subfolder at a time instead."
 msgstr ""
