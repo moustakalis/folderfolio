@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T09:53:01+00:00\n"
+"POT-Creation-Date: 2026-12-08T11:34:52+00:00\n"
 "Project-Id-Version: FolderFolio 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/moustakalis/folderfolio/issues\n"
 "X-Domain: folderfolio\n"
@@ -1628,11 +1628,6 @@ msgid_plural "Deleted “%1$s” — %2$s items moved to Unassigned"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/SettingsPage.php:137
-#: includes/Admin/SettingsPage.php:814
-msgid "You do not have permission to manage FolderFolio settings."
-msgstr ""
-
 #: includes/Admin/SettingsPage.php:160
 msgid "FolderFolio settings sections"
 msgstr ""
@@ -1791,28 +1786,32 @@ msgstr ""
 msgid "Forget deleted files"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:850
+#: includes/Admin/SettingsPage.php:831
+msgid "You do not have permission to manage FolderFolio settings."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:867
 msgid "Settings saved."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:873
+#: includes/Admin/SettingsPage.php:890
 msgid "Nothing needed repairing — every folder already agrees with its parent."
 msgstr ""
 
 #. translators: %s: how many folders were repaired.
-#: includes/Admin/SettingsPage.php:876
+#: includes/Admin/SettingsPage.php:893
 #, php-format
 msgid "Repaired %s folder — it agrees with its parent again."
 msgid_plural "Repaired %s folders — they agree with their parents again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/SettingsPage.php:892
+#: includes/Admin/SettingsPage.php:909
 msgid "Nothing to forget — every entry points at a file and a folder that still exist."
 msgstr ""
 
 #. translators: %s: how many folder entries were removed.
-#: includes/Admin/SettingsPage.php:895
+#: includes/Admin/SettingsPage.php:912
 #, php-format
 msgid "Forgot %s entry for a file or folder that no longer exists."
 msgid_plural "Forgot %s entries for files or folders that no longer exist."
@@ -2093,25 +2092,25 @@ msgid_plural "filed %s times"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Domain/AttachmentFolderRepository.php:193
+#: includes/Domain/AttachmentFolderRepository.php:231
 msgid "The new order could not be saved."
 msgstr ""
 
-#: includes/Domain/AttachmentFolderRepository.php:307
-#: includes/Domain/AttachmentFolderRepository.php:721
+#: includes/Domain/AttachmentFolderRepository.php:345
+#: includes/Domain/AttachmentFolderRepository.php:784
 msgid "The files could not be filed in the folder."
 msgstr ""
 
-#: includes/Domain/AttachmentFolderRepository.php:323
+#: includes/Domain/AttachmentFolderRepository.php:361
 msgid "The files could not be taken out of the folder."
 msgstr ""
 
-#: includes/Domain/AttachmentFolderRepository.php:345
+#: includes/Domain/AttachmentFolderRepository.php:383
 msgid "The deleted file’s folder entries could not be removed."
 msgstr ""
 
-#: includes/Domain/AttachmentFolderRepository.php:359
-#: includes/Domain/AttachmentFolderRepository.php:671
+#: includes/Domain/AttachmentFolderRepository.php:397
+#: includes/Domain/AttachmentFolderRepository.php:734
 msgid "The folder entries could not be removed."
 msgstr ""
 
