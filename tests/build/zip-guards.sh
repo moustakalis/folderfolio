@@ -170,6 +170,35 @@ commit "${WORK}/login-code"
 expect "a test login by what it does, under any name" fail "code that signs a request in" -- build "${WORK}/login-code"
 expect "…and the line is shown" fail "includes/Support/Whoami.php" -- build "${WORK}/login-code"
 
+# ------------------------------------------------- what the pipeline downloads
+
+# bin/fetch-wp-cli.sh accepts one release's bytes and no others. Given another
+# file from wherever it is told to look, it stops and writes nothing. (That it
+# accepts the real release is proved by every run that uses it: CI's POT check
+# and both rigs' setup.)
+printf '<?php echo "not WP-CLI";\n' > "${WORK}/impostor.phar"
+
+fetch() { (cd "${ROOT}" && FF_WPCLI_URL="file://${WORK}/impostor.phar" bash bin/fetch-wp-cli.sh "${WORK}/fetched/wp-cli.phar"); }
+expect "a download that is not the release is refused" fail "is not WP-CLI" -- fetch
+
+cases=$((cases + 1))
+if [ -e "${WORK}/fetched/wp-cli.phar" ]; then
+  failures=$((failures + 1))
+  echo "NOT OK  …and the refused file was left where it would be run"
+else
+  echo "ok      …and nothing is written"
+fi
+
+cases=$((cases + 1))
+branches="$(grep -nE 'wp-cli/builds|gh-pages' "${ROOT}/.github/workflows/"*.yml "${ROOT}/tests/e2e/rig/setup.sh" "${ROOT}/tests/security/setup.sh" 2>/dev/null || true)"
+if [ -n "${branches}" ]; then
+  failures=$((failures + 1))
+  echo "NOT OK  WP-CLI is fetched from a branch again:"
+  echo "${branches}" | sed 's/^/        /'
+else
+  echo "ok      nothing fetches WP-CLI from a branch"
+fi
+
 # -----------------------------------------------------------------------------
 
 echo

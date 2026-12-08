@@ -176,9 +176,14 @@ jobs:
       # a string changed in PHP and the POT still has the old one. Regenerate
       # it and compare, ignoring the creation date. The runner image's own
       # PHP is enough for WP-CLI.
+      #
+      # WP-CLI is one release, checked against that release's own checksum
+      # (bin/fetch-wp-cli.sh) — not whatever a branch holds today. A new
+      # version can write the POT differently, so the version is part of what
+      # "matches" means.
       - name: The POT matches the source
         run: |
-          curl -fsSLo /tmp/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          bash bin/fetch-wp-cli.sh /tmp/wp-cli.phar
           php /tmp/wp-cli.phar i18n make-pot . /tmp/folderfolio.pot --slug=folderfolio --domain=folderfolio \
             --exclude=assets,node_modules,vendor,tests,tools,design,docs,var,dist,phpstan,public,bin \
             --headers='{"Report-Msgid-Bugs-To":"https://github.com/moustakalis/folderfolio/issues"}'

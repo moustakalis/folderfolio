@@ -48,7 +48,7 @@ if [ ! -f "$ZIP" ]; then
 fi
 
 if [ ! -f "$WPCLI" ]; then
-  curl -sSL -o "$WPCLI" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+  bash "$ROOT/bin/fetch-wp-cli.sh" "$WPCLI"
 fi
 WP="php $WPCLI --allow-root --path=$SITE"
 

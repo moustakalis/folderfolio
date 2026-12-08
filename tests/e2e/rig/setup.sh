@@ -37,7 +37,7 @@ WP_CORE="${WP_CORE:?set WP_CORE to a WordPress core directory}"
 WPCLI="$(dirname "$SITE")/wp-cli.phar"
 
 if [ ! -f "$WPCLI" ]; then
-  curl -sSL -o "$WPCLI" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+  bash "$ROOT/bin/fetch-wp-cli.sh" "$WPCLI"
 fi
 WP="php $WPCLI --allow-root --path=$SITE"
 
