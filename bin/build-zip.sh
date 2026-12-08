@@ -33,7 +33,7 @@ bash "${HERE}/stage-plugin.sh" "${STAGE_DIR}"
 rm -rf "${STAGE_DIR}"
 
 # Development files must never reach a user-facing archive.
-FORBIDDEN='(^|/)(node_modules|vendor|tests|\.git|\.github|assets/src|src/|phpstan|phpunit|playwright|vite\.config|tsconfig|package(-lock)?\.json|yarn\.lock|\.yarnrc|\.yarn/|composer\.(json|lock)|Makefile|\.mise|var/|coverage)'
+FORBIDDEN='(^|/)(node_modules|vendor|tests|\.git|\.github|assets/src|src/|phpstan|phpunit|playwright|vite\.config|tsconfig|package(-lock)?\.json|yarn\.lock|\.yarnrc|\.yarn/|composer\.(json|lock)|Makefile|\.mise|var/|coverage|README\.md$)'
 
 # `zipinfo -1` prints one name per line, whole. This used to read the fourth
 # column of `unzip -l`, which is the name only until the name has a space in

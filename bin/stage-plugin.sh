@@ -49,7 +49,12 @@ if [ -d languages ]; then
   cp -R languages "${STAGE_DIR}/"
 fi
 
-for f in LICENSE README.md readme.txt; do
+# `readme.txt` is the plugin's readme — it is what WordPress.org reads and what
+# an administrator is shown. `README.md` is the repository's: how to build,
+# test and contribute. It shipped beside the other until the security audit
+# (phase 1, Notes; Nick, 8 Dec 2026), telling every site about a toolchain it
+# does not have.
+for f in LICENSE readme.txt; do
   if [ -f "$f" ]; then
     cp "$f" "${STAGE_DIR}/"
   fi
