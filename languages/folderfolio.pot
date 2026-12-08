@@ -2,37 +2,37 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-08T08:40:32+00:00\n"
 "Project-Id-Version: FolderFolio 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/moustakalis/folderfolio/issues\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-27T09:57:10+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: folderfolio\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: folderfolio.php
+#: folderfolio.php:4
 #: includes/Admin/Menu.php:67
 #: includes/Admin/Menu.php:68
 msgid "FolderFolio"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: folderfolio.php
+#: folderfolio.php:5
 msgid "https://github.com/moustakalis/folderfolio"
 msgstr ""
 
 #. Description of the plugin
-#: folderfolio.php
+#: folderfolio.php:6
 msgid "Unlimited virtual folders for the WordPress Media Library, posts and pages."
 msgstr ""
 
 #. Author of the plugin
-#: folderfolio.php
+#: folderfolio.php:10
 msgid "Nickos Moustakas"
 msgstr ""
 
@@ -45,19 +45,19 @@ msgid "You are not allowed to download folders."
 msgstr ""
 
 #: includes/Admin/FolderDownload.php:98
-#: includes/Domain/FolderService.php:132
-#: includes/Domain/FolderService.php:175
-#: includes/Domain/FolderService.php:216
-#: includes/Domain/FolderService.php:536
-#: includes/Domain/FolderService.php:615
-#: includes/Domain/FolderService.php:783
-#: includes/Domain/FolderService.php:946
-#: includes/Domain/FolderService.php:1195
-#: includes/Domain/FolderService.php:1366
-#: includes/Domain/FolderService.php:1550
-#: includes/Rest/FolderController.php:745
-#: includes/Rest/FolderController.php:781
-#: includes/Rest/FolderController.php:971
+#: includes/Domain/FolderService.php:133
+#: includes/Domain/FolderService.php:176
+#: includes/Domain/FolderService.php:217
+#: includes/Domain/FolderService.php:553
+#: includes/Domain/FolderService.php:632
+#: includes/Domain/FolderService.php:810
+#: includes/Domain/FolderService.php:981
+#: includes/Domain/FolderService.php:1230
+#: includes/Domain/FolderService.php:1401
+#: includes/Domain/FolderService.php:1585
+#: includes/Rest/FolderController.php:799
+#: includes/Rest/FolderController.php:835
+#: includes/Rest/FolderController.php:1025
 msgid "Folder not found."
 msgstr ""
 
@@ -136,12 +136,12 @@ msgid "Choose a source"
 msgstr ""
 
 #: includes/Admin/ImportPage.php:131
-#: includes/Admin/ImportPage.php:306
+#: includes/Admin/ImportPage.php:316
 msgid "Preview"
 msgstr ""
 
 #: includes/Admin/ImportPage.php:132
-#: includes/Admin/ImportPage.php:228
+#: includes/Admin/ImportPage.php:238
 #: includes/Admin/SettingsPage.php:194
 msgid "Import"
 msgstr ""
@@ -175,7 +175,7 @@ msgid "No data found"
 msgstr ""
 
 #: includes/Admin/ImportPage.php:144
-#: includes/Modules/Import/JsonSource.php:187
+#: includes/Modules/Import/JsonSource.php:209
 msgid "FolderFolio export file"
 msgstr ""
 
@@ -243,7 +243,7 @@ msgstr ""
 
 #. translators: %s is a number of folders.
 #: includes/Admin/ImportPage.php:165
-#: includes/Admin/ImportPage.php:312
+#: includes/Admin/ImportPage.php:322
 #: includes/Admin/PluginsRow.php:116
 #: includes/Admin/Rail.php:975
 #: includes/Admin/Rail.php:986
@@ -281,8 +281,8 @@ msgstr ""
 
 #. translators: %s is a number of folders.
 #: includes/Admin/ImportPage.php:176
-#: includes/Admin/ImportPage.php:239
-#: includes/Admin/ImportPage.php:263
+#: includes/Admin/ImportPage.php:249
+#: includes/Admin/ImportPage.php:273
 #, php-format
 msgid "%s folder created"
 msgid_plural "%s folders created"
@@ -305,7 +305,7 @@ msgstr ""
 
 #. translators: %s is a number of duplicate folder names.
 #: includes/Admin/ImportPage.php:186
-#: includes/Admin/ImportPage.php:249
+#: includes/Admin/ImportPage.php:259
 #, php-format
 msgid "%s duplicate name collapsed"
 msgid_plural "%s duplicate names collapsed"
@@ -348,8 +348,30 @@ msgstr ""
 msgid "Added, never moved: nothing leaves a folder you made. %s are already filed where this would put them."
 msgstr ""
 
-#. translators: %s is a number of files.
+#. translators: %s is a number of folders that exist on this site already.
 #: includes/Admin/ImportPage.php:210
+#, php-format
+msgid "%s of your folders gains files"
+msgid_plural "%s of your folders gain files"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s is a list of folders, each with the number of files it would gain: "Brand / Logos (12), Press (3)".
+#: includes/Admin/ImportPage.php:216
+#, php-format
+msgid "These exist here already and would hold files they do not hold now: %s"
+msgstr ""
+
+#. translators: 1: a folder's path, 2: the number of files it would gain.
+#. translators: 1: e.g. "3 levels down: Landing › 2024", 2: a screen's name, e.g. "Pages".
+#: includes/Admin/ImportPage.php:218
+#: includes/Database/StatusReport.php:348
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#. translators: %s is a number of files.
+#: includes/Admin/ImportPage.php:220
 #, php-format
 msgid "%s file skipped"
 msgid_plural "%s files skipped"
@@ -357,19 +379,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files that are not images, named by the source for a gallery.
-#: includes/Admin/ImportPage.php:212
+#: includes/Admin/ImportPage.php:222
 #, php-format
 msgid "%s file left out of a gallery"
 msgid_plural "%s files left out of a gallery"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/ImportPage.php:213
+#: includes/Admin/ImportPage.php:223
 msgid "A gallery holds images only. These are not images, so they stay where they are."
 msgstr ""
 
 #. translators: %s: number of notes the import left — a folder it could not make, files it could not file.
-#: includes/Admin/ImportPage.php:215
+#: includes/Admin/ImportPage.php:225
 #, php-format
 msgid "%s thing to look at"
 msgid_plural "%s things to look at"
@@ -377,13 +399,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is a list of attachment ids.
-#: includes/Admin/ImportPage.php:217
+#: includes/Admin/ImportPage.php:227
 #, php-format
 msgid "Attachments %s are referenced but no longer exist in the media library."
 msgstr ""
 
 #. translators: %s is a number of folders.
-#: includes/Admin/ImportPage.php:219
+#: includes/Admin/ImportPage.php:229
 #, php-format
 msgid "%s folder could not be placed"
 msgid_plural "%s folders could not be placed"
@@ -391,48 +413,48 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: a plugin name. 2: a list of folder names.
-#: includes/Admin/ImportPage.php:225
+#: includes/Admin/ImportPage.php:235
 #, php-format
 msgid "Their parent is missing in %1$s, or they sit in a loop. %2$s"
 msgstr ""
 
 #. translators: %s is a number of folders.
-#: includes/Admin/ImportPage.php:227
+#: includes/Admin/ImportPage.php:237
 #, php-format
 msgid "Import %s folder"
 msgid_plural "Import %s folders"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/ImportPage.php:229
+#: includes/Admin/ImportPage.php:239
 #: includes/Admin/Rail.php:831
 msgid "Cancel"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:230
+#: includes/Admin/ImportPage.php:240
 msgid "No account, no licence, no telemetry."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:233
+#: includes/Admin/ImportPage.php:243
 msgid "Importing"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:234
+#: includes/Admin/ImportPage.php:244
 msgid "You can leave this page — the import continues and picks up where it left off."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:235
+#: includes/Admin/ImportPage.php:245
 msgid "Import progress"
 msgstr ""
 
 #. translators: 1: folders done. 2: folders in total.
-#: includes/Admin/ImportPage.php:237
+#: includes/Admin/ImportPage.php:247
 #, php-format
 msgid "Folders — %1$s of %2$s"
 msgstr ""
 
 #. translators: %s is a number of folders.
-#: includes/Admin/ImportPage.php:241
+#: includes/Admin/ImportPage.php:251
 #, php-format
 msgid "%s folder merged into an existing name"
 msgid_plural "%s folders merged into existing names"
@@ -440,38 +462,38 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is a number of files.
-#: includes/Admin/ImportPage.php:247
-#: includes/Admin/ImportPage.php:275
+#: includes/Admin/ImportPage.php:257
+#: includes/Admin/ImportPage.php:285
 #, php-format
 msgid "%s file added"
 msgid_plural "%s files added"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/ImportPage.php:254
+#: includes/Admin/ImportPage.php:264
 msgid "Stop after this folder"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:255
+#: includes/Admin/ImportPage.php:265
 msgid "Stopping…"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:258
+#: includes/Admin/ImportPage.php:268
 msgid "Import finished"
 msgstr ""
 
 #. translators: %s is a list such as "26 folders created, 36 files added".
-#: includes/Admin/ImportPage.php:260
+#: includes/Admin/ImportPage.php:270
 #, php-format
 msgid "%s. No file left a folder you had already made."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:261
+#: includes/Admin/ImportPage.php:271
 msgid "Nothing needed importing — everything was already here."
 msgstr ""
 
 #. translators: %s is a number of folders.
-#: includes/Admin/ImportPage.php:269
+#: includes/Admin/ImportPage.php:279
 #, php-format
 msgid "%s merged by name"
 msgid_plural "%s merged by name"
@@ -479,105 +501,105 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: a plugin name. 2: a number of duplicate names.
-#: includes/Admin/ImportPage.php:277
+#: includes/Admin/ImportPage.php:287
 #, php-format
 msgid "%1$s had %2$s duplicate folder names in the same place. Each set became one folder here, holding all of their files."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:278
+#: includes/Admin/ImportPage.php:288
 msgid "Import undone"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:279
+#: includes/Admin/ImportPage.php:289
 msgid "The folders this import created are gone, and so are the files it filed. Anything you had already made was left alone."
 msgstr ""
 
 #. translators: 1: a list of attachment ids. 2: a plugin name.
-#: includes/Admin/ImportPage.php:281
+#: includes/Admin/ImportPage.php:291
 #, php-format
 msgid "Attachments %1$s are referenced by %2$s but no longer exist in the media library."
 msgstr ""
 
 #. translators: %s is a list of folder names.
-#: includes/Admin/ImportPage.php:283
+#: includes/Admin/ImportPage.php:293
 #, php-format
 msgid "Their parent is missing, or they sit in a loop: %s. They were brought over at the top level rather than dropped."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:284
+#: includes/Admin/ImportPage.php:294
 msgid "Open Media Library"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:285
+#: includes/Admin/ImportPage.php:295
 msgid "Undo this import"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:286
+#: includes/Admin/ImportPage.php:296
 msgid "Back to the sources"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:287
+#: includes/Admin/ImportPage.php:297
 msgid "Undo removes the folders this import created and the files it filed. A folder you have added your own files to since is kept."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:288
+#: includes/Admin/ImportPage.php:298
 msgid "Every folder records where it came from, so a second run reconciles instead of duplicating."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:289
+#: includes/Admin/ImportPage.php:299
 msgid "The import could not continue."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:294
+#: includes/Admin/ImportPage.php:304
 msgid "Take it with you"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:295
+#: includes/Admin/ImportPage.php:305
 msgid "Download the media library’s folders as a file — names, nesting, colours, galleries and the order everything sits in. Keep it before a big reorganisation, move it to another site, or just have it."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:296
+#: includes/Admin/ImportPage.php:306
 msgid "Include which files are in which folder"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:297
+#: includes/Admin/ImportPage.php:307
 msgid "Makes a much larger file on a big library."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:298
+#: includes/Admin/ImportPage.php:308
 msgid "Export folder structure"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:299
+#: includes/Admin/ImportPage.php:309
 msgid "Preparing…"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:300
+#: includes/Admin/ImportPage.php:310
 msgid "The export could not be produced."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:303
+#: includes/Admin/ImportPage.php:313
 msgid "Many at once"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:304
+#: includes/Admin/ImportPage.php:314
 msgid "Paste a list and get the folders, in the media library. One per line, and a slash nests — Brand/Logos makes both. Nothing is created until you have seen what would be."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:305
+#: includes/Admin/ImportPage.php:315
 msgid "Folders, one per line"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:307
+#: includes/Admin/ImportPage.php:317
 msgid "Reading…"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:308
+#: includes/Admin/ImportPage.php:318
 msgid "Creating…"
 msgstr ""
 
 #. translators: %s is a number of folders.
-#: includes/Admin/ImportPage.php:310
+#: includes/Admin/ImportPage.php:320
 #, php-format
 msgid "Create %s folder"
 msgid_plural "Create %s folders"
@@ -585,19 +607,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is a number of lines that could not be used.
-#: includes/Admin/ImportPage.php:314
+#: includes/Admin/ImportPage.php:324
 #, php-format
 msgid "Nothing has been created. %s line cannot be used — it is marked below."
 msgid_plural "Nothing has been created. %s of these lines cannot be used — they are marked below."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/ImportPage.php:319
+#: includes/Admin/ImportPage.php:329
 msgid "Every folder on this list is already there. Nothing to create."
 msgstr ""
 
 #. translators: 1: a phrase such as "12 folders". 2: a number of lines already present.
-#: includes/Admin/ImportPage.php:321
+#: includes/Admin/ImportPage.php:331
 #, php-format
 msgid "Nothing has been created yet. This would add %1$s; %2$s line is already there."
 msgid_plural "Nothing has been created yet. This would add %1$s; %2$s lines are already there."
@@ -605,40 +627,40 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is a phrase such as "12 folders".
-#: includes/Admin/ImportPage.php:327
+#: includes/Admin/ImportPage.php:337
 #, php-format
 msgid "Nothing has been created yet. This would add %s."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:328
+#: includes/Admin/ImportPage.php:338
 msgid "Every folder on this list was already there. Nothing was created."
 msgstr ""
 
 #. translators: %s is a number of folders.
-#: includes/Admin/ImportPage.php:330
+#: includes/Admin/ImportPage.php:340
 #, php-format
 msgid "%s folder created."
 msgid_plural "%s folders created."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/ImportPage.php:331
+#: includes/Admin/ImportPage.php:341
 msgid "new"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:332
+#: includes/Admin/ImportPage.php:342
 msgid "created"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:333
+#: includes/Admin/ImportPage.php:343
 msgid "already there"
 msgstr ""
 
-#: includes/Admin/ImportPage.php:334
+#: includes/Admin/ImportPage.php:344
 msgid "The list could not be read."
 msgstr ""
 
-#: includes/Admin/ImportPage.php:335
+#: includes/Admin/ImportPage.php:345
 msgid "The folders could not be created."
 msgstr ""
 
@@ -872,7 +894,7 @@ msgid "The folders could not be loaded."
 msgstr ""
 
 #: includes/Admin/PostFolders.php:137
-#: includes/Domain/FolderRepository.php:384
+#: includes/Domain/FolderRepository.php:425
 msgid "The folder could not be changed."
 msgstr ""
 
@@ -1799,7 +1821,7 @@ msgstr[1] ""
 
 #: includes/api.php:298
 #: includes/api.php:315
-#: includes/Domain/SmartFolders.php:344
+#: includes/Domain/SmartFolders.php:345
 msgid "Smart folder not found."
 msgstr ""
 
@@ -2057,12 +2079,6 @@ msgid_plural "%1$s levels down: %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: 1: e.g. "3 levels down: Landing › 2024", 2: a screen's name, e.g. "Pages".
-#: includes/Database/StatusReport.php:348
-#, php-format
-msgid "%1$s (%2$s)"
-msgstr ""
-
 #. translators: 1: e.g. "38 files". 2: e.g. "filed 41 times".
 #: includes/Database/StatusReport.php:401
 #, php-format
@@ -2146,41 +2162,41 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: maximum nesting depth.
-#: includes/Domain/FolderBulk.php:148
-#: includes/Domain/FolderService.php:1779
+#: includes/Domain/FolderBulk.php:149
+#: includes/Domain/FolderService.php:1818
 #, php-format
 msgid "Folders can be nested up to %d levels deep."
 msgstr ""
 
-#: includes/Domain/FolderBulk.php:248
+#: includes/Domain/FolderBulk.php:249
 msgid "Some lines could not be used. Fix the ones marked below and try again."
 msgstr ""
 
 #. translators: %d: maximum number of lines accepted at once.
-#: includes/Domain/FolderBulk.php:323
+#: includes/Domain/FolderBulk.php:324
 #, php-format
 msgid "Up to %d lines at a time. Split the list and run it twice."
 msgstr ""
 
-#: includes/Domain/FolderBulk.php:344
-#: includes/Domain/FolderService.php:1910
+#: includes/Domain/FolderBulk.php:345
+#: includes/Domain/FolderService.php:1949
 msgid "Folder names must be 191 characters or fewer."
 msgstr ""
 
-#: includes/Domain/FolderBulk.php:356
+#: includes/Domain/FolderBulk.php:357
 msgid "No folder name on this line."
 msgstr ""
 
-#: includes/Domain/FolderBulk.php:409
-#: includes/Domain/FolderService.php:452
-#: includes/Domain/FolderService.php:646
-#: includes/Domain/FolderService.php:798
-#: includes/Domain/FolderService.php:959
+#: includes/Domain/FolderBulk.php:410
+#: includes/Domain/FolderService.php:469
+#: includes/Domain/FolderService.php:673
+#: includes/Domain/FolderService.php:825
+#: includes/Domain/FolderService.php:994
 msgid "The selected parent folder does not exist."
 msgstr ""
 
-#: includes/Domain/FolderBulk.php:419
-#: includes/Domain/FolderService.php:113
+#: includes/Domain/FolderBulk.php:420
+#: includes/Domain/FolderService.php:114
 msgid "That folder holds a different kind of content."
 msgstr ""
 
@@ -2203,149 +2219,149 @@ msgid_plural "“%1$s” is a gallery, and a gallery holds images only. %2$d of 
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Domain/FolderRepository.php:321
-#: includes/Domain/FolderRepository.php:348
-#: includes/Domain/FolderService.php:508
-#: includes/Domain/FolderService.php:1155
+#: includes/Domain/FolderRepository.php:362
+#: includes/Domain/FolderRepository.php:389
+#: includes/Domain/FolderService.php:525
+#: includes/Domain/FolderService.php:1190
 msgid "The folder could not be created."
 msgstr ""
 
-#: includes/Domain/FolderRepository.php:450
+#: includes/Domain/FolderRepository.php:491
 msgid "The new folder order could not be saved."
 msgstr ""
 
-#: includes/Domain/FolderRepository.php:481
-#: includes/Domain/FolderRepository.php:505
+#: includes/Domain/FolderRepository.php:522
+#: includes/Domain/FolderRepository.php:546
 msgid "The folder could not be moved."
 msgstr ""
 
-#: includes/Domain/FolderRepository.php:524
-#: includes/Domain/FolderRepository.php:542
-#: includes/Domain/FolderRepository.php:589
-#: includes/Domain/FolderRepository.php:613
+#: includes/Domain/FolderRepository.php:565
+#: includes/Domain/FolderRepository.php:583
+#: includes/Domain/FolderRepository.php:630
+#: includes/Domain/FolderRepository.php:654
 msgid "The folder could not be deleted."
 msgstr ""
 
-#: includes/Domain/FolderService.php:223
+#: includes/Domain/FolderService.php:224
 msgid "A folder is either a folder or a gallery."
 msgstr ""
 
-#: includes/Domain/FolderService.php:231
+#: includes/Domain/FolderService.php:232
 msgid "Only a media folder can be a gallery."
 msgstr ""
 
 #. translators: 1: the folder's name, 2: how many of its files are not images.
-#: includes/Domain/FolderService.php:254
+#: includes/Domain/FolderService.php:255
 #, php-format
 msgid "“%1$s” holds %2$d file that is not an image. Move it out first, then make the folder a gallery."
 msgid_plural "“%1$s” holds %2$d files that are not images. Move them out first, then make the folder a gallery."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Domain/FolderService.php:486
+#: includes/Domain/FolderService.php:503
 msgid "Folders are not turned on for that content type."
 msgstr ""
 
-#: includes/Domain/FolderService.php:493
-#: includes/Domain/FolderService.php:576
+#: includes/Domain/FolderService.php:510
+#: includes/Domain/FolderService.php:593
 msgid "A folder with that name already exists here."
 msgstr ""
 
-#: includes/Domain/FolderService.php:622
-#: includes/Domain/FolderService.php:770
+#: includes/Domain/FolderService.php:639
+#: includes/Domain/FolderService.php:797
 msgid "A folder cannot be its own parent."
 msgstr ""
 
-#: includes/Domain/FolderService.php:670
+#: includes/Domain/FolderService.php:697
 msgid "A folder cannot be moved inside one of its descendants."
 msgstr ""
 
-#: includes/Domain/FolderService.php:690
+#: includes/Domain/FolderService.php:717
 msgid "A folder with that name already exists there."
 msgstr ""
 
-#: includes/Domain/FolderService.php:756
+#: includes/Domain/FolderService.php:783
 msgid "No folders were given to arrange."
 msgstr ""
 
-#: includes/Domain/FolderService.php:763
+#: includes/Domain/FolderService.php:790
 msgid "The same folder was listed more than once."
 msgstr ""
 
-#: includes/Domain/FolderService.php:816
+#: includes/Domain/FolderService.php:843
 msgid "Those folders do not all belong to the same level."
 msgstr ""
 
-#: includes/Domain/FolderService.php:832
-#: includes/Domain/FolderService.php:1009
-#: includes/Domain/FolderService.php:1141
+#: includes/Domain/FolderService.php:859
+#: includes/Domain/FolderService.php:1044
+#: includes/Domain/FolderService.php:1176
 msgid "This folder list is out of date. Reload the page and try again."
 msgstr ""
 
-#: includes/Domain/FolderService.php:981
+#: includes/Domain/FolderService.php:1016
 msgid "A folder cannot be pasted inside itself."
 msgstr ""
 
 #. translators: %s: the name of the folder that was copied.
-#: includes/Domain/FolderService.php:1045
+#: includes/Domain/FolderService.php:1080
 #, php-format
 msgid "%s copy"
 msgstr ""
 
 #. translators: 1: the name of the folder that was copied, 2: a number, 2 or more.
-#: includes/Domain/FolderService.php:1047
+#: includes/Domain/FolderService.php:1082
 #, php-format
 msgid "%1$s copy %2$d"
 msgstr ""
 
-#: includes/Domain/FolderService.php:1202
+#: includes/Domain/FolderService.php:1237
 msgid "Choose whether subfolders are kept or deleted."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1238
+#: includes/Domain/FolderService.php:1273
 msgid "Choose a valid destination folder."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1373
+#: includes/Domain/FolderService.php:1408
 msgid "Choose whether to add to the folder or move into it."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1556
+#: includes/Domain/FolderService.php:1591
 msgid "Say where the files go: start, end, before or after a file."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1567
+#: includes/Domain/FolderService.php:1612
 msgid "Only files in this folder can be arranged in it. Reload the page and try again."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1577
+#: includes/Domain/FolderService.php:1622
 msgid "The file they were dropped beside is not in this folder any more. Reload the page and try again."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1679
+#: includes/Domain/FolderService.php:1718
 msgid "Choose a different destination folder."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1818
+#: includes/Domain/FolderService.php:1857
 msgid "One or more selected media items are invalid."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1819
+#: includes/Domain/FolderService.php:1858
 msgid "One or more of the selected items cannot be filed in this folder."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1826
+#: includes/Domain/FolderService.php:1865
 msgid "You are not allowed to organise one or more of the selected media items."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1896
-#: includes/Domain/FolderService.php:1903
-#: includes/Domain/FolderService.php:2034
+#: includes/Domain/FolderService.php:1935
+#: includes/Domain/FolderService.php:1942
+#: includes/Domain/FolderService.php:2073
 msgid "A folder name is required."
 msgstr ""
 
 #. translators: %s: comma-separated list of the ten folder colour names.
-#: includes/Domain/FolderService.php:1923
+#: includes/Domain/FolderService.php:1962
 #, php-format
 msgid "Choose one of the folder colours: %s."
 msgstr ""
@@ -2362,34 +2378,34 @@ msgstr ""
 msgid "The order could not be saved."
 msgstr ""
 
-#: includes/Domain/SmartFolders.php:102
+#: includes/Domain/SmartFolders.php:103
 msgid "Smart folders are for media for now."
 msgstr ""
 
 #. translators: %d: the most smart folders a site can have.
-#: includes/Domain/SmartFolders.php:119
+#: includes/Domain/SmartFolders.php:120
 #, php-format
 msgid "A site can have up to %d smart folders."
 msgstr ""
 
-#: includes/Domain/SmartFolders.php:284
+#: includes/Domain/SmartFolders.php:285
 msgid "Give the smart folder a name."
 msgstr ""
 
-#: includes/Domain/SmartFolders.php:288
+#: includes/Domain/SmartFolders.php:289
 msgid "That name is too long."
 msgstr ""
 
-#: includes/Domain/SmartFolders.php:295
+#: includes/Domain/SmartFolders.php:296
 msgid "A smart folder with that name already exists."
 msgstr ""
 
-#: includes/Domain/SmartFolders.php:306
+#: includes/Domain/SmartFolders.php:307
 msgid "Add at least one rule — a smart folder with none would be everything."
 msgstr ""
 
 #: includes/Modules/Import/Catalog.php:173
-#: includes/Modules/Import/Runner.php:120
+#: includes/Modules/Import/Runner.php:123
 #: includes/Rest/ImportController.php:194
 #: includes/Rest/ImportController.php:230
 msgid "An import is already running. Wait for it to finish, or stop it first."
@@ -2408,96 +2424,108 @@ msgstr ""
 msgid "There is no %s data on this site to import."
 msgstr ""
 
-#: includes/Modules/Import/JsonSource.php:97
+#: includes/Modules/Import/JsonSource.php:110
 msgid "This is not a FolderFolio export file."
 msgstr ""
 
 #. translators: %s: the format number found in the file.
-#: includes/Modules/Import/JsonSource.php:105
+#: includes/Modules/Import/JsonSource.php:118
 #, php-format
 msgid "This file is in export format %s, which this version of FolderFolio cannot read. Update the plugin and try again."
 msgstr ""
 
-#: includes/Modules/Import/JsonSource.php:111
+#: includes/Modules/Import/JsonSource.php:124
 msgid "This file holds folders for something other than the media library."
 msgstr ""
 
-#: includes/Modules/Import/JsonSource.php:117
+#: includes/Modules/Import/JsonSource.php:130
 msgid "This file has no folders in it."
 msgstr ""
 
-#: includes/Modules/Import/JsonSource.php:121
+#: includes/Modules/Import/JsonSource.php:134
 msgid "This file has more folders than FolderFolio will read at once."
 msgstr ""
 
 #. translators: %d: the position of the bad entry in the file, counting from 1.
-#: includes/Modules/Import/JsonSource.php:133
+#: includes/Modules/Import/JsonSource.php:146
 #, php-format
 msgid "Folder %d in this file is incomplete or repeated, so none of it was read."
 msgstr ""
 
-#: includes/Modules/Import/JsonSource.php:148
-#: includes/Modules/Import/JsonSource.php:160
+#: includes/Modules/Import/JsonSource.php:161
+#: includes/Modules/Import/JsonSource.php:173
 msgid "The file assignments in this file are not in the expected shape."
 msgstr ""
 
-#. translators: %s: the host name of the site the file was exported from.
 #: includes/Modules/Import/JsonSource.php:184
+msgid "This file names more file assignments than FolderFolio will read at once."
+msgstr ""
+
+#. translators: %s: the host name of the site the file was exported from.
+#: includes/Modules/Import/JsonSource.php:206
 #, php-format
 msgid "FolderFolio export from %s"
 msgstr ""
 
 #. translators: %s: the most the database accepts in one write, e.g. "4 MB".
-#: includes/Modules/Import/JsonSource.php:273
+#: includes/Modules/Import/JsonSource.php:349
 #, php-format
 msgid "The file was read, but it is too large for this site’s database to keep while it is imported — the database takes at most %s in one write. Your host can raise its max_allowed_packet setting."
 msgstr ""
 
-#: includes/Modules/Import/JsonSource.php:280
+#: includes/Modules/Import/JsonSource.php:356
 msgid "The file was read, but this site’s database would not keep it for the import. Try again, and ask your host if it keeps happening."
 msgstr ""
 
-#: includes/Modules/Import/Runner.php:172
-#: includes/Modules/Import/Runner.php:195
+#: includes/Modules/Import/Runner.php:181
+#: includes/Modules/Import/Runner.php:204
 msgid "There is no import to continue."
 msgstr ""
 
-#: includes/Modules/Import/Runner.php:208
+#: includes/Modules/Import/Runner.php:217
 msgid "The plugin this import was reading from is no longer available."
 msgstr ""
 
+#: includes/Modules/Import/Runner.php:255
+msgid "The folders being imported kept changing while the import ran. Run it again when nobody is rearranging them — nothing is brought over twice."
+msgstr ""
+
+#: includes/Modules/Import/Runner.php:268
+msgid "The folders being imported changed while the import was running, so it started again from the first. Nothing is brought over twice."
+msgstr ""
+
 #. translators: 1: folder name in the plugin being imported from, 2: the reason.
-#: includes/Modules/Import/Runner.php:273
+#: includes/Modules/Import/Runner.php:312
 #, php-format
 msgid "“%1$s” was not imported: %2$s"
 msgstr ""
 
-#: includes/Modules/Import/Runner.php:392
+#: includes/Modules/Import/Runner.php:468
 msgid "The import stopped moving forward. Run it again to continue from where it stopped."
 msgstr ""
 
-#: includes/Modules/Import/Runner.php:403
+#: includes/Modules/Import/Runner.php:479
 msgid "There is no import to stop."
 msgstr ""
 
-#: includes/Modules/Import/Runner.php:440
+#: includes/Modules/Import/Runner.php:516
 msgid "There is no finished import to undo."
 msgstr ""
 
 #. translators: %s: folder name.
-#: includes/Modules/Import/Runner.php:484
+#: includes/Modules/Import/Runner.php:573
 #, php-format
 msgid "“%s” was kept: files were put in it after the import."
 msgstr ""
 
 #. translators: 1: folder name, 2: the reason.
-#: includes/Modules/Import/Runner.php:497
+#: includes/Modules/Import/Runner.php:586
 #, php-format
 msgid "“%1$s” was kept: %2$s"
 msgstr ""
 
 #. translators: 1: number of files, 2: gallery name.
-#: includes/Modules/Import/Runner.php:670
+#: includes/Modules/Import/Runner.php:759
 #, php-format
 msgid "%1$s file is not an image and was not filed into the gallery “%2$s”."
 msgid_plural "%1$s files are not images and were not filed into the gallery “%2$s”."
@@ -2505,19 +2533,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: folder name, 2: the reason.
-#: includes/Modules/Import/Runner.php:702
+#: includes/Modules/Import/Runner.php:791
 #, php-format
 msgid "Files for “%1$s” were not filed: %2$s"
 msgstr ""
 
 #. translators: %d: the folder's id in the plugin it is being imported from.
-#: includes/Modules/Import/SourceFolder.php:82
+#: includes/Modules/Import/SourceFolder.php:84
 #, php-format
 msgid "Untitled folder %d"
 msgstr ""
 
 #. translators: 1: folder name, 2: a size such as "2 GB".
-#: includes/Rest/FolderController.php:764
+#: includes/Rest/FolderController.php:818
 #, php-format
 msgid "“%1$s” is larger than this site allows in one download (%2$s). Download a subfolder at a time instead."
 msgstr ""
