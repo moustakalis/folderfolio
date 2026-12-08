@@ -172,6 +172,90 @@ class FolderControllerTest extends WP_UnitTestCase
         $this->assertSame(['Post one', 'Post two'], $names, 'the Posts tree was not rearranged');
     }
 
+    /**
+     * @test
+     *
+     * Security audit S2: every folder a request names is asked, and a list is
+     * asked whole. `objectType()` used to look at a list only when nothing
+     * else named a folder, so a stray `folder_id` of a type the person could
+     * organise stood in for a list that arranged another type's tree — and
+     * pulled its subfolders up to the top level on the way.
+     */
+    public function a_stray_folder_cannot_stand_in_for_the_folders_a_request_arranges(): void
+    {
+        $media = $this->folder('Media folder');
+        $one = $this->postFolder('Post one');
+        $two = $this->postFolder('Post two');
+        $deep = (function () use ($one): int {
+            $request = new WP_REST_Request('POST', '/folderfolio/v1/folders');
+            $request->set_param('name', 'Post deep');
+            $request->set_param('parent_id', $one);
+
+            return (int) rest_do_request($request)->get_data()['data']['id'];
+        })();
+
+        // Organise for media, not for Posts.
+        wp_set_current_user($this->factory->user->create(['role' => 'editor']));
+        add_filter(
+            'folderfolio_user_can',
+            static fn (bool $allowed, string $ability, string $type): bool => $ability === 'rename' && $type === 'post' ? false : $allowed,
+            10,
+            3
+        );
+
+        // The precondition: asked plainly, the Posts level is refused.
+        $this->assertSame(403, $this->post('/folders/reorder', ['ids' => [$two, $one]]));
+
+        // Each parameter that names a folder, naming a media one.
+        foreach (['folder_id', 'source_folder_id', 'reassign_to'] as $stray) {
+            $this->assertSame(
+                403,
+                $this->post('/folders/reorder', [$stray => $media, 'ids' => [$deep, $two, $one]]),
+                "a stray {$stray}"
+            );
+        }
+
+        // A list whose first folder is theirs and whose rest is not.
+        $this->assertSame(403, $this->post('/folders/reorder', ['ids' => [$media, $two, $one]]));
+
+        // A duplicate's `order` is a list of folders too.
+        $this->assertSame(403, $this->post("/folders/{$media}/duplicate", ['order' => [0, $one, $two]]));
+
+        // The positive controls: their own level, with and without a stray
+        // folder of the same type, and a files list that is not folders.
+        $this->assertSame(200, $this->post('/folders/reorder', ['ids' => [$media]]));
+        $this->assertSame(200, $this->post('/folders/reorder', ['folder_id' => $media, 'ids' => [$media]]));
+
+        remove_all_filters('folderfolio_user_can');
+        wp_set_current_user($this->adminUserId);
+        $tree = (new \FolderFolio\Domain\FolderService())->tree('post');
+        $this->assertSame(['Post one', 'Post two'], array_column($tree, 'name'), 'the Posts level was not rearranged');
+        $this->assertSame(['Post deep'], array_column($tree[0]['children'], 'name'), 'and nothing was pulled up to it');
+    }
+
+    /**
+     * @test
+     *
+     * The other half of S2's fix: `ids` on /folders/{id}/files/order is a
+     * list of files, and must not be mistaken for folders — a file whose id
+     * happens to be a folder's in another tree would refuse an honest request.
+     */
+    public function a_list_of_files_is_not_asked_as_folders(): void
+    {
+        $posts = $this->postFolder('Posts');
+        $media = $this->folder('Media');
+        $this->assertNotSame($posts, $media);
+
+        $request = new WP_REST_Request('POST', "/folderfolio/v1/folders/{$media}/files/order");
+        // The Posts folder's id, sent as a file's.
+        $request->set_param('ids', [$posts]);
+        $request->set_param('place', 'start');
+
+        // Refused or not for its own reasons (that id is no file of this
+        // folder) — but never 403: the permission asked about media alone.
+        $this->assertNotSame(403, rest_do_request($request)->get_status());
+    }
+
     private function postFolder(string $name): int
     {
         $request = new WP_REST_Request('POST', '/folderfolio/v1/folders');

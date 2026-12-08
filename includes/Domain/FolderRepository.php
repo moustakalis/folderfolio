@@ -114,6 +114,47 @@ class FolderRepository
     }
 
     /**
+     * The distinct object types among the folders these ids name.
+     *
+     * @param list<int> $ids
+     * @return list<string>
+     */
+    public function objectTypesOf(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $types = [];
+
+        // In chunks: a list this long is unusual, and a statement with twenty
+        // thousand placeholders is not something to find the limit of.
+        foreach (array_chunk($ids, 1000) as $chunk) {
+            $placeholders = implode(', ', array_fill(0, count($chunk), '%d'));
+
+            // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- the
+            // interpolated part is a string of %d placeholders built on the
+            // line above, never caller data; every id goes through prepare().
+            // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the sniff cannot count the %d list, which arrives as one spread.
+            $sql = $this->wpdb->prepare(
+                "SELECT DISTINCT object_type FROM %i WHERE id IN ({$placeholders})",
+                $this->table(),
+                ...$chunk
+            );
+            // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- our own table; $sql is prepare()d just above and its only interpolation is the placeholder string.
+            foreach ($this->wpdb->get_col($sql) as $type) {
+                $types[(string) $type] = true;
+            }
+        }
+
+        return array_map('strval', array_keys($types));
+    }
+
+    /**
      * Get all folders of one object type, ordered for display.
      *
      * @return list<FolderRow>

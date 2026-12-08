@@ -28,6 +28,8 @@ use WP_REST_Server;
  */
 final class SmartController
 {
+    use RouteId;
+
     public function __construct(
         private readonly SmartFolders $smart = new SmartFolders()
     ) {
@@ -38,7 +40,7 @@ final class SmartController
         $ns = FolderController::REST_NAMESPACE;
         $type = ['type' => 'string', 'required' => false, 'pattern' => '^[a-z0-9_-]{1,20}$'];
 
-        register_rest_route($ns, '/smart', [
+        $this->route($ns, '/smart', [
             [
                 'methods' => WP_REST_Server::READABLE,
                 'callback' => [$this, 'index'],
@@ -59,7 +61,7 @@ final class SmartController
 
         // What a set of rules would match, without saving it — the editor's
         // live count. POST, because the rules are a body, not a query string.
-        register_rest_route($ns, '/smart/preview', [
+        $this->route($ns, '/smart/preview', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'preview'],
             'permission_callback' => [$this, 'canRead'],
@@ -69,7 +71,7 @@ final class SmartController
             ],
         ]);
 
-        register_rest_route($ns, '/smart/(?P<id>\d+)', [
+        $this->route($ns, '/smart/(?P<id>\d+)', [
             [
                 'methods' => WP_REST_Server::EDITABLE,
                 'callback' => [$this, 'update'],
@@ -90,7 +92,7 @@ final class SmartController
     /** The smart folder's own type when the route names one; else `object_type`. */
     private function objectType(WP_REST_Request $request): string
     {
-        $id = (int) ($request['id'] ?? 0);
+        $id = $this->routeId($request);
         $smart = $id > 0 ? $this->smart->get($id) : null;
 
         return $smart['object_type'] ?? PostTypes::fromRequest($request->get_param('object_type'));
@@ -147,7 +149,7 @@ final class SmartController
 
         return $this->result(
             $this->smart->update(
-                (int) $request['id'],
+                $this->routeId($request),
                 is_string($name) ? $name : null,
                 $request->has_param('rules') ? $request->get_param('rules') : null
             ),
@@ -157,7 +159,7 @@ final class SmartController
 
     public function delete(WP_REST_Request $request): WP_REST_Response
     {
-        $deleted = $this->smart->delete((int) $request['id']);
+        $deleted = $this->smart->delete($this->routeId($request));
 
         return is_wp_error($deleted) ? $this->error($deleted) : $this->ok(['deleted' => true]);
     }

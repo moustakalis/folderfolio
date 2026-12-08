@@ -59,13 +59,38 @@ use WP_REST_Server;
  */
 class FolderController
 {
+    use RouteId;
+
     public const REST_NAMESPACE = 'folderfolio/v1';
+
+    /**
+     * The argument key that marks a list of folder ids — `ids` on
+     * /folders/reorder, `order` on /folders/{id}/duplicate. `objectType()`
+     * asks about every folder in a list so marked. Not every `ids` is one:
+     * /folders/{id}/files/order takes a list of files under the same name.
+     */
+    private const NAMES_FOLDERS = 'folderfolio_names_folders';
+
+    /**
+     * The scalar parameters that name a folder wherever they appear. None of
+     * them means anything else on any route of this controller.
+     */
+    private const FOLDER_PARAMS = ['folder_id', 'parent_id', 'source_folder_id', 'reassign_to'];
 
     /**
      * The type of a request whose folders disagree: no tree has it, so every
      * ability refuses it (review M1).
      */
     private const NO_TYPE = '';
+
+    /**
+     * The answer `objectType()` gave each request, so that a permission
+     * callback, its handler and the tree the handler returns cannot each look
+     * the folders up again — or, worse, differently.
+     *
+     * @var \WeakMap<WP_REST_Request, string>|null
+     */
+    private ?\WeakMap $objectTypes = null;
 
     public function __construct(
         private readonly FolderService $folders = new FolderService()
@@ -78,7 +103,7 @@ class FolderController
 
         // ------------------------------------------------------------ folders
 
-        register_rest_route($ns, '/folders', [
+        $this->route($ns, '/folders', [
             [
                 'methods' => WP_REST_Server::READABLE,
                 'callback' => [$this, 'tree'],
@@ -104,7 +129,7 @@ class FolderController
             ],
         ]);
 
-        register_rest_route($ns, '/folders/(?P<id>\d+)', [
+        $this->route($ns, '/folders/(?P<id>\d+)', [
             [
                 'methods' => WP_REST_Server::READABLE,
                 'callback' => [$this, 'show'],
@@ -143,7 +168,7 @@ class FolderController
             ],
         ]);
 
-        register_rest_route($ns, '/folders/(?P<id>\d+)/move', [
+        $this->route($ns, '/folders/(?P<id>\d+)/move', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'move'],
             'permission_callback' => [$this, 'canRenameFolders'],
@@ -163,7 +188,7 @@ class FolderController
          * the destination level is in Custom order. Copy + paste is a new
          * subtree, so it is here.
          */
-        register_rest_route($ns, '/folders/(?P<id>\\d+)/duplicate', [
+        $this->route($ns, '/folders/(?P<id>\\d+)/duplicate', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'duplicate'],
             'permission_callback' => [$this, 'canDuplicateFolders'],
@@ -185,6 +210,7 @@ class FolderController
                     'type' => 'array',
                     'required' => false,
                     'items' => ['type' => 'integer'],
+                    self::NAMES_FOLDERS => true,
                 ],
             ],
         ]);
@@ -193,7 +219,7 @@ class FolderController
         // folder, and the level is named by its parent — which is null at the
         // top. `\d+` cannot match "reorder", so this and the id routes above
         // do not compete however they are registered.
-        register_rest_route($ns, '/folders/(?P<id>\\d+)/sort', [
+        $this->route($ns, '/folders/(?P<id>\\d+)/sort', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'sort'],
             // `rename` — the column headed Organise. A per-folder order is
@@ -222,7 +248,7 @@ class FolderController
         // abilities: locking is `lock`; pinning is a shared change to the
         // order everyone sees, so `rename` (Organise), and on a locked folder
         // FolderService refuses it unless this person may lock.
-        register_rest_route($ns, '/folders/(?P<id>\\d+)/lock', [
+        $this->route($ns, '/folders/(?P<id>\\d+)/lock', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'lock'],
             'permission_callback' => [$this, 'canLockFolders'],
@@ -235,13 +261,13 @@ class FolderController
         // What a folder's ZIP would hold — the rail asks before it starts a
         // download, so it can say the size above a threshold and refuse
         // above a limit without the browser ever opening the response.
-        register_rest_route($ns, '/folders/(?P<id>\\d+)/zip', [
+        $this->route($ns, '/folders/(?P<id>\\d+)/zip', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'zip'],
             'permission_callback' => [$this, 'canDownloadFolders'],
         ]);
 
-        register_rest_route($ns, '/folders/(?P<id>\\d+)/star', [
+        $this->route($ns, '/folders/(?P<id>\\d+)/star', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'star'],
             'permission_callback' => [$this, 'canUseFolders'],
@@ -250,7 +276,7 @@ class FolderController
 
         // A folder's kind — tier 3 item 14. Organise, like pin and colour:
         // it is the site's, and it changes what everyone may file there.
-        register_rest_route($ns, '/folders/(?P<id>\\d+)/kind', [
+        $this->route($ns, '/folders/(?P<id>\\d+)/kind', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'kind'],
             'permission_callback' => [$this, 'canRenameFolders'],
@@ -259,7 +285,7 @@ class FolderController
             ],
         ]);
 
-        register_rest_route($ns, '/folders/(?P<id>\\d+)/pin', [
+        $this->route($ns, '/folders/(?P<id>\\d+)/pin', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'pin'],
             'permission_callback' => [$this, 'canRenameFolders'],
@@ -271,7 +297,7 @@ class FolderController
         // every drag. `rename` like /sort, because the arrangement is written
         // down and everyone sees it; `edit_post` on each file is asked by the
         // service, the way every assign asks it.
-        register_rest_route($ns, '/folders/(?P<id>\\d+)/files/order', [
+        $this->route($ns, '/folders/(?P<id>\\d+)/files/order', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'orderFiles'],
             'permission_callback' => [$this, 'canRenameFolders'],
@@ -293,7 +319,7 @@ class FolderController
             ],
         ]);
 
-        register_rest_route($ns, '/folders/reorder', [
+        $this->route($ns, '/folders/reorder', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'reorder'],
             'permission_callback' => [$this, 'canRenameFolders'],
@@ -308,6 +334,7 @@ class FolderController
                     'type' => 'array',
                     'required' => true,
                     'items' => ['type' => 'integer'],
+                    self::NAMES_FOLDERS => true,
                 ],
             ],
         ]);
@@ -330,27 +357,27 @@ class FolderController
          * above however they are registered — the same reason /folders/reorder
          * is spelled the way it is.
          */
-        register_rest_route($ns, '/folders/bulk/plan', [
+        $this->route($ns, '/folders/bulk/plan', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'bulkPlan'],
             'permission_callback' => [$this, 'canCreateFolders'],
             'args' => $this->bulkArguments(),
         ]);
 
-        register_rest_route($ns, '/folders/bulk', [
+        $this->route($ns, '/folders/bulk', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'bulkCreate'],
             'permission_callback' => [$this, 'canCreateFolders'],
             'args' => $this->bulkArguments(),
         ]);
 
-        register_rest_route($ns, '/folders/(?P<id>\d+)/ancestors', [
+        $this->route($ns, '/folders/(?P<id>\d+)/ancestors', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'ancestors'],
             'permission_callback' => [$this, 'canUseFolders'],
         ]);
 
-        register_rest_route($ns, '/folders/(?P<id>\d+)/attachments', [
+        $this->route($ns, '/folders/(?P<id>\d+)/attachments', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'attachments'],
             'permission_callback' => [$this, 'canUseFolders'],
@@ -363,7 +390,7 @@ class FolderController
             ],
         ]);
 
-        register_rest_route($ns, '/counts', [
+        $this->route($ns, '/counts', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'counts'],
             'permission_callback' => [$this, 'canUseFolders'],
@@ -372,7 +399,7 @@ class FolderController
 
         // -------------------------------------------------------- assignments
 
-        register_rest_route($ns, '/assignments', [
+        $this->route($ns, '/assignments', [
             [
                 'methods' => WP_REST_Server::CREATABLE,
                 'callback' => [$this, 'assign'],
@@ -395,7 +422,7 @@ class FolderController
         // /attachments/bulk-move until 24 Sep, with /attachments/assign,
         // /attachments/unassign and /tree beside it — aliases the rail still
         // called under a comment calling them unused).
-        register_rest_route($ns, '/assignments/move', [
+        $this->route($ns, '/assignments/move', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [$this, 'bulkMove'],
             'permission_callback' => [$this, 'canAssignFiles'],
@@ -418,13 +445,13 @@ class FolderController
             ],
         ]);
 
-        register_rest_route($ns, '/attachments/(?P<id>\d+)/folders', [
+        $this->route($ns, '/attachments/(?P<id>\d+)/folders', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'attachmentFolders'],
             'permission_callback' => [$this, 'canReadItemFolders'],
         ]);
 
-        register_rest_route($ns, '/health', [
+        $this->route($ns, '/health', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [$this, 'health'],
             'permission_callback' => [$this, 'canReadHealth'],
@@ -456,7 +483,7 @@ class FolderController
      */
     public function canReadItemFolders(WP_REST_Request $request): bool
     {
-        $type = get_post_type((int) $request['id']);
+        $type = get_post_type($this->routeId($request));
 
         return Capabilities::canUseFolders(is_string($type) ? $type : PostTypes::MEDIA);
     }
@@ -464,66 +491,81 @@ class FolderController
     /**
      * Whose folders a request is about.
      *
-     * A route with a folder in it answers from the folder, so a request cannot
-     * borrow a type it may use to act on a tree it may not: the route's own
-     * folder, the one a file goes into (`folder_id`) and the parent a folder is
-     * made or arranged under (`parent_id`). When none of those is given, the
-     * first folder of a level being arranged; and only a request naming no
-     * folder at all — the tree, the counts, a folder or a list made at the top
-     * — reads `object_type`. A folder that does not exist falls through, and
-     * the handler says "not found".
+     * A request that names a folder answers from the folder, so it cannot
+     * borrow a type it may use to act on a tree it may not. **Every folder the
+     * request names is asked, and they must agree**: the route's own, the one
+     * a file goes into (`folder_id`) or comes out of (`source_folder_id`), the
+     * parent a folder is made or arranged under (`parent_id`), the one a
+     * deleted folder's files move to (`reassign_to`), and every id in a list
+     * the route marks as folders (`ids` on /folders/reorder, `order` on a
+     * duplicate). Folders of two types are answered with no type at all, which
+     * every ability refuses. Only a request naming no folder — the tree, the
+     * counts, a folder or a list made at the top — reads `object_type`. A
+     * folder that does not exist names nothing, and the handler says "not
+     * found".
      *
-     * `id` is read from the **route**, never from the body or the query string
-     * (review M1): `/folders/reorder` has no `{id}`, and a stray `id` naming a
-     * media folder made the check ask about media while the list arranged
-     * another type's tree. And the folders a request names must agree: two of
-     * different types are answered with no type at all, which every ability
-     * refuses — the service would refuse the write anyway, and the check must
-     * not have asked about the wrong tree first.
+     * The rule this keeps is that **the set asked here contains every folder
+     * a handler acts on**. Asking about one too many refuses a request nobody
+     * sends; asking about one too few is how a check and an act come to
+     * disagree. It has happened twice:
+     *
+     * - Review M1 (September 2026): the id was read from anywhere in the
+     *   request, and a stray `id` on /folders/reorder made the check ask
+     *   about media while the list arranged another tree. So the id is the
+     *   **route's** (`RouteId::routeId()`), here and in every handler.
+     * - Audit S2 (December 2026): a list was asked only when nothing else
+     *   named a folder, and only its first id. A stray `folder_id` of a type
+     *   the person could organise stood in for the whole list. So a marked
+     *   list is always asked, whole.
      */
     public function objectType(WP_REST_Request $request): string
     {
-        $route = $request->get_url_params();
-        $types = [];
+        $this->objectTypes ??= new \WeakMap();
 
-        foreach ([$route['id'] ?? null, $request->get_param('folder_id'), $request->get_param('parent_id')] as $id) {
-            $type = $this->typeOfFolder($id);
+        return $this->objectTypes[$request] ??= $this->resolveObjectType($request);
+    }
 
-            if ($type !== null) {
-                $types[$type] = true;
+    private function resolveObjectType(WP_REST_Request $request): string
+    {
+        $ids = [$this->routeId($request)];
+
+        foreach (self::FOLDER_PARAMS as $key) {
+            $ids[] = $request->get_param($key);
+        }
+
+        $attributes = $request->get_attributes();
+
+        foreach (is_array($attributes['args'] ?? null) ? $attributes['args'] : [] as $key => $argument) {
+            if (!is_array($argument) || empty($argument[self::NAMES_FOLDERS])) {
+                continue;
+            }
+
+            $list = $request->get_param((string) $key);
+
+            foreach (is_array($list) ? $list : [] as $id) {
+                $ids[] = $id;
             }
         }
 
-        if ($types === []) {
-            $ids = $request->get_param('ids');
-            $type = $this->typeOfFolder(is_array($ids) ? ($ids[0] ?? null) : null);
+        $named = [];
 
-            if ($type !== null) {
-                $types[$type] = true;
+        foreach ($ids as $id) {
+            if (is_numeric($id) && (int) $id > 0) {
+                $named[(int) $id] = true;
             }
         }
+
+        $types = $this->folders->typesOf(array_keys($named));
 
         if (count($types) > 1) {
             return self::NO_TYPE;
         }
 
         if ($types !== []) {
-            return (string) array_key_first($types);
+            return $types[0];
         }
 
         return PostTypes::fromRequest($request->get_param('object_type'));
-    }
-
-    /**
-     * The type of the folder an id names, or null when it names none.
-     */
-    private function typeOfFolder(mixed $id): ?string
-    {
-        if (!is_numeric($id) || (int) $id <= 0) {
-            return null;
-        }
-
-        return $this->folders->get((int) $id)?->objectType;
     }
 
     /**
@@ -650,7 +692,7 @@ class FolderController
     public function update(WP_REST_Request $request): WP_REST_Response
     {
         $result = $this->folders->update(
-            (int) $request['id'],
+            $this->routeId($request),
             $this->folderPayload($request, false)
         );
 
@@ -669,7 +711,7 @@ class FolderController
         $type = $this->objectType($request);
 
         $result = $this->folders->delete(
-            (int) $request['id'],
+            $this->routeId($request),
             $children,
             $destination === null || $destination === ''
                 ? null
@@ -695,7 +737,7 @@ class FolderController
         $order = $request->get_param('order');
 
         $result = $this->folders->sort(
-            (int) $request['id'],
+            $this->routeId($request),
             (string) $request->get_param('scope'),
             // An empty string arrives from a form post that means "clear it";
             // JSON sends a real null. Both are the same intent.
@@ -712,7 +754,7 @@ class FolderController
     public function lock(WP_REST_Request $request): WP_REST_Response
     {
         return $this->result(
-            $this->folders->mark((int) $request['id'], FolderLocks::LOCKED, (bool) $request->get_param('locked')),
+            $this->folders->mark($this->routeId($request), FolderLocks::LOCKED, (bool) $request->get_param('locked')),
             200,
             fn (): array => ['tree' => $this->treeFor($request)]
         );
@@ -721,7 +763,7 @@ class FolderController
     public function pin(WP_REST_Request $request): WP_REST_Response
     {
         return $this->result(
-            $this->folders->mark((int) $request['id'], FolderLocks::PINNED, (bool) $request->get_param('pinned')),
+            $this->folders->mark($this->routeId($request), FolderLocks::PINNED, (bool) $request->get_param('pinned')),
             200,
             fn (): array => ['tree' => $this->treeFor($request)]
         );
@@ -730,7 +772,7 @@ class FolderController
     public function kind(WP_REST_Request $request): WP_REST_Response
     {
         return $this->result(
-            $this->folders->setKind((int) $request['id'], (string) $request->get_param('kind')),
+            $this->folders->setKind($this->routeId($request), (string) $request->get_param('kind')),
             200,
             fn (): array => ['tree' => $this->treeFor($request)]
         );
@@ -738,7 +780,7 @@ class FolderController
 
     public function zip(WP_REST_Request $request): WP_REST_Response
     {
-        $manifest = (new FolderArchive())->manifest((int) $request['id']);
+        $manifest = (new FolderArchive())->manifest($this->routeId($request));
 
         if (null === $manifest) {
             return $this->result(
@@ -766,13 +808,13 @@ class FolderController
                     size_format($max)
                 )
                 : null,
-            'url' => $refused ? null : FolderDownload::url((int) $request['id']),
+            'url' => $refused ? null : FolderDownload::url($this->routeId($request)),
         ]);
     }
 
     public function star(WP_REST_Request $request): WP_REST_Response
     {
-        $id = (int) $request['id'];
+        $id = $this->routeId($request);
         $on = (bool) $request->get_param('starred');
 
         // Unstarring a folder that has since gone is still allowed: it is how
@@ -791,7 +833,7 @@ class FolderController
     public function orderFiles(WP_REST_Request $request): WP_REST_Response
     {
         $result = $this->folders->moveFiles(
-            (int) $request['id'],
+            $this->routeId($request),
             $this->integerList($request->get_param('ids')),
             (string) $request->get_param('place'),
             $this->nullableInteger($request->get_param('anchor'))
@@ -809,7 +851,7 @@ class FolderController
     public function move(WP_REST_Request $request): WP_REST_Response
     {
         $result = $this->folders->move(
-            (int) $request['id'],
+            $this->routeId($request),
             $this->nullableInteger($request->get_param('parent_id'))
         );
 
@@ -825,7 +867,7 @@ class FolderController
         $order = $request->get_param('order');
 
         $result = $this->folders->duplicate(
-            (int) $request['id'],
+            $this->routeId($request),
             $this->nullableInteger($request->get_param('parent_id')),
             $this->withFiles($request),
             is_array($order) ? $this->integerList($order) : null
@@ -899,7 +941,7 @@ class FolderController
 
     public function attachments(WP_REST_Request $request): WP_REST_Response
     {
-        $id = (int) $request['id'];
+        $id = $this->routeId($request);
         $deep = (bool) $request->get_param('include_descendants');
 
         // Only what this person may read (review L3): a folder of Posts holds
@@ -960,7 +1002,7 @@ class FolderController
 
     public function show(WP_REST_Request $request): WP_REST_Response
     {
-        $folder = $this->folders->get((int) $request['id']);
+        $folder = $this->folders->get($this->routeId($request));
 
         if ($folder === null) {
             return new WP_REST_Response(
@@ -990,7 +1032,7 @@ class FolderController
         return $this->success([
             'ancestors' => array_map(
                 static fn (Folder $f): array => $f->toArray(),
-                $this->folders->ancestors((int) $request['id'])
+                $this->folders->ancestors($this->routeId($request))
             ),
         ]);
     }
@@ -1025,7 +1067,7 @@ class FolderController
         return $this->success([
             'folders' => array_map(
                 static fn (Folder $f): array => $f->toArray(),
-                $this->folders->foldersOf((int) $request['id'])
+                $this->folders->foldersOf($this->routeId($request))
             ),
         ]);
     }

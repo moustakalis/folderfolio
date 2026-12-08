@@ -475,11 +475,17 @@ offer one each store a single long-lived secret in `wp_options`, unscoped, unrot
 unattributable to a person — anyone holding that string acts with unbounded rights. Core's
 mechanism is better in every respect and already there.
 
-**Which tree.** A route that names a folder — `{id}`, `folder_id`, a `parent_id`, the first
-of a level's `ids` — is answered for **that folder's** object type, and its permission is
-asked for that type; an `object_type` sent alongside is ignored. Only a request that names no
-folder reads `object_type` (default `attachment`): the tree, the counts, a folder or a list
-made at the top.
+**Which tree.** A request that names a folder — the route's `{id}`, `folder_id`,
+`source_folder_id`, a `parent_id`, `reassign_to`, every id of a level's `ids` or of a
+duplicate's `order` — is answered for **that folder's** object type, and its permission is
+asked for that type; an `object_type` sent alongside is ignored. **Every folder a request
+names must be of one type**: two types in one request are refused (403), whichever parameter
+carried the second. Only a request that names no folder reads `object_type` (default
+`attachment`): the tree, the counts, a folder or a list made at the top.
+
+**A route's `{id}` is the route's.** A request that also sends an `id` in its body or its
+query string, and a different one, is refused with `400 rest_invalid_param` before any
+permission is asked. Send the id once, in the path.
 
 | Method | Route | Ability |
 |---|---|---|

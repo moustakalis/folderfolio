@@ -387,6 +387,22 @@ class FolderService
     }
 
     /**
+     * The object types of the folders these ids name — each type once, and
+     * nothing for an id that names no folder.
+     *
+     * One query however long the list: a permission check asks this about
+     * every folder a request names, and a level being arranged can be a
+     * thousand of them.
+     *
+     * @param list<int> $ids
+     * @return list<string>
+     */
+    public function typesOf(array $ids): array
+    {
+        return $this->folders->objectTypesOf($ids);
+    }
+
+    /**
      * Ancestors of a folder, outermost first. No queries for the chain itself.
      *
      * @return list<Folder>
