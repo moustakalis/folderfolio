@@ -50,7 +50,8 @@ function folderfolio_e2e_hostile_names(): array
         'href' => ['javascript:__ffx(\'href\')', true],
         'tmpl' => ['{{ __ffx(\'tmpl\') }} ${__ffx(\'lit\')} #{__ffx(\'hash\')}', true],
         'js' => ['js\';__ffx(\'js1\');// \\";__ffx(\'js2\');//', true],
-        'rtl' => ["rtl \u{202E}gnp.exe", true],
+        // Typed in, this one loses its override (security audit, P1).
+        'rtl' => ["rtl \u{202E}gnp.exe", false],
         'long' => [str_repeat('W', 191), true],
     ];
 }

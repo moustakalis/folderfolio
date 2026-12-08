@@ -40,6 +40,28 @@ final class PlainTest extends TestCase
         $this->assertSame('', Plain::text(''));
     }
 
+    /**
+     * Security audit P1: with a right-to-left override in front of it,
+     * `gnp.exe` is drawn as `exe.png` — in the rail, and as the name of the
+     * ZIP a folder downloads as.
+     */
+    public function test_a_name_cannot_turn_the_text_after_it_around(): void
+    {
+        $this->assertSame('rtl gnp.exe', Plain::text("rtl \u{202E}gnp.exe"));
+
+        // All nine: the embeddings and overrides, their pop, the isolates
+        // and theirs.
+        foreach (["\u{202A}", "\u{202B}", "\u{202C}", "\u{202D}", "\u{202E}", "\u{2066}", "\u{2067}", "\u{2068}", "\u{2069}"] as $turn) {
+            $this->assertSame('ab', Plain::text("a{$turn}b"), sprintf('U+%04X', mb_ord($turn)));
+        }
+
+        // A name in a right-to-left script needs none of them, and keeps
+        // its marks: the left-to-right and right-to-left marks stay.
+        $this->assertSame('שלום Brand', Plain::text('שלום Brand'));
+        $this->assertSame("مرحبا\u{200E} 2026", Plain::text("مرحبا\u{200E} 2026"));
+        $this->assertSame("\u{200F}שלום", Plain::text("\u{200F}\u{202E}שלום"));
+    }
+
     public function test_bytes_that_are_not_utf8_still_lose_their_controls(): void
     {
         $this->assertSame("\xff[0mx", Plain::text("\xff\x1b[0mx"));

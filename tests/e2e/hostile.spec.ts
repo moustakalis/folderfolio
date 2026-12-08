@@ -221,6 +221,21 @@ test.describe('names that are not names', () => {
         for (const id of seeded.typed.filter((typed) => 'long' !== typed)) {
             expect(kept[id], `"${id}" survives the plugin's own sanitiser`).toBe(`typed ${seeded.names[id]}`);
         }
+
+        // One that does not: a right-to-left override, which would have
+        // `gnp.exe` read `exe.png` (P1). Typed in, it is stored without it.
+        const turned = await page.evaluate(
+            async ([name, parent]) => {
+                const made = (await (window as any).wp.apiFetch({ path: '/folderfolio/v1/folders', method: 'POST', data: { name, parent_id: parent } })).data;
+                await (window as any).wp.apiFetch({ path: `/folderfolio/v1/folders/${made.id}`, method: 'DELETE', data: { children: 'reparent' } });
+
+                return made.folder.name as string;
+            },
+            [`typed ${seeded.names.rtl}`, seeded.folders.attachment.parent] as const
+        );
+
+        expect(seeded.names.rtl).toContain('\u202E');
+        expect(turned).toBe('typed rtl gnp.exe');
     });
 
     test('the media library, as a grid', async ({ page }) => {
