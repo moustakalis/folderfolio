@@ -207,7 +207,7 @@ class ImportReviewTest extends WP_UnitTestCase
 
         global $wpdb;
         $other = new \wpdb(DB_USER, DB_PASSWORD, DB_NAME, DB_HOST);
-        $name = substr('folderfolio_import_' . $wpdb->prefix, 0, 64);
+        $name = Runner::lockName();
         $this->assertSame('1', (string) $other->get_var($other->prepare('SELECT GET_LOCK(%s, 0)', $name)));
 
         $run = $runner->step();

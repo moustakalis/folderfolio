@@ -189,4 +189,75 @@ class ImportAuditTest extends WP_UnitTestCase
         $this->assertSame(5, $run->cursor, 'it stopped after the folder it was on');
         $this->assertCount(5, $this->names());
     }
+
+    // ---------------------------------------------------------------- S8
+
+    /**
+     * @test
+     *
+     * S8: a named lock is the whole database server's. Named for the table
+     * prefix alone it was `folderfolio_import_wp_` on most sites, and two
+     * sites on one server — or anybody with a connection to it — shared it.
+     */
+    public function the_batch_lock_is_this_sites_and_no_other(): void
+    {
+        global $wpdb;
+
+        $name = Runner::lockName();
+        $this->assertMatchesRegularExpression('/^folderfolio_import_[0-9a-f]{32}$/', $name);
+        $this->assertLessThanOrEqual(64, strlen($name), 'MySQL allows 64 characters');
+
+        $prefix = $wpdb->prefix;
+        $wpdb->prefix = 'another_';
+        $other = Runner::lockName();
+        $wpdb->prefix = $prefix;
+
+        $this->assertNotSame($name, $other, 'another site in this database has another lock');
+
+        // The old name, held by somebody else on the server: not our lock.
+        ScriptedSource::$folders = $this->flat(5);
+        $runner = new Runner();
+        $runner->start(new ScriptedSource());
+
+        $elsewhere = new \wpdb(DB_USER, DB_PASSWORD, DB_NAME, DB_HOST);
+        $old = substr('folderfolio_import_' . $wpdb->prefix, 0, 64);
+        $this->assertSame('1', (string) $elsewhere->get_var($elsewhere->prepare('SELECT GET_LOCK(%s, 0)', $old)));
+
+        $run = $runner->step();
+
+        $elsewhere->query($elsewhere->prepare('SELECT RELEASE_LOCK(%s)', $old));
+        $elsewhere->close();
+
+        $this->assertSame(Run::DONE, $run->status, 'the import ran');
+        $this->assertCount(5, $this->names());
+    }
+
+    /**
+     * @test
+     *
+     * S8: a step that finds the lock taken answered at once, and the wizard
+     * asked again at once — as fast as the server could answer, for as long
+     * as the lock was held. It waits a second for the lock now.
+     */
+    public function a_step_waits_a_moment_for_a_lock_that_is_taken(): void
+    {
+        ScriptedSource::$folders = $this->flat(5);
+        $runner = new Runner();
+        $runner->start(new ScriptedSource());
+
+        $elsewhere = new \wpdb(DB_USER, DB_PASSWORD, DB_NAME, DB_HOST);
+        $name = Runner::lockName();
+        $this->assertSame('1', (string) $elsewhere->get_var($elsewhere->prepare('SELECT GET_LOCK(%s, 0)', $name)));
+
+        $began = microtime(true);
+        $run = $runner->step();
+        $waited = microtime(true) - $began;
+
+        $elsewhere->query($elsewhere->prepare('SELECT RELEASE_LOCK(%s)', $name));
+        $elsewhere->close();
+
+        $this->assertSame(0, $run->cursor, 'nothing was done without the lock');
+        $this->assertGreaterThan(0.9, $waited, 'and the answer took about a second');
+        $this->assertLessThan(5.0, $waited);
+    }
 }

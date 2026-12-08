@@ -312,22 +312,42 @@ final class Runner
     }
 
     /**
-     * The per-site name of the one-batch-at-a-time lock. MySQL allows 64
-     * characters; the prefix is the site's table prefix.
+     * The name of the one-batch-at-a-time lock: this site's, in this
+     * database.
+     *
+     * A named lock belongs to the whole MySQL server, not to a database. The
+     * table prefix alone — what this used to be — is `wp_` on most installs,
+     * so two sites on one database server shared one lock, and anybody with
+     * a connection to that server could hold it (security audit S8, December
+     * 2026). The database's name and the site's prefix together are this
+     * site and no other; hashed, because MySQL allows 64 characters and a
+     * database name alone may be that long.
      */
-    private function lockName(): string
+    public static function lockName(): string
     {
         global $wpdb;
 
-        return substr('folderfolio_import_' . $wpdb->prefix, 0, 64);
+        // Asked for by name: a site whose database is chosen by a drop-in
+        // may not define the constant, and an undefined constant is fatal.
+        $database = defined('DB_NAME') ? (string) constant('DB_NAME') : '';
+
+        return 'folderfolio_import_' . md5($database . '/' . $wpdb->prefix);
     }
+
+    /**
+     * How long a step waits for the lock before saying the run is where it
+     * was. Long enough that a caller who asks again at once — the wizard's
+     * loop does — is asking once a second rather than as fast as the server
+     * answers; short enough to be no burden on a request.
+     */
+    private const LOCK_WAIT_SECONDS = 1;
 
     private function lock(): bool
     {
         global $wpdb;
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a named lock, not a data read; nothing to cache.
-        return '1' === (string) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 0)', $this->lockName()));
+        return '1' === (string) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, %d)', self::lockName(), self::LOCK_WAIT_SECONDS));
     }
 
     private function unlock(): void
@@ -335,7 +355,7 @@ final class Runner
         global $wpdb;
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- releasing a named lock, not a data read; nothing to cache.
-        $wpdb->query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $this->lockName()));
+        $wpdb->query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', self::lockName()));
     }
 
     /**
