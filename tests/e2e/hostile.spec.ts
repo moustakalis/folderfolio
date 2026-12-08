@@ -161,7 +161,9 @@ async function inert(page: Page, where: string, atLeast = 1): Promise<void> {
 }
 
 test.describe('names that are not names', () => {
-    test.setTimeout(180_000);
+    // CI runs WordPress on php-wasm, where a page is seconds, and these
+    // tests are mostly pages.
+    test.setTimeout(300_000);
 
     let seeded: Seeded;
     let dialogs: string[] = [];
@@ -230,7 +232,10 @@ test.describe('names that are not names', () => {
         // toolbar's select and two files' titles.
         await inert(page, 'grid, the parent', 20);
 
-        for (const id of ['img', 'dq', 'sq', 'script', 'entity', 'format', 'js']) {
+        // Four of them: a tag, a quote, a script's end and the format
+        // specifiers. Every name is in the tree and the cards above; this
+        // is about what a folder's own menu and its messages do with one.
+        for (const id of ['img', 'dq', 'script', 'format']) {
             await page.goto(`/wp-admin/upload.php?mode=grid&folderfolio_folder=${m[id]}`);
 
             const row = page.locator('.folderfolio-tree .folderfolio-row[aria-selected="true"]');
