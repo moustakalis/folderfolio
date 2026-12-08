@@ -403,7 +403,33 @@ final class Runner
         global $wpdb;
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a named lock, not a data read; nothing to cache.
-        return '1' === (string) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, %d)', self::lockName(), self::LOCK_WAIT_SECONDS));
+        return self::lockGranted($wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, %d)', self::lockName(), self::LOCK_WAIT_SECONDS)));
+    }
+
+    /**
+     * Whether what the database answered `GET_LOCK()` with lets this batch run.
+     *
+     * MySQL and MariaDB answer 1 (it is yours), **0 (somebody else has it)**
+     * or NULL (it could not be asked). Only the 0 stops a batch: it is the
+     * one answer that means another batch is running.
+     *
+     * This used to ask for exactly `'1'`. WordPress on SQLite — which is
+     * WordPress Playground, and so the plugin's own preview on wordpress.org —
+     * has no named locks and answers the call with the text `1=1`, a stand-in
+     * for "yes". To `'1' ===` that was a no, every time: no batch ever ran,
+     * the run stayed at nought of sixteen, and the wizard waited for ever
+     * without an error to show. Found by CI on 8 Dec 2026, the day a new
+     * driver began to hand the stand-in back as it is.
+     *
+     * A database that cannot lock at all runs without one. Two tabs could
+     * then interleave their batches (review M5) — which is worse than a lock,
+     * and far better than an import that cannot run.
+     *
+     * @param mixed $answer What `$wpdb->get_var()` returned.
+     */
+    public static function lockGranted($answer): bool
+    {
+        return '0' !== trim((string) $answer);
     }
 
     private function unlock(): void
