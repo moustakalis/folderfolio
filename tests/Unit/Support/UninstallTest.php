@@ -35,6 +35,7 @@ class UninstallTest extends TestCase
         'folderfolio_run_tool' => 'an admin-post action',
         'folderfolio_order' => 'a query var',
         'folderfolio_gallery' => 'the shortcode\'s name',
+        'folderfolio_names_folders' => 'a mark on a REST argument: its ids are folders',
     ];
 
     /**
