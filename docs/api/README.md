@@ -498,14 +498,14 @@ permission is asked. Send the id once, in the path.
 |---|---|---|
 | **Folders** | | |
 | `GET` | `/folders` — `?counts=inherited\|direct\|none&object_type=`; the tree, nested | use |
-| `POST` | `/folders` — `{name, parent_id?, color?, icon?, object_type?}` | create |
+| `POST` | `/folders` — `{name, parent_id?, color?, icon?, sort_order?, object_type?}` | create |
 | `GET` | `/folders/{id}` — the folder, its ancestors and its count | use |
-| `PATCH` | `/folders/{id}` — name, colour, icon | rename |
+| `PATCH` | `/folders/{id}` — name, colour, icon, `sort_order` (its place in its level; refused on a locked folder, as a rename is) | rename |
 | `DELETE` | `/folders/{id}?children=reparent\|cascade&reassign_to=` | delete (+ assign with `reassign_to`) |
 | `POST` | `/folders/{id}/move` — `{parent_id}` | rename |
 | `POST` | `/folders/reorder` — `{parent_id?, ids}`, the whole level in order | rename |
 | `POST` | `/folders/{id}/duplicate` — `{parent_id?, with_files?, order?}` | create + rename (+ assign with files) |
-| `POST` | `/folders/{id}/sort` — `{scope: folders\|files, order}`; `order: null` clears it | rename |
+| `POST` | `/folders/{id}/sort` — `{scope: folders\|files, order}`; `order: ""` clears it (a JSON `null` is read as the field left out, and refused) | rename |
 | `POST` | `/folders/{id}/files/order` — `{ids, place: start\|end\|before\|after, anchor?}` | rename |
 | `POST` | `/folders/{id}/lock` — `{locked}` | lock |
 | `POST` | `/folders/{id}/pin` — `{pinned}` | rename |
@@ -533,7 +533,7 @@ permission is asked. Send the id once, in the path.
 | `POST` | `/import/file` — `{document}`, an export to import from; kept until its run finishes | `manage_options` |
 | `DELETE` | `/import/file` — forget it | `manage_options` |
 | `GET` | `/import/sources` — every source, whether it has data, and the current run | `manage_options` |
-| `GET` | `/import/{source}/plan` — what an import would do; writes nothing | `manage_options` |
+| `GET` | `/import/{source}/plan` — what an import would do; writes nothing. The source is the address's, whatever else the request carries | `manage_options` |
 | `POST` | `/import/{source}/start` — begin a run | `manage_options` |
 | `POST` | `/import/run` — the next batch; call until `status` is `done` | `manage_options` |
 | `POST` | `/import/stop` — finish after the current batch | `manage_options` |

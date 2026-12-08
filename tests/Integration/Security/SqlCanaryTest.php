@@ -57,14 +57,9 @@ class SqlCanaryTest extends WP_UnitTestCase
      * @var array<string, string>
      */
     private const PENDING = [
-        // Q1: `sort_order` is declared with `'sanitize_callback' => 'intval'`.
-        // Core calls it with three arguments and PHP 8 refuses the third, so
-        // any request that carries `sort_order` dies.
-        'Q1' => 'intval() expects at most 2 arguments',
-        // Q2: a list where a word is expected is turned into text ("Array")
-        // with a PHP warning, on /folders/{id}/sort's `order` and on the
-        // import routes' `source`.
-        'Q2' => 'Array to string conversion',
+        // Empty since Q1 (`sort_order`'s 'intval' callback) and Q2 (a list
+        // where a word is expected) were fixed on 8 Dec 2026. An entry reads
+        // 'Q9' => 'words the fault is known by'.
     ];
 
     private const TABLES = ['folderfolio_attachment_folders', 'folderfolio_folder_meta', 'folderfolio_folders'];

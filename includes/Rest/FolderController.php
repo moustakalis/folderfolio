@@ -238,7 +238,12 @@ class FolderController
                 // route is asked to do most often after setting one, and
                 // "follow the global sort" has to be expressible. Absent
                 // would be indistinguishable from a client that forgot.
+                //
+                // A word or nothing. Declared, so that a list is refused by
+                // core before the handler turns it into the text "Array"
+                // with a PHP warning (security audit, Q2).
                 'order' => [
+                    'type' => ['string', 'null'],
                     'required' => true,
                 ],
             ],
@@ -1194,10 +1199,15 @@ class FolderController
                 'required' => false,
                 'sanitize_callback' => 'sanitize_key',
             ],
+            // No sanitize_callback: core calls one with three arguments
+            // (`$value, $request, $key`), and a PHP built-in such as `intval`
+            // takes two and throws on the third — every request that carried
+            // `sort_order` was a 500 (security audit, Q1). The type is what
+            // refuses a value that is not a whole number, and casts one that
+            // arrives as text.
             'sort_order' => [
                 'type' => 'integer',
                 'required' => false,
-                'sanitize_callback' => 'intval',
             ],
             // Whose tree a folder made at the top joins. Under a parent the
             // parent's type wins (`objectType()`), and a rename cannot change

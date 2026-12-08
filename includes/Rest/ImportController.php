@@ -247,9 +247,24 @@ class ImportController
         ]);
     }
 
+    /**
+     * The source the **address** names.
+     *
+     * `get_param()` would take a `source` from the request's body first — a
+     * key that never met the pattern in `KEY`, or a list, which became the
+     * text "Array" with a PHP warning (security audit, Q2). The same shape as
+     * S1's `id`: what a route is about is read from the route.
+     */
+    private static function sourceKey(WP_REST_Request $request): string
+    {
+        $key = $request->get_url_params()['source'] ?? '';
+
+        return is_string($key) ? $key : '';
+    }
+
     public function plan(WP_REST_Request $request): WP_REST_Response
     {
-        $source = Catalog::find((string) $request->get_param('source'));
+        $source = Catalog::find(self::sourceKey($request));
 
         if (null === $source) {
             return $this->fail(
@@ -284,7 +299,7 @@ class ImportController
 
     public function start(WP_REST_Request $request): WP_REST_Response
     {
-        $source = Catalog::find((string) $request->get_param('source'));
+        $source = Catalog::find(self::sourceKey($request));
 
         if (null === $source) {
             return $this->fail(
