@@ -77,10 +77,11 @@ fi
 # file might turn up and whatever it might be called (security audit, lead 12).
 # The plugin itself never decides who the current user is.
 #
-# And the two that fill a site with hostile data for the audit's phase 3:
-# tests/e2e/rig/e2e-hostile.php and tests/security/hostile-import.php. Not
-# logins — they change no one's identity — but nothing a site should carry.
-LOGINS='(^|/)(e2e-login|e2e-as|sec-as|e2e-hostile|hostile-import)\.php$'
+# And the three that fill a site with hostile data for the audit's phases 3
+# and 4: tests/e2e/rig/e2e-hostile.php, and tests/security/hostile-import.php
+# and hostile-files.php. Not logins — they change no one's identity — but
+# nothing a site should carry.
+LOGINS='(^|/)(e2e-login|e2e-as|sec-as|e2e-hostile|hostile-import|hostile-files)\.php$'
 
 if grep -Eq "${LOGINS}" <<<"${NAMES}"; then
   echo "FATAL: a test login or a test's hostile data is in ${ZIP_FILE}:" >&2

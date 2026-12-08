@@ -115,6 +115,35 @@ It refuses a site without the rig's constant. Run it after touching an
 importer; it is not in CI, because a test database's tables are temporary
 and `SHOW TABLES` does not list those.
 
+## The ZIP, attacked
+
+Four scripts for phase 4, each saying what it found and exiting 1 if it
+found anything:
+
+```sh
+# More traps under the Traps folder: paths that leave uploads every way a
+# stored path can, files and folders with hostile names.
+wp --path=/path/to/site --user=sec_admin eval-file tests/security/hostile-files.php
+
+# Any ZIP, read as an attacker hopes an extractor will: every name, every
+# byte for a canary, and where its files land when it is unpacked.
+tests/security/zip-read.py traps.zip FF-SEC-CANARY-WPCONFIG FF-SEC-CANARY-OUTSIDE
+
+# Every Range a client can ask a download for, each answer held to the whole.
+tests/security/zip-ranges.py sec_admin 1
+
+# How many slow downloads until the site stops answering (finding F1). Puts
+# the rig behind nginx and PHP-FPM, because PHP's built-in server takes a
+# script's whole output into memory and is no model for this.
+tests/security/slow-downloads.sh /path/to/site            # 4 workers, 60 MB
+SLOW_IGNORE_HEADER=1 tests/security/slow-downloads.sh /path/to/site
+```
+
+`zip-read.py` reports the two `café.png` files of `hostile-files.php` (one
+composed, one decomposed) as the same name by Unicode form. That is its
+known answer on that folder: such a pair cannot arrive by upload, because
+WordPress takes the accent off a file's name.
+
 ## What the rig is not
 
 - `php -S` does not rewrite `/two/wp-admin/`, so the second site of a network
