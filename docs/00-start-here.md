@@ -85,6 +85,25 @@ fixes after Nick's picks — is in the Claude project as
   Left for their phases: the GET that files a new draft
   (`post-new.php?folderfolio_folder=N`, phase 5) and the schema upgrade on
   `admin_init`.
+- **Phase 2 is done** (8 Dec): the authorisation table. Nothing Critical,
+  High or Medium; two Lows and two Notes, **not fixed — Nick picks**. The
+  record is `progress-2026-12-08c-security-audit-phase-2.md`. What it left
+  in the repo:
+  - **`AuthorisationMatrixTest`** — every handler and method × nine people ×
+    five kinds of content, under three saved matrices (4,860 cells), against
+    the *Ability* column of `docs/api/README.md` and rules restated in the
+    test. **A new route needs a request written in `requests()`**, or it
+    fails. A known difference goes in `PENDING` with its finding; a pending
+    cell that stops differing fails until it is taken off.
+  - its `no_request_reaches_into_two_trees` — every way of naming folders of
+    two trees in one request, refused.
+  - **`ItemLevelTest`** — every route that carries items, with an item the
+    person could not edit.
+  - Open: **A1** `/preferences` refuses anyone who reaches only Posts or
+    Pages (a Contributor's rail cannot save); **A2** a folder's count
+    includes other people's private items; **A3** two `admin-post` refusals
+    answer 500; **A4** 403 against 404 tells whether a folder id exists in
+    another tree.
 - **The gate for `v1.0.0`** (Nick, 6 Dec): phases 0–5 and 7 complete with no
   open Critical or High; phases 6 and 8 block the tag only on a High.
 - **Attacks run on that rig, never on the dev site.** The dev site confirms,
@@ -3441,6 +3460,17 @@ time. Do that before a release; it takes about 13 minutes.
 leaves at the first match, the producer is killed on the closed pipe, and the
 pipeline is false. Search a variable (`grep -q … <<<"$names"`).
 `tests/build/zip-guards.sh` refuses the pattern in the build scripts.
+
+**A lock protects a folder's shape, not its files.** Name, place, and the
+folders inside it — nothing created, pasted, moved, renamed or deleted in
+the subtree without Lock. Files go in and out and may be arranged; colour and
+*Sort inside* may change; a copy may be made elsewhere. Say "contents" and
+somebody will hear "files" (I did, to Nick, on 8 Dec).
+
+**A saved matrix carries the list of abilities it was saved knowing**
+(`abilities`). Without it the matrix reads as one saved before Download
+existed, and Download is filled in from its default. A test that writes the
+option by hand must write that key too.
 
 **Anything added above the rail's search line takes height from the folder
 list.** On the narrow sheet (capped at 75dvh) Starred and Smart left it 31.8px
