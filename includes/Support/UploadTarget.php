@@ -84,11 +84,16 @@ final class UploadTarget
         // the reason on the file that failed. Filing it anyway into no folder
         // would leave a file the person believes is in the gallery.
         add_filter('wp_handle_upload_prefilter', [$this, 'refuseIntoGallery']);
+
+        // And the same for a file that arrives as a sideload — a REST request
+        // with the file as its body is one. Without this it was uploaded and
+        // then, silently, not filed (security audit, U1).
+        add_filter('wp_handle_sideload_prefilter', [$this, 'refuseIntoGallery']);
     }
 
     /**
-     * `wp_handle_upload_prefilter`: set `error` when the request names a
-     * gallery and this file is not an image.
+     * `wp_handle_upload_prefilter` and `wp_handle_sideload_prefilter`: set
+     * `error` when the request names a gallery and this file is not an image.
      *
      * The type is WordPress's own reading of the file — its name checked
      * against the site's allowed types and, for images, its contents — not

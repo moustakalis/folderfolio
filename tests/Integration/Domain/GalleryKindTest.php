@@ -50,6 +50,7 @@ class GalleryKindTest extends WP_UnitTestCase
     {
         unset($_REQUEST[UploadTarget::PARAM]);
         remove_all_filters('wp_handle_upload_prefilter');
+        remove_all_filters('wp_handle_sideload_prefilter');
         remove_all_filters('folderfolio_default_folder_for_upload');
         remove_all_actions('add_attachment');
 
@@ -302,6 +303,55 @@ class GalleryKindTest extends WP_UnitTestCase
 
         unset($_REQUEST[UploadTarget::PARAM]);
         unlink($pdf);
+    }
+
+    /**
+     * @test
+     *
+     * Security audit, U1: a file that reaches WordPress as a *sideload* — a
+     * REST request with the file as its body is one — went past the refusal,
+     * which was on the upload filter alone. It was stored, and then silently
+     * not filed: a file its sender believes is in the gallery.
+     */
+    public function a_file_sent_as_a_requests_body_is_refused_at_a_gallery_too(): void
+    {
+        $hero = $this->folder('Hero shots');
+        $plain = $this->folder('Plain');
+        $this->service->setKind($hero->id, FolderKinds::GALLERY);
+        (new UploadTarget())->register();
+        (new UploadRouter())->register();
+
+        $send = static function (string $name, string $type, string $bytes): \WP_REST_Response {
+            $request = new WP_REST_Request('POST', '/wp/v2/media');
+            $request->set_header('Content-Type', $type);
+            $request->set_header('Content-Disposition', 'attachment; filename="' . $name . '"');
+            $request->set_body($bytes);
+
+            return rest_do_request($request);
+        };
+        $stored = static fn (): int => (int) wp_count_posts('attachment')->inherit;
+        $png = (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+        $before = $stored();
+
+        $_REQUEST[UploadTarget::PARAM] = (string) $hero->id;
+        $refused = $send('notes.txt', 'text/plain', 'not a picture');
+        $this->assertSame('rest_upload_sideload_error', $refused->get_data()['code']);
+        $this->assertStringContainsString('“Hero shots” is a gallery', $refused->get_data()['message']);
+        $this->assertSame($before, $stored(), 'and nothing was stored');
+
+        $image = $send('dot.png', 'image/png', $png);
+        $this->assertSame(201, $image->get_status(), 'an image goes through');
+        $in = fn (int $file): array => array_map(static fn (Folder $folder): int => $folder->id, $this->service->foldersOf($file));
+        $this->assertSame([$hero->id], $in((int) $image->get_data()['id']), 'and is filed there');
+
+        $_REQUEST[UploadTarget::PARAM] = (string) $plain->id;
+        $text = $send('notes.txt', 'text/plain', 'not a picture');
+        $this->assertSame(201, $text->get_status(), 'a plain folder takes anything');
+        $this->assertSame([$plain->id], $in((int) $text->get_data()['id']));
+
+        foreach ([$image, $text] as $made) {
+            wp_delete_attachment((int) $made->get_data()['id'], true);
+        }
     }
 
     /** @test */
