@@ -120,9 +120,12 @@ class PluralsTest extends WP_UnitTestCase
     {
         $this->load('nplurals=3; plural=' . self::POLISH . ';');
 
-        $this->assertStringContainsString(
-            '"pluralRule":' . wp_json_encode(self::POLISH),
-            ClientConfig::script(['i18n' => []])
-        );
+        $script = ClientConfig::script(['i18n' => []]);
+
+        // The config is the one argument of the wrapper, as JSON — written
+        // with `<`, `>` and `&` as escapes since the security audit, so the
+        // rule is compared as the script will read it, not as it is spelled.
+        $this->assertSame(1, preg_match('/\\}\\)\\((\\{.*\\})\\);$/s', $script, $found));
+        $this->assertSame(self::POLISH, json_decode($found[1], true)['pluralRule']);
     }
 }

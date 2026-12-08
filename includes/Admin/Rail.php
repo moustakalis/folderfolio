@@ -143,7 +143,7 @@ final class Rail
 
             wp_add_inline_script(
                 'folderfolio-rail',
-                'window.folderFolioRail = ' . wp_json_encode($this->config()) . ';',
+                'window.folderFolioRail = ' . ClientConfig::encode($this->config()) . ';',
                 'before'
             );
         }

@@ -10,6 +10,7 @@ if (!defined('ABSPATH')) {
 
 use FolderFolio\Domain\FolderService;
 use FolderFolio\Support\Capabilities;
+use FolderFolio\Support\ClientConfig;
 use FolderFolio\Support\Plurals;
 use FolderFolio\Support\PostTypes;
 
@@ -72,7 +73,7 @@ final class PostFolders
 
         wp_add_inline_script(
             'folderfolio-post-folders',
-            'window.folderFolioPost = ' . wp_json_encode($this->config($type)) . ';',
+            'window.folderFolioPost = ' . ClientConfig::encode($this->config($type)) . ';',
             'before'
         );
 

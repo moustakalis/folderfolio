@@ -52,6 +52,29 @@ final class ClientConfig
             . 'var merged=Object.assign({},own,had);'
             . 'merged.i18n=Object.assign({},own.i18n||{},had.i18n||{});'
             . 'window.folderFolio=merged;'
-            . '})(' . wp_json_encode($config) . ');';
+            . '})(' . self::encode($config) . ');';
+    }
+
+    /**
+     * A value as JSON that is safe to print between `<script>` tags.
+     *
+     * JSON is not HTML. `wp_json_encode()` escapes the slash, which keeps a
+     * `</script>` in a string from ending the element — and leaves `<` as it
+     * is, so a string holding `<!--<script>` puts the HTML parser into a
+     * state where the real `</script>` no longer closes anything, and the
+     * rest of the page is read as script text. Nothing a visitor can write
+     * reaches a config today, and WordPress 7.1 rewrites `<script` inside
+     * inline scripts by itself where 6.4 to 6.8 do not (security audit,
+     * phase 1, Notes). With `<`, `>` and `&` written as `\u003C`, `\u003E`
+     * and `\u0026` there is no HTML in the output for a parser to find,
+     * whatever a config comes to carry and whichever WordPress prints it.
+     *
+     * Every inline script the plugin prints goes through here;
+     * `InlineJsonTest` fails on a `wp_json_encode()` anywhere else under
+     * `Admin/` or `Blocks/`.
+     */
+    public static function encode(mixed $value): string
+    {
+        return (string) wp_json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP);
     }
 }
