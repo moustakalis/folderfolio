@@ -63,6 +63,18 @@ final class JsonSource extends Source
     /** Well past any real tree; a guard against a file that is not one. */
     public const MAX_FOLDERS = 20000;
 
+    /**
+     * How many file assignments one file may name — five times what the
+     * largest export measured so far held (100,000 at the folder ceiling),
+     * and far past what a database packet takes. Nothing bounded the list
+     * before the security audit of December 2026 (S12); the folders were
+     * capped and this was not.
+     */
+    public const MAX_ASSIGNMENTS = 500000;
+
+    /** The keys of a folder entry this version reads. Nothing else is kept. */
+    private const FOLDER_KEYS = ['id', 'parent_id', 'name', 'slug', 'color', 'icon', 'sort_order', 'sort_folders', 'sort_files', 'kind'];
+
     /** The database's reason for the last refused `store()`, or ''. */
     private static string $refused = '';
 
@@ -167,12 +179,21 @@ final class JsonSource extends Source
 
             $inFile += count($ids);
 
+            if ($inFile > self::MAX_ASSIGNMENTS) {
+                return self::refuse(__('This file names more file assignments than FolderFolio will read at once.', 'folderfolio'));
+            }
+
             if ($sameSite && isset($seen[$pair['folder']])) {
-                $files[$pair['folder']] = array_values(array_unique(
-                    [...($files[$pair['folder']] ?? []), ...$ids]
-                ));
+                // As keys, and made a list once at the end: merging and
+                // de-duplicating the growing list for every pair is quadratic
+                // in a file that names one folder many times.
+                foreach ($ids as $id) {
+                    $files[$pair['folder']][$id] = true;
+                }
             }
         }
+
+        $files = array_map(static fn (array $set): array => array_keys($set), $files);
 
         $host = (string) wp_parse_url($site, PHP_URL_HOST);
 
@@ -236,6 +257,12 @@ final class JsonSource extends Source
 
         self::$refused = '';
 
+        // What was read, not what was sent (security audit S12): the file is
+        // somebody else's bytes, and everything in it this version does not
+        // read — any key, any size — used to be written to the options table
+        // with the rest and read back on every batch.
+        $document = self::kept($document);
+
         if (update_option(self::OPTION, $document, false)) {
             return true;
         }
@@ -243,6 +270,54 @@ final class JsonSource extends Source
         self::$refused = (string) $wpdb->last_error;
 
         return self::$refused === '';
+    }
+
+    /**
+     * The parts of a document `fromDocument()` reads, and nothing else.
+     *
+     * Not a validation — that is `fromDocument()`'s, and it is run on what
+     * this returns every time the stored file is read. Only a narrowing: the
+     * five keys, each folder's known fields, each assignment's two.
+     *
+     * @param array<string, mixed> $document
+     * @return array<string, mixed>
+     */
+    public static function kept(array $document): array
+    {
+        $kept = ['folderfolio' => $document['folderfolio'] ?? null];
+
+        foreach (['object_type', 'site'] as $key) {
+            if (is_scalar($document[$key] ?? null)) {
+                $kept[$key] = $document[$key];
+            }
+        }
+
+        $allowed = array_flip(self::FOLDER_KEYS);
+        $kept['folders'] = [];
+
+        foreach (is_array($document['folders'] ?? null) ? $document['folders'] : [] as $row) {
+            $kept['folders'][] = is_array($row)
+                ? array_filter(array_intersect_key($row, $allowed), static fn ($value): bool => $value === null || is_scalar($value))
+                : $row;
+        }
+
+        if (array_key_exists('assignments', $document)) {
+            $kept['assignments'] = [];
+
+            foreach (is_array($document['assignments']) ? $document['assignments'] : [] as $pair) {
+                $kept['assignments'][] = is_array($pair)
+                    ? [
+                        'folder' => $pair['folder'] ?? null,
+                        'attachments' => is_array($pair['attachments'] ?? null)
+                            ? array_values(array_filter($pair['attachments'], 'is_int'))
+                            // Left wrong, so the reader still refuses it.
+                            : null,
+                    ]
+                    : $pair;
+            }
+        }
+
+        return $kept;
     }
 
     /**

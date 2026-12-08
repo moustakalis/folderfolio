@@ -78,9 +78,14 @@ final class Run
          */
         public string $sourceOrder = '',
         /** How often the run began again because that list had changed. */
-        public int $restarts = 0
+        public int $restarts = 0,
+        /** How many folders could not be placed, when `unreachable` lists only the first of them. */
+        public int $unreachableTotal = 0
     ) {
     }
+
+    /** How many unplaceable folders a run names; the count carries the rest. */
+    public const UNREACHABLE_KEPT = 200;
 
     /**
      * How many warnings a run keeps. The option is read on every batch, and a
@@ -130,6 +135,7 @@ final class Run
             'skipped' => $this->skipped,
             'skipped_total' => $this->skippedTotal,
             'unreachable' => $this->unreachable,
+            'unreachable_total' => max($this->unreachableTotal, count($this->unreachable)),
             'started_at' => $this->startedAt,
             'finished_at' => $this->finishedAt,
             'error' => $this->error,
@@ -189,7 +195,8 @@ final class Run
             (int) ($stored['folders_skipped'] ?? 0),
             (int) ($stored['files_not_images'] ?? 0),
             (string) ($stored['source_order'] ?? ''),
-            (int) ($stored['restarts'] ?? 0)
+            (int) ($stored['restarts'] ?? 0),
+            (int) ($stored['unreachable_total'] ?? count($unreachable))
         );
     }
 
@@ -223,6 +230,7 @@ final class Run
             'files_not_images' => $this->filesNotImages,
             'source_order' => $this->sourceOrder,
             'restarts' => $this->restarts,
+            'unreachable_total' => $this->unreachableTotal,
         ];
     }
 }

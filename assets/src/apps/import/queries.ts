@@ -35,7 +35,9 @@ export interface RunState {
     files_added: number;
     skipped: number[];
     skipped_total: number;
+    /** The first of them; `unreachable_total` is how many there are. */
     unreachable: Array<{ id: number; name: string; reason: string }>;
+    unreachable_total?: number;
     error: string;
     /** One folder or one file each, that did not stop the run. */
     warnings?: string[];

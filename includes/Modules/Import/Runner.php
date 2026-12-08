@@ -142,11 +142,16 @@ final class Runner
             sourceLabel: $source->label(),
             status: Run::RUNNING,
             total: count($tree->entries),
-            unreachable: $tree->unreachable,
+            // The first of them by name, and how many there were: a hostile
+            // or broken source can strand every folder it has, and this list
+            // is saved with every batch and sent with every answer (security
+            // audit S12).
+            unreachable: array_slice($tree->unreachable, 0, Run::UNREACHABLE_KEPT),
             // To the second, and never rewritten: undo finds this run's
             // assignments by the window between these two timestamps.
             startedAt: current_time('mysql', true),
-            sourceOrder: self::orderOf($tree->entries)
+            sourceOrder: self::orderOf($tree->entries),
+            unreachableTotal: count($tree->unreachable)
         );
 
         $this->store->save($run);

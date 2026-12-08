@@ -424,4 +424,129 @@ class ImportAuditTest extends WP_UnitTestCase
         $this->assertInstanceOf(Run::class, $runner->undo());
         $this->assertSame(['Later'], $this->names());
     }
+
+    // --------------------------------------------------------------- S12
+
+    /** @return array<string, mixed> */
+    private function document(): array
+    {
+        return [
+            'folderfolio' => FolderExport::FORMAT,
+            'site' => home_url(),
+            'folders' => [
+                ['id' => 10, 'parent_id' => null, 'name' => 'Brand', 'color' => 'red', 'sort_order' => 0],
+                ['id' => 11, 'parent_id' => 10, 'name' => 'Logos', 'sort_order' => 2],
+            ],
+            'assignments' => [['folder' => 11, 'attachments' => [$this->image()]]],
+        ];
+    }
+
+    /**
+     * @test
+     *
+     * S12: the uploaded document was stored whole — any key, any size —
+     * and read back on every batch.
+     */
+    public function only_what_is_read_from_a_file_is_kept(): void
+    {
+        $document = $this->document();
+        $document['junk'] = str_repeat('x', 4096);
+        $document['nested'] = ['a' => ['b' => ['c' => 1]]];
+        $document['folders'][0]['payload'] = str_repeat('y', 4096);
+        $document['folders'][1]['color'] = ['not', 'a', 'colour'];
+        $document['assignments'][0]['note'] = str_repeat('z', 4096);
+
+        $this->assertInstanceOf(JsonSource::class, JsonSource::fromDocument($document));
+        $this->assertTrue(JsonSource::store($document));
+
+        $stored = get_option(JsonSource::OPTION);
+
+        $this->assertSame(
+            ['folderfolio', 'site', 'folders', 'assignments'],
+            array_keys($stored),
+            'the keys this version reads, and no others'
+        );
+        $this->assertSame(['id', 'parent_id', 'name', 'color', 'sort_order'], array_keys($stored['folders'][0]));
+        $this->assertArrayNotHasKey('color', $stored['folders'][1], 'a value of the wrong shape is not kept either');
+        $this->assertSame(['folder', 'attachments'], array_keys($stored['assignments'][0]));
+        $this->assertLessThan(1024, strlen(serialize($stored)));
+
+        // And it is still the same import.
+        $source = JsonSource::stored();
+        $this->assertInstanceOf(JsonSource::class, $source);
+        $this->assertSame(2, $source->folderCount());
+        $this->assertSame(1, $source->assignmentCount());
+    }
+
+    /**
+     * @test
+     *
+     * S12: narrowing a document does not mend it. What the reader refuses
+     * it still refuses after it has been through `kept()`.
+     */
+    public function a_malformed_file_is_still_refused_after_narrowing(): void
+    {
+        $document = $this->document();
+        $document['assignments'][0]['attachments'] = 'all of them';
+
+        $this->assertInstanceOf(WP_Error::class, JsonSource::fromDocument($document));
+        $this->assertInstanceOf(WP_Error::class, JsonSource::fromDocument(JsonSource::kept($document)));
+
+        $document = $this->document();
+        $document['folders'][1] = 'a folder';
+
+        $this->assertInstanceOf(WP_Error::class, JsonSource::fromDocument(JsonSource::kept($document)));
+    }
+
+    /**
+     * @test
+     *
+     * S12: folders were capped and assignments were not.
+     */
+    public function a_file_naming_more_assignments_than_the_limit_is_refused(): void
+    {
+        $document = $this->document();
+        $document['assignments'] = [['folder' => 11, 'attachments' => range(1, JsonSource::MAX_ASSIGNMENTS)]];
+
+        $this->assertInstanceOf(JsonSource::class, JsonSource::fromDocument($document), 'the limit itself is read');
+
+        // One more, in a second entry: the count is of the file, not of a folder.
+        $document['assignments'][] = ['folder' => 10, 'attachments' => [1]];
+
+        $refused = JsonSource::fromDocument($document);
+        $this->assertInstanceOf(WP_Error::class, $refused);
+        $this->assertStringContainsString('more file assignments', $refused->get_error_message());
+    }
+
+    /**
+     * @test
+     *
+     * S12: every folder that cannot be placed was written into the run
+     * record, which is saved and read on every batch. The record keeps the
+     * first two hundred and the number of all of them.
+     */
+    public function the_run_keeps_a_bounded_list_of_folders_it_could_not_place(): void
+    {
+        $folders = [new SourceFolder(1, null, 'Root')];
+
+        // Pairs that are each other's parent: never reached.
+        for ($i = 0; $i < 125; $i++) {
+            $a = 100 + 2 * $i;
+            $folders[] = new SourceFolder($a, $a + 1, "Loop {$a}");
+            $folders[] = new SourceFolder($a + 1, $a, 'Loop ' . ($a + 1));
+        }
+
+        ScriptedSource::$folders = $folders;
+        $runner = new Runner();
+        $run = $runner->start(new ScriptedSource());
+
+        $this->assertInstanceOf(Run::class, $run);
+        $this->assertCount(Run::UNREACHABLE_KEPT, $run->unreachable);
+        $this->assertSame(250, $run->toArray()['unreachable_total']);
+
+        $again = (new RunStore())->current();
+        $this->assertInstanceOf(Run::class, $again);
+        $this->assertCount(Run::UNREACHABLE_KEPT, $again->unreachable);
+        $this->assertSame(250, $again->toArray()['unreachable_total'], 'the number survives the record');
+    }
 }

@@ -105,6 +105,8 @@ export function Report({
     onDone: () => void;
 }) {
     const undone = run.status === 'undone';
+    // The run keeps the first two hundred names and the number of all of them.
+    const stranded = run.unreachable_total ?? run.unreachable.length;
 
     return (
         <>
@@ -200,23 +202,24 @@ export function Report({
                 </div>
             )}
 
-            {run.unreachable.length > 0 && (
+            {stranded > 0 && (
                 <div className="folderfolio-wizard__panel">
                     <div className="folderfolio-wizard__panelTitle">
                         {tn(
                             'importStrandedOne',
                             'importStrandedMany',
-                            run.unreachable.length,
+                            stranded,
                             '%s folder could not be placed',
                             '%s folders could not be placed',
-                            run.unreachable.length
+                            stranded
                         )}
                     </div>
                     <div className="folderfolio-wizard__panelBody">
                         {t(
                             'importStrandedNames',
                             'Their parent is missing, or they sit in a loop: %s. They were brought over at the top level rather than dropped.',
-                            run.unreachable.map((row) => row.name).join(', ')
+                            run.unreachable.map((row) => row.name).join(', ') +
+                                (stranded > run.unreachable.length ? '…' : '')
                         )}
                     </div>
                 </div>
