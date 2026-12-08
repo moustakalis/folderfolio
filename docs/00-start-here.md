@@ -230,6 +230,73 @@ fixes after Nick's picks — is in the Claude project as
   - **Trap: the rig's mu-plugins are copied at setup**, not on every
     Playwright run as the plugin is. After changing `e2e-hostile.php`,
     copy it or rebuild the rig.
+- **Phase 5 is done** (8 Dec): request forgery, and reads that write.
+  Nothing Critical, High or Medium; **one Low and one Note, not fixed**
+  (findings first). The record is
+  `progress-2026-12-08f-security-audit-phase-5.md`.
+  - **Every write is refused without its nonce, and nothing moves.** As an
+    administrator with a real session (cookies, no `X-FF-As`): all 34
+    writing handlers as JSON, as a form, as `text/plain`, as a GET with
+    `_method`, with a method override, with somebody else's nonce (header
+    and `_wpnonce`), from another origin, as JSONP; the two settings forms
+    with no nonce, somebody else's, each other's, as a GET and signed out.
+    After each sweep the plugin's whole state is hashed again
+    (`tests/security/forgery.py`; `--control` sends each with its own nonce
+    and all 34 reach their handler).
+  - **No GET route writes** — `ReadsDoNotWriteTest`, generated from the
+    registered routes — **but one, once**: the size index
+    (`FileSizes::backfill()`), set off by the first listing or count of a
+    smart folder with a size rule. Outside REST: a download stores each
+    file's CRC once, and the ZIP summary leaves an empty lock file
+    (`tests/security/reads-that-write.py`, where what may move is listed
+    with its reason).
+  - **G1, Low, open** — `post-new.php?folderfolio_folder=N` files the new
+    auto-draft with no nonce (lead 18). A link or a redirect on another
+    site does it for a signed-in Contributor, Author, Editor or
+    administrator; in Chromium an `<img>`, an `<iframe>`, `fetch()` and a
+    form post do not (`tests/security/cross-site.mjs`). What it leaves is
+    an empty auto-draft filed in a folder of Posts: not in the tree's count
+    or the list, gone when WordPress deletes the draft after a week. The
+    type and Assign checks hold.
+  - **G2, Note, open** — the schema upgrade on `admin_init` runs for a
+    signed-out request to `admin-ajax.php` or `admin-post.php`, and for a
+    Subscriber's profile screen. Only while the stored version differs
+    from the code's, and it is the upgrade the next admin screen would
+    run.
+  - **Worth knowing:** `GET /folders/{id}/attachments` lists every filed
+    item the person may read, whatever its status — auto-drafts and
+    trashed posts too — where the tree's count follows the list screen's
+    statuses. And core treats `GET …?_method=POST&_wpnonce=…` as a POST:
+    the REST nonce must never be put in an address (nothing puts it there;
+    it is only ever in the inline config).
+  - **Trap: the plugin has three tables**, not four — folders, the
+    filing table and folder meta. Locks, sorts, stars and kinds are meta.
+- **WordPress 7.2 came out on 8 Dec 2026 and CI run #83 (`258adbc`) failed
+  twice over, neither time for the audit's reasons.** Both are fixed here.
+  - **The PHP jobs**: "latest" became 7.2, and `bin/setup-wp-tests.sh`
+    asked wordpress-develop for the tag `7.2`. That repository tags with
+    three parts — `7.2.0`. The script maps x.y to x.y.0 now
+    (`TestLibraryTagTest`). The suites pass on 7.2 here, single site and
+    network, and so does the whole browser suite on a 7.2 rig.
+  - **The browser job: no import ever ran on Playground.** One batch runs
+    at a time under `GET_LOCK()` (review M5) and the check was `'1' ===`.
+    WordPress's SQLite driver has no named locks and answers `1=1`, so
+    every step was "somebody else has it": the run stayed at 0, the wizard
+    polled for ever, nothing said why. `Runner::lockGranted()` refuses on
+    `0` and on nothing else (`ImportLockTest`). **This was a real fault for
+    anybody on SQLite — the plugin's preview on wordpress.org among them —
+    and not only a red build.**
+  - **How to have SQLite in the container**: `php` has `pdo_sqlite`; clone
+    `WordPress/sqlite-database-integration` by git (GitHub's archives are
+    refused by the proxy, git is not), copy
+    `packages/plugin-sqlite-database-integration` with `cp -rL` (its driver
+    is a symlink into the monorepo), write its `db.copy` to
+    `wp-content/db.php` with the two placeholders filled, then
+    `wp core install`. Playground itself cannot be run here: it fetches
+    WordPress from wordpress.org.
+  - **Trap: an integration suite that cleans the temporary directory must
+    clean only its own files.** Three WordPress versions run at once took
+    each other's download-slot lock files.
 - **The gate for `v1.0.0`** (Nick, 6 Dec): phases 0–5 and 7 complete with no
   open Critical or High; phases 6 and 8 block the tag only on a High.
 - **Attacks run on that rig, never on the dev site.** The dev site confirms,
