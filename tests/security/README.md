@@ -91,6 +91,30 @@ On a network the only super admin is `admin`, who is nobody's persona.
 (every post's body), `FF-SEC-CANARY-DOCUMENT` (the text document). "Did it
 leak" is a grep of the response.
 
+## The importers against hostile data
+
+```sh
+wp --path=/path/to/site --user=sec_admin eval-file tests/security/hostile-import.php
+```
+
+Creates the three table plugins' tables (FileBird, CatFolders, Real Media
+Library — as their own installers make them) and the six taxonomy plugins'
+terms, **every name in them hostile**: a quote-and-backslash value marked at
+both ends, tags, entities once and twice encoded, format specifiers, control
+characters, 240 characters, blanks. Then, for each of the nine sources,
+previews, imports and undoes, and says:
+
+- whether any query carried a rival's text **anywhere but inside a bound
+  string** (`tests/Integration/Security/SqlText.php` reads each one);
+- whether anything was **stored** with a tag, a control character or more
+  than 191 characters;
+- how many folders each import made and how many were left after undo.
+
+It removes the tables and terms it made, and exits 1 if it found anything.
+It refuses a site without the rig's constant. Run it after touching an
+importer; it is not in CI, because a test database's tables are temporary
+and `SHOW TABLES` does not list those.
+
 ## What the rig is not
 
 - `php -S` does not rewrite `/two/wp-admin/`, so the second site of a network
