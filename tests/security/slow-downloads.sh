@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# How many slow downloads until the site stops answering — security audit,
-# phase 4, finding F1.
+# Slow downloads against the site's PHP workers — security audit, phase 4,
+# finding F1, and its fix.
 #
 #   tests/security/slow-downloads.sh <site-dir> [workers] [megabytes]
 #
@@ -10,10 +10,25 @@
 # holds nothing. A site runs PHP-FPM or mod_php, where `echo` into a full
 # socket waits for the reader. This puts the rig's site behind nginx and
 # PHP-FPM with a fixed number of workers (4), gives sec_author a folder with
-# one large file (60 MB), and opens downloads of it that read 4 KB a second.
+# one large file (60 MB), and has four people open downloads of it that read
+# 4 KB a second.
 #
-# It prints how long an ordinary request takes with 0, workers-1 and
-# `workers` slow downloads open, and after the readers have gone.
+# It prints what each download was answered — the summary the rail asks
+# first, and the link itself — and how long an ordinary request takes with
+# nothing open, with the slow downloads open, and after the readers have gone.
+#
+# Two servers to model:
+#
+#   (default)          nginx as it comes: it buffers PHP's output, so PHP is
+#                      done in a second and the slow reader is nginx's.
+#   SLOW_NO_BUFFER=1   nginx told not to buffer — what Apache with mod_php
+#                      does anyway, and what the plugin's own
+#                      `X-Accel-Buffering: no` did to nginx until F1's fix.
+#                      Here each slow download is a held worker, and the
+#                      limit on open downloads is what keeps the site up.
+#
+# Before the fix (2cd7710): four slow downloads, no answer in 15 s. After:
+# three stream, the rest are told 429, and the site answers.
 #
 # Needs nginx and php-fpm8.3 on the PATH (apt-get install nginx-light
 # php8.3-fpm) and the rig already built on port 9421 by setup.sh.
@@ -71,7 +86,7 @@ http {
       fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name;
       # The site knows itself as :9421; its links and nonces are for that.
       fastcgi_param HTTP_HOST 127.0.0.1:9421;
-      ${SLOW_IGNORE_HEADER:+fastcgi_ignore_headers X-Accel-Buffering;}
+      ${SLOW_NO_BUFFER:+fastcgi_buffering off;}
       fastcgi_pass 127.0.0.1:$FPM_PORT;
     }
   }
@@ -93,24 +108,53 @@ FOLDER="$($WP --user=sec_author eval '
   (new FolderFolio\Domain\FolderService())->assignAttachments($folder->id, [$id]);
   echo $folder->id;' | tail -1)"
 
-URL="$(bash "$REQ" sec_author GET "/wp-json/folderfolio/v1/folders/$FOLDER/zip" | tail -1 | python3 -c "import sys, json; print(json.load(sys.stdin)['data']['url'])" | sed "s/:9421/:$PORT/")"
+export SEC_URL="http://127.0.0.1:$PORT"
+PEOPLE="sec_author sec_editor sec_owner sec_admin"
+
+# What the rail is told first: the link, or the sentence that refuses it.
+summary() {
+  bash "$REQ" "$1" GET "/wp-json/folderfolio/v1/folders/$FOLDER/zip" | tail -1 | python3 -c "
+import sys, json
+d = json.load(sys.stdin)['data']
+print(d['url'].replace(':9421', ':$PORT') if d['url'] else 'REFUSED ' + str(d['refused']))"
+}
+
+# Each person's own link, asked while nothing is open: its nonce is theirs.
+for who in $PEOPLE; do summary "$who" > "$WORK/url-$who"; done
 
 ask() { curl -sS -o /dev/null -m 15 -w '%{http_code} in %{time_total}s' -H 'X-FF-As: sec_editor' "http://127.0.0.1:$PORT/wp-json/folderfolio/v1/folders" 2>/dev/null || true; }
-slow() { (curl -sS -H 'X-FF-As: sec_author' --limit-rate 4k -m 300 -o /dev/null "$URL" > /dev/null 2>&1 &); }
 
-echo "$WORKERS PHP workers, a $MB MB folder${SLOW_IGNORE_HEADER:+, with the buffering of nginx left on}"
-echo "  nothing open:               $(ask)"
+N=0
+open() {
+  local who="$1" said; N=$((N + 1))
+  said="$(summary "$who")"
+  (curl -sS -H "X-FF-As: $who" --limit-rate 4k -m 300 -D "$WORK/head-$N" -o /dev/null "$(cat "$WORK/url-$who")" > /dev/null 2>&1 &)
+  sleep 2
+  local status retry
+  status="$(head -1 "$WORK/head-$N" 2>/dev/null | awk '{ print $2 }')"
+  retry="$(grep -i '^retry-after' "$WORK/head-$N" 2>/dev/null | tr -d '\r' || true)"
+  case "$said" in
+    REFUSED*) printf '  %-12s download %d: the link %s%s — and the rail was told: %s\n' "$who" "$N" "${status:-no answer}" "${retry:+, $retry}" "${said#REFUSED }" ;;
+    *)        printf '  %-12s download %d: the link %s%s\n' "$who" "$N" "${status:-no answer}" "${retry:+, $retry}" ;;
+  esac
+}
 
-for _ in $(seq 1 $((WORKERS - 1))); do slow; done
-sleep 4
-echo "  $((WORKERS - 1)) slow downloads open:     $(ask)"
+echo "$WORKERS PHP workers, a $MB MB folder, readers at 4 KB a second${SLOW_NO_BUFFER:+, nginx not buffering (as Apache with mod_php)}"
+echo "  nothing open:                 $(ask)"
 
-slow
-sleep 4
-echo "  $WORKERS slow downloads open:     $(ask)"
+open sec_author
+open sec_author
+open sec_author
+open sec_editor
+open sec_owner
+open sec_admin
+
+echo "  with those open:              $(ask)"
 
 pkill -f "limit-rate 4k" || true
 sleep 2
-echo "  the readers gone:           $(ask)"
+echo "  the readers gone:             $(ask)"
+open sec_owner
+pkill -f "limit-rate 4k" || true
 
 rm -f "$FILE"

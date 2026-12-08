@@ -132,11 +132,13 @@ tests/security/zip-read.py traps.zip FF-SEC-CANARY-WPCONFIG FF-SEC-CANARY-OUTSID
 # Every Range a client can ask a download for, each answer held to the whole.
 tests/security/zip-ranges.py sec_admin 1
 
-# How many slow downloads until the site stops answering (finding F1). Puts
-# the rig behind nginx and PHP-FPM, because PHP's built-in server takes a
-# script's whole output into memory and is no model for this.
-tests/security/slow-downloads.sh /path/to/site            # 4 workers, 60 MB
-SLOW_IGNORE_HEADER=1 tests/security/slow-downloads.sh /path/to/site
+# Slow downloads against PHP's workers (finding F1, and its fix). Puts the
+# rig behind nginx and PHP-FPM, because PHP's built-in server takes a
+# script's whole output into memory and is no model for this. Four people
+# open slow downloads; it prints what each was answered and whether the
+# site still answers.
+tests/security/slow-downloads.sh /path/to/site            # 4 workers, 60 MB; nginx as it comes
+SLOW_NO_BUFFER=1 tests/security/slow-downloads.sh /path/to/site   # nginx not buffering — as Apache with mod_php
 ```
 
 `zip-read.py` reports the two `café.png` files of `hostile-files.php` (one
