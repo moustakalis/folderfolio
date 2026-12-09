@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T21:10:37+00:00\n"
+"POT-Creation-Date: 2026-12-09T08:17:10+00:00\n"
 "Project-Id-Version: FolderFolio 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/moustakalis/folderfolio/issues\n"
 "X-Domain: folderfolio\n"
@@ -86,9 +86,9 @@ msgstr ""
 
 #: includes/Admin/FoldersColumn.php:183
 #: includes/Admin/MediaModalIntegration.php:179
-#: includes/Admin/PostFolders.php:130
+#: includes/Admin/PostFolders.php:164
 #: includes/Admin/Rail.php:300
-#: includes/Admin/Rail.php:828
+#: includes/Admin/Rail.php:831
 #: includes/Blocks/Gallery.php:175
 #: includes/Database/StatusReport.php:52
 msgid "Folders"
@@ -101,20 +101,20 @@ msgstr ""
 #: includes/Admin/FolderSelect.php:93
 #: includes/Admin/MediaModalIntegration.php:208
 #: includes/Admin/Rail.php:678
-#: includes/Admin/Rail.php:833
+#: includes/Admin/Rail.php:836
 #: includes/Blocks/Gallery.php:176
 msgid "All media"
 msgstr ""
 
 #: includes/Admin/FolderSelect.php:98
-#: includes/Admin/Rail.php:1011
+#: includes/Admin/Rail.php:1014
 msgid "Filter by folder"
 msgstr ""
 
 #: includes/Admin/FolderSelect.php:109
 #: includes/Admin/FolderViews.php:201
 #: includes/Admin/MediaModalIntegration.php:209
-#: includes/Admin/Rail.php:834
+#: includes/Admin/Rail.php:837
 #: includes/Blocks/Gallery.php:177
 msgid "Unassigned"
 msgstr ""
@@ -233,7 +233,7 @@ msgid "Only the folders are imported — it carries no file assignments. Colours
 msgstr ""
 
 #: includes/Admin/ImportPage.php:159
-#: includes/Admin/Rail.php:935
+#: includes/Admin/Rail.php:938
 msgid "That could not be done."
 msgstr ""
 
@@ -257,8 +257,8 @@ msgstr ""
 #: includes/Admin/ImportPage.php:165
 #: includes/Admin/ImportPage.php:322
 #: includes/Admin/PluginsRow.php:116
-#: includes/Admin/Rail.php:975
-#: includes/Admin/Rail.php:986
+#: includes/Admin/Rail.php:978
+#: includes/Admin/Rail.php:989
 #, php-format
 msgid "%s folder"
 msgid_plural "%s folders"
@@ -439,7 +439,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/Admin/ImportPage.php:239
-#: includes/Admin/Rail.php:831
+#: includes/Admin/Rail.php:834
 msgid "Cancel"
 msgstr ""
 
@@ -677,7 +677,7 @@ msgid "The folders could not be created."
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:180
-#: includes/Admin/Rail.php:865
+#: includes/Admin/Rail.php:868
 msgid "Folder actions"
 msgstr ""
 
@@ -686,87 +686,87 @@ msgid "Uploads go to the selected folder."
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:190
-#: includes/Admin/Rail.php:910
+#: includes/Admin/Rail.php:913
 msgid "or select a folder"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:191
-#: includes/Admin/Rail.php:911
+#: includes/Admin/Rail.php:914
 msgid "You can upload these files but not make folders, so they are uploading without their folders."
 msgstr ""
 
 #. translators: %s: the reason, a sentence from the server.
 #: includes/Admin/MediaModalIntegration.php:193
-#: includes/Admin/Rail.php:913
+#: includes/Admin/Rail.php:916
 #, php-format
 msgid "The folders in this upload could not be made, so its files are uploading without them. %s"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:194
-#: includes/Admin/Rail.php:829
+#: includes/Admin/Rail.php:832
 msgid "New folder"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:195
-#: includes/Admin/Rail.php:866
+#: includes/Admin/Rail.php:869
 msgid "Rename"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:196
-#: includes/Admin/Rail.php:867
+#: includes/Admin/Rail.php:870
 msgid "Rename folder"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:197
-#: includes/Admin/Rail.php:868
+#: includes/Admin/Rail.php:871
 msgid "Name for the new folder"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:198
-#: includes/Admin/Rail.php:869
+#: includes/Admin/Rail.php:872
 #: includes/Admin/SettingsPage.php:517
 msgid "Delete"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:199
-#: includes/Admin/Rail.php:1103
+#: includes/Admin/Rail.php:1106
 msgid "Clear filter"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:200
-#: includes/Admin/Rail.php:1104
+#: includes/Admin/Rail.php:1107
 msgid "Start here"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:201
-#: includes/Admin/Rail.php:1105
+#: includes/Admin/Rail.php:1108
 msgid "Open the media library in this folder"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:202
-#: includes/Admin/Rail.php:1106
+#: includes/Admin/Rail.php:1109
 msgid "Dismiss"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:203
-#: includes/Admin/Rail.php:1107
+#: includes/Admin/Rail.php:1110
 msgid "The media library opens in this folder. Press Clear filter above to see everything."
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:204
-#: includes/Admin/Rail.php:937
+#: includes/Admin/Rail.php:940
 #: includes/Admin/SettingsPage.php:495
 msgid "Name, A to Z"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:205
-#: includes/Admin/Rail.php:938
+#: includes/Admin/Rail.php:941
 #: includes/Admin/SettingsPage.php:496
 msgid "Name, Z to A"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:206
-#: includes/Admin/Rail.php:939
+#: includes/Admin/Rail.php:942
 #: includes/Admin/SettingsPage.php:497
 #: includes/Blocks/ElementorGalleryWidget.php:147
 #: includes/Blocks/Gallery.php:208
@@ -774,7 +774,7 @@ msgid "Newest first"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:207
-#: includes/Admin/Rail.php:940
+#: includes/Admin/Rail.php:943
 #: includes/Admin/SettingsPage.php:498
 #: includes/Blocks/ElementorGalleryWidget.php:148
 #: includes/Blocks/Gallery.php:209
@@ -782,18 +782,18 @@ msgid "Oldest first"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:210
-#: includes/Admin/Rail.php:864
+#: includes/Admin/Rail.php:867
 #: includes/Blocks/Gallery.php:178
 msgid "Search folders"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:211
-#: includes/Admin/Rail.php:901
+#: includes/Admin/Rail.php:904
 msgid "Folder path"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:212
-#: includes/Admin/Rail.php:957
+#: includes/Admin/Rail.php:960
 #: includes/Blocks/Gallery.php:179
 #: includes/Database/StatusReport.php:295
 #: includes/Database/StatusReport.php:301
@@ -801,26 +801,26 @@ msgid "No folders yet"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:213
-#: includes/Admin/Rail.php:832
+#: includes/Admin/Rail.php:835
 #: includes/Blocks/Gallery.php:180
 msgid "Retry"
 msgstr ""
 
 #: includes/Admin/MediaModalIntegration.php:214
-#: includes/Admin/Rail.php:942
+#: includes/Admin/Rail.php:945
 msgid "Undo"
 msgstr ""
 
 #. translators: %s is the folder name.
 #: includes/Admin/MediaModalIntegration.php:216
-#: includes/Admin/Rail.php:944
+#: includes/Admin/Rail.php:947
 #, php-format
 msgid "Deleted “%s”"
 msgstr ""
 
 #. translators: 1: folder name, 2: number of files.
 #: includes/Admin/MediaModalIntegration.php:224
-#: includes/Admin/Rail.php:952
+#: includes/Admin/Rail.php:955
 #, php-format
 msgid "Deleted “%1$s” — %2$s file moved to Unassigned"
 msgid_plural "Deleted “%1$s” — %2$s files moved to Unassigned"
@@ -828,14 +828,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/Admin/MediaModalIntegration.php:229
-#: includes/Admin/Rail.php:1096
+#: includes/Admin/Rail.php:1099
 #: includes/Blocks/Gallery.php:181
 msgid "Could not load your folders."
 msgstr ""
 
 #. translators: %s is the search term that matched nothing.
 #: includes/Admin/MediaModalIntegration.php:231
-#: includes/Admin/Rail.php:1102
+#: includes/Admin/Rail.php:1105
 #: includes/Blocks/Gallery.php:183
 #, php-format
 msgid "No folder matches “%s”."
@@ -859,8 +859,8 @@ msgstr ""
 
 #. translators: %s is a number of files.
 #: includes/Admin/PluginsRow.php:121
-#: includes/Admin/Rail.php:859
-#: includes/Admin/Rail.php:977
+#: includes/Admin/Rail.php:862
+#: includes/Admin/Rail.php:980
 #: includes/Database/StatusReport.php:404
 #, php-format
 msgid "%s file"
@@ -873,39 +873,39 @@ msgid "FolderFolio can copy them across — added, never moved, and nothing is r
 msgstr ""
 
 #: includes/Admin/PluginsRow.php:140
-#: includes/Admin/Rail.php:984
+#: includes/Admin/Rail.php:987
 msgid "Review the import"
 msgstr ""
 
-#: includes/Admin/PostFolders.php:131
+#: includes/Admin/PostFolders.php:165
 msgid "Not in any folder."
 msgstr ""
 
 #. translators: %s: a number of folders.
-#: includes/Admin/PostFolders.php:133
+#: includes/Admin/PostFolders.php:167
 #, php-format
 msgid "In %s folder."
 msgid_plural "In %s folders."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/PostFolders.php:134
+#: includes/Admin/PostFolders.php:168
 msgid "There are no folders here yet."
 msgstr ""
 
-#: includes/Admin/PostFolders.php:135
+#: includes/Admin/PostFolders.php:169
 msgid "Make one on the list screen"
 msgstr ""
 
-#: includes/Admin/PostFolders.php:136
+#: includes/Admin/PostFolders.php:170
 msgid "Manage folders"
 msgstr ""
 
-#: includes/Admin/PostFolders.php:137
+#: includes/Admin/PostFolders.php:171
 msgid "The folders could not be loaded."
 msgstr ""
 
-#: includes/Admin/PostFolders.php:138
+#: includes/Admin/PostFolders.php:172
 #: includes/Domain/FolderRepository.php:425
 msgid "The folder could not be changed."
 msgstr ""
@@ -940,350 +940,350 @@ msgid "file"
 msgstr ""
 
 #. translators: %d is the rail width in pixels.
-#: includes/Admin/Rail.php:711
+#: includes/Admin/Rail.php:714
 #, php-format
 msgid "Folders panel width: %d pixels"
 msgstr ""
 
-#: includes/Admin/Rail.php:830
+#: includes/Admin/Rail.php:833
 msgid "Save"
 msgstr ""
 
-#: includes/Admin/Rail.php:835
+#: includes/Admin/Rail.php:838
 msgid "Top level"
 msgstr ""
 
 #. translators: %s is the parent folder's name, or "Top level".
-#: includes/Admin/Rail.php:844
+#: includes/Admin/Rail.php:847
 #, php-format
 msgid "Up to %s"
 msgstr ""
 
-#: includes/Admin/Rail.php:845
+#: includes/Admin/Rail.php:848
 msgid "Nothing inside this folder"
 msgstr ""
 
 #. translators: 1: folder name, 2: how many files ("3 files"), 3: how many folders are inside it ("2 folders inside").
-#: includes/Admin/Rail.php:857
+#: includes/Admin/Rail.php:860
 #, php-format
 msgid "%1$s, %2$s, %3$s"
 msgstr ""
 
 #. translators: %s: number of folders inside a folder.
-#: includes/Admin/Rail.php:861
+#: includes/Admin/Rail.php:864
 #, php-format
 msgid "%s folder inside"
 msgid_plural "%s folders inside"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Rail.php:862
+#: includes/Admin/Rail.php:865
 msgid "New folder at the top level"
 msgstr ""
 
-#: includes/Admin/Rail.php:863
+#: includes/Admin/Rail.php:866
 msgid "New folder inside the selected folder"
 msgstr ""
 
-#: includes/Admin/Rail.php:875
+#: includes/Admin/Rail.php:878
 msgid "Move up"
 msgstr ""
 
-#: includes/Admin/Rail.php:876
+#: includes/Admin/Rail.php:879
 msgid "Move down"
 msgstr ""
 
-#: includes/Admin/Rail.php:877
+#: includes/Admin/Rail.php:880
 msgid "Sort inside"
 msgstr ""
 
-#: includes/Admin/Rail.php:878
+#: includes/Admin/Rail.php:881
 msgid "Subfolders"
 msgstr ""
 
-#: includes/Admin/Rail.php:879
+#: includes/Admin/Rail.php:882
 msgid "Files"
 msgstr ""
 
-#: includes/Admin/Rail.php:880
+#: includes/Admin/Rail.php:883
 msgid "Same as everywhere"
 msgstr ""
 
-#: includes/Admin/Rail.php:881
+#: includes/Admin/Rail.php:884
 msgid "Expand all"
 msgstr ""
 
-#: includes/Admin/Rail.php:882
+#: includes/Admin/Rail.php:885
 msgid "Collapse all"
 msgstr ""
 
-#: includes/Admin/Rail.php:884
+#: includes/Admin/Rail.php:887
 msgid "Pin, star and lock"
 msgstr ""
 
-#: includes/Admin/Rail.php:885
+#: includes/Admin/Rail.php:888
 msgid "Pin"
 msgstr ""
 
-#: includes/Admin/Rail.php:886
+#: includes/Admin/Rail.php:889
 msgid "Star"
 msgstr ""
 
-#: includes/Admin/Rail.php:887
+#: includes/Admin/Rail.php:890
 #: includes/Admin/SettingsPage.php:520
 msgid "Lock"
 msgstr ""
 
-#: includes/Admin/Rail.php:889
+#: includes/Admin/Rail.php:892
 msgid "pinned"
 msgstr ""
 
-#: includes/Admin/Rail.php:890
+#: includes/Admin/Rail.php:893
 msgid "starred"
 msgstr ""
 
-#: includes/Admin/Rail.php:891
+#: includes/Admin/Rail.php:894
 msgid "locked"
 msgstr ""
 
-#: includes/Admin/Rail.php:892
+#: includes/Admin/Rail.php:895
 #: includes/Blocks/Gallery.php:190
 msgid "gallery"
 msgstr ""
 
-#: includes/Admin/Rail.php:894
+#: includes/Admin/Rail.php:897
 #: includes/Blocks/ElementorGalleryWidget.php:110
 #: includes/Blocks/Gallery.php:225
 msgid "Gallery"
 msgstr ""
 
-#: includes/Admin/Rail.php:895
+#: includes/Admin/Rail.php:898
 msgid "images only"
 msgstr ""
 
 #. translators: %s: the locked folder's name.
-#: includes/Admin/Rail.php:897
+#: includes/Admin/Rail.php:900
 #: includes/Domain/FolderLocks.php:276
 #, php-format
 msgid "“%s” is locked. Someone who can lock folders can unlock it."
 msgstr ""
 
-#: includes/Admin/Rail.php:898
+#: includes/Admin/Rail.php:901
 msgid "Starred"
 msgstr ""
 
 #. translators: 1: folder name, 2: its parent folder's name, 3: number of files.
-#: includes/Admin/Rail.php:900
+#: includes/Admin/Rail.php:903
 #, php-format
 msgid "%1$s in %2$s, %3$s"
 msgstr ""
 
-#: includes/Admin/Rail.php:902
+#: includes/Admin/Rail.php:905
 msgid "Show the levels in between"
 msgstr ""
 
-#: includes/Admin/Rail.php:915
+#: includes/Admin/Rail.php:918
 msgid "Cut"
 msgstr ""
 
-#: includes/Admin/Rail.php:916
+#: includes/Admin/Rail.php:919
 msgid "Copy"
 msgstr ""
 
-#: includes/Admin/Rail.php:917
+#: includes/Admin/Rail.php:920
 msgid "Copy with files"
 msgstr ""
 
 #. translators: %s is the name of the folder waiting to be pasted.
-#: includes/Admin/Rail.php:919
+#: includes/Admin/Rail.php:922
 #, php-format
 msgid "Paste “%s” · cut"
 msgstr ""
 
 #. translators: %s is the name of the folder waiting to be pasted.
-#: includes/Admin/Rail.php:921
+#: includes/Admin/Rail.php:924
 #, php-format
 msgid "Paste “%s” · copy"
 msgstr ""
 
 #. translators: %s is the name of the folder waiting to be pasted, with its files.
-#: includes/Admin/Rail.php:923
+#: includes/Admin/Rail.php:926
 #, php-format
 msgid "Paste “%s” · with files"
 msgstr ""
 
-#: includes/Admin/Rail.php:924
+#: includes/Admin/Rail.php:927
 msgid "Inside this folder"
 msgstr ""
 
-#: includes/Admin/Rail.php:925
+#: includes/Admin/Rail.php:928
 msgid "Beside this folder"
 msgstr ""
 
 #. translators: %s is a folder name.
-#: includes/Admin/Rail.php:927
+#: includes/Admin/Rail.php:930
 #, php-format
 msgid "Cut “%s”. Paste it inside or beside another folder."
 msgstr ""
 
 #. translators: %s is a folder name.
-#: includes/Admin/Rail.php:929
+#: includes/Admin/Rail.php:932
 #, php-format
 msgid "Copied “%s”. Paste it inside or beside another folder."
 msgstr ""
 
 #. translators: %s is a folder name.
-#: includes/Admin/Rail.php:931
+#: includes/Admin/Rail.php:934
 #, php-format
 msgid "Pasted “%s”"
 msgstr ""
 
-#: includes/Admin/Rail.php:936
+#: includes/Admin/Rail.php:939
 msgid "Sort"
 msgstr ""
 
-#: includes/Admin/Rail.php:941
+#: includes/Admin/Rail.php:944
 #: includes/Admin/SettingsPage.php:501
 msgid "Custom order"
 msgstr ""
 
-#: includes/Admin/Rail.php:965
+#: includes/Admin/Rail.php:968
 msgid "Your media is already filed — just not here."
 msgstr ""
 
 #. translators: 1: the other plugin's name, 2: a folder count already phrased, 3: a file count already phrased.
-#: includes/Admin/Rail.php:970
+#: includes/Admin/Rail.php:973
 #, php-format
 msgid "%1$s has %2$s holding %3$s. Bringing them over adds them to FolderFolio — nothing is moved, and nothing is removed from where it is now."
 msgstr ""
 
 #. translators: %s is a number of other plugins.
-#: includes/Admin/Rail.php:979
+#: includes/Admin/Rail.php:982
 #, php-format
 msgid "%s other plugin has folders here too."
 msgid_plural "%s other plugins have folders here too."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Rail.php:992
+#: includes/Admin/Rail.php:995
 msgid "More"
 msgstr ""
 
-#: includes/Admin/Rail.php:993
+#: includes/Admin/Rail.php:996
 msgid "Folder colour"
 msgstr ""
 
 #. translators: %s is the folder name.
-#: includes/Admin/Rail.php:995
+#: includes/Admin/Rail.php:998
 #, php-format
 msgid "Colour for %s"
 msgstr ""
 
-#: includes/Admin/Rail.php:996
+#: includes/Admin/Rail.php:999
 msgid "No colour"
 msgstr ""
 
-#: includes/Admin/Rail.php:998
+#: includes/Admin/Rail.php:1001
 msgid "Colour"
 msgstr ""
 
-#: includes/Admin/Rail.php:999
+#: includes/Admin/Rail.php:1002
 msgid "Slate"
 msgstr ""
 
-#: includes/Admin/Rail.php:1000
+#: includes/Admin/Rail.php:1003
 msgid "Red"
 msgstr ""
 
-#: includes/Admin/Rail.php:1001
+#: includes/Admin/Rail.php:1004
 msgid "Clay"
 msgstr ""
 
-#: includes/Admin/Rail.php:1002
+#: includes/Admin/Rail.php:1005
 msgid "Ochre"
 msgstr ""
 
-#: includes/Admin/Rail.php:1003
+#: includes/Admin/Rail.php:1006
 msgid "Moss"
 msgstr ""
 
-#: includes/Admin/Rail.php:1004
+#: includes/Admin/Rail.php:1007
 msgid "Teal"
 msgstr ""
 
-#: includes/Admin/Rail.php:1005
+#: includes/Admin/Rail.php:1008
 msgid "Steel"
 msgstr ""
 
-#: includes/Admin/Rail.php:1006
+#: includes/Admin/Rail.php:1009
 msgid "Indigo"
 msgstr ""
 
-#: includes/Admin/Rail.php:1007
+#: includes/Admin/Rail.php:1010
 msgid "Plum"
 msgstr ""
 
-#: includes/Admin/Rail.php:1008
+#: includes/Admin/Rail.php:1011
 msgid "Ink"
 msgstr ""
 
-#: includes/Admin/Rail.php:1012
+#: includes/Admin/Rail.php:1015
 msgid "Add to folder"
 msgstr ""
 
-#: includes/Admin/Rail.php:1021
+#: includes/Admin/Rail.php:1024
 msgid "Add to folder…"
 msgstr ""
 
-#: includes/Admin/Rail.php:1022
+#: includes/Admin/Rail.php:1025
 msgid "Move to folder"
 msgstr ""
 
-#: includes/Admin/Rail.php:1026
+#: includes/Admin/Rail.php:1029
 msgid "What to do with the selection"
 msgstr ""
 
-#: includes/Admin/Rail.php:1029
+#: includes/Admin/Rail.php:1032
 msgid "Search media"
 msgstr ""
 
-#: includes/Admin/Rail.php:1040
+#: includes/Admin/Rail.php:1043
 msgid "Filters"
 msgstr ""
 
 #. translators: %s is how many filters are currently set.
-#: includes/Admin/Rail.php:1050
+#: includes/Admin/Rail.php:1053
 #, php-format
 msgid "%s filter active"
 msgid_plural "%s filters active"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Rail.php:1051
+#: includes/Admin/Rail.php:1054
 msgid "Add to"
 msgstr ""
 
-#: includes/Admin/Rail.php:1052
+#: includes/Admin/Rail.php:1055
 msgid "Move to"
 msgstr ""
 
-#: includes/Admin/Rail.php:1053
+#: includes/Admin/Rail.php:1056
 msgid "Open a folder first — a move needs a folder to move out of."
 msgstr ""
 
 #. translators: %s is the folder the files are being moved out of.
-#: includes/Admin/Rail.php:1058
-#: includes/Admin/Rail.php:1220
+#: includes/Admin/Rail.php:1061
+#: includes/Admin/Rail.php:1223
 #, php-format
 msgid "Moves them out of “%s”"
 msgstr ""
 
-#: includes/Admin/Rail.php:1059
+#: includes/Admin/Rail.php:1062
 msgid "Could not move those files."
 msgstr ""
 
 #. translators: 1: number of files, 2: the destination folder name.
-#: includes/Admin/Rail.php:1061
+#: includes/Admin/Rail.php:1064
 #, php-format
 msgid "Moved %1$s file to %2$s"
 msgid_plural "Moved %1$s files to %2$s"
@@ -1291,21 +1291,21 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the name of the folder being viewed.
-#: includes/Admin/Rail.php:1067
+#: includes/Admin/Rail.php:1070
 #, php-format
 msgid "In %s"
 msgstr ""
 
-#: includes/Admin/Rail.php:1068
+#: includes/Admin/Rail.php:1071
 msgid "Move to start"
 msgstr ""
 
-#: includes/Admin/Rail.php:1069
+#: includes/Admin/Rail.php:1072
 msgid "Move to end"
 msgstr ""
 
 #. translators: 1: number of files, 2: the folder they were placed in.
-#: includes/Admin/Rail.php:1071
+#: includes/Admin/Rail.php:1074
 #, php-format
 msgid "Moved %1$s file to the start of %2$s"
 msgid_plural "Moved %1$s files to the start of %2$s"
@@ -1313,35 +1313,35 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files, 2: the folder they were placed in.
-#: includes/Admin/Rail.php:1077
+#: includes/Admin/Rail.php:1080
 #, php-format
 msgid "Moved %1$s file to the end of %2$s"
 msgid_plural "Moved %1$s files to the end of %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Rail.php:1082
+#: includes/Admin/Rail.php:1085
 msgid "Find a folder"
 msgstr ""
 
-#: includes/Admin/Rail.php:1083
+#: includes/Admin/Rail.php:1086
 msgid "Keeps them in their other folders too"
 msgstr ""
 
 #. translators: %s is the number of folders not shown.
-#: includes/Admin/Rail.php:1085
+#: includes/Admin/Rail.php:1088
 #, php-format
 msgid "%s more — keep typing to narrow"
 msgid_plural "%s more — keep typing to narrow"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Rail.php:1086
+#: includes/Admin/Rail.php:1089
 msgid "Could not file those files."
 msgstr ""
 
 #. translators: %s is the number of selected media files.
-#: includes/Admin/Rail.php:1088
+#: includes/Admin/Rail.php:1091
 #, php-format
 msgid "%s file selected"
 msgid_plural "%s files selected"
@@ -1349,275 +1349,275 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files, 2: a comma-separated list of folder names.
-#: includes/Admin/Rail.php:1090
+#: includes/Admin/Rail.php:1093
 #, php-format
 msgid "Added %1$s file to %2$s"
 msgid_plural "Added %1$s files to %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Rail.php:1095
+#: includes/Admin/Rail.php:1098
 msgid "Could not create that folder."
 msgstr ""
 
-#: includes/Admin/Rail.php:1097
+#: includes/Admin/Rail.php:1100
 msgid "The request to /folderfolio/v1/folders did not succeed."
 msgstr ""
 
 #. translators: 1: number of folders, 2: the folder they are in.
-#: includes/Admin/Rail.php:1109
+#: includes/Admin/Rail.php:1112
 #, php-format
 msgid "%1$s folder in %2$s"
 msgid_plural "%1$s folders in %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Rail.php:1111
+#: includes/Admin/Rail.php:1114
 msgid "Download as ZIP"
 msgstr ""
 
-#: includes/Admin/Rail.php:1112
+#: includes/Admin/Rail.php:1115
 #: includes/Admin/SettingsPage.php:521
 msgid "Download"
 msgstr ""
 
 #. translators: %s: folder name.
-#: includes/Admin/Rail.php:1114
+#: includes/Admin/Rail.php:1117
 #, php-format
 msgid "“%s” has no files to download."
 msgstr ""
 
 #. translators: %s: folder name.
-#: includes/Admin/Rail.php:1116
+#: includes/Admin/Rail.php:1119
 #, php-format
 msgid "None of the files in “%s” can be downloaded."
 msgstr ""
 
-#: includes/Admin/Rail.php:1117
+#: includes/Admin/Rail.php:1120
 msgid "This folder cannot be downloaded."
 msgstr ""
 
 #. translators: 1: folder name, 2: a size such as "1.3 GB", 3: number of files.
-#: includes/Admin/Rail.php:1119
+#: includes/Admin/Rail.php:1122
 #, php-format
 msgid "“%1$s” is %2$s, %3$s file. A download this large can stop partway on some hosts — your browser’s Resume continues it."
 msgid_plural "“%1$s” is %2$s in %3$s files. A download this large can stop partway on some hosts — your browser’s Resume continues it."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Rail.php:1125
+#: includes/Admin/Rail.php:1128
 msgid "Smart folders"
 msgstr ""
 
-#: includes/Admin/Rail.php:1126
+#: includes/Admin/Rail.php:1129
 msgid "Smart"
 msgstr ""
 
-#: includes/Admin/Rail.php:1127
+#: includes/Admin/Rail.php:1130
 msgid "New smart folder"
 msgstr ""
 
-#: includes/Admin/Rail.php:1128
+#: includes/Admin/Rail.php:1131
 msgid "Edit smart folder"
 msgstr ""
 
 #. translators: %s: a smart folder's name.
-#: includes/Admin/Rail.php:1130
+#: includes/Admin/Rail.php:1133
 #, php-format
 msgid "Edit “%s”"
 msgstr ""
 
-#: includes/Admin/Rail.php:1131
-#: includes/Admin/Rail.php:1139
+#: includes/Admin/Rail.php:1134
+#: includes/Admin/Rail.php:1142
 msgid "Name"
 msgstr ""
 
-#: includes/Admin/Rail.php:1132
+#: includes/Admin/Rail.php:1135
 msgid "For example: Unfiled images this month"
 msgstr ""
 
-#: includes/Admin/Rail.php:1133
+#: includes/Admin/Rail.php:1136
 msgid "Shows what matches every rule"
 msgstr ""
 
-#: includes/Admin/Rail.php:1134
+#: includes/Admin/Rail.php:1137
 msgid "Type"
 msgstr ""
 
-#: includes/Admin/Rail.php:1135
+#: includes/Admin/Rail.php:1138
 msgid "Uploaded"
 msgstr ""
 
-#: includes/Admin/Rail.php:1136
+#: includes/Admin/Rail.php:1139
 msgid "Uploaded by"
 msgstr ""
 
-#: includes/Admin/Rail.php:1137
+#: includes/Admin/Rail.php:1140
 msgid "Size"
 msgstr ""
 
-#: includes/Admin/Rail.php:1138
+#: includes/Admin/Rail.php:1141
 #: includes/Blocks/ElementorGalleryWidget.php:120
 #: includes/Blocks/Gallery.php:200
 msgid "Folder"
 msgstr ""
 
-#: includes/Admin/Rail.php:1140
+#: includes/Admin/Rail.php:1143
 msgid "is"
 msgstr ""
 
-#: includes/Admin/Rail.php:1141
+#: includes/Admin/Rail.php:1144
 msgid "is not"
 msgstr ""
 
-#: includes/Admin/Rail.php:1142
+#: includes/Admin/Rail.php:1145
 msgid "in the last"
 msgstr ""
 
-#: includes/Admin/Rail.php:1143
+#: includes/Admin/Rail.php:1146
 msgid "on or after"
 msgstr ""
 
-#: includes/Admin/Rail.php:1144
+#: includes/Admin/Rail.php:1147
 msgid "before"
 msgstr ""
 
-#: includes/Admin/Rail.php:1145
+#: includes/Admin/Rail.php:1148
 msgid "larger than"
 msgstr ""
 
-#: includes/Admin/Rail.php:1146
+#: includes/Admin/Rail.php:1149
 msgid "smaller than"
 msgstr ""
 
-#: includes/Admin/Rail.php:1147
+#: includes/Admin/Rail.php:1150
 msgid "is none"
 msgstr ""
 
-#: includes/Admin/Rail.php:1148
+#: includes/Admin/Rail.php:1151
 msgid "is any"
 msgstr ""
 
-#: includes/Admin/Rail.php:1149
+#: includes/Admin/Rail.php:1152
 msgid "is within"
 msgstr ""
 
-#: includes/Admin/Rail.php:1150
+#: includes/Admin/Rail.php:1153
 msgid "contains"
 msgstr ""
 
-#: includes/Admin/Rail.php:1151
+#: includes/Admin/Rail.php:1154
 msgid "an image"
 msgstr ""
 
-#: includes/Admin/Rail.php:1152
+#: includes/Admin/Rail.php:1155
 msgid "a video"
 msgstr ""
 
-#: includes/Admin/Rail.php:1153
+#: includes/Admin/Rail.php:1156
 msgid "audio"
 msgstr ""
 
-#: includes/Admin/Rail.php:1154
+#: includes/Admin/Rail.php:1157
 msgid "a document"
 msgstr ""
 
-#: includes/Admin/Rail.php:1155
+#: includes/Admin/Rail.php:1158
 msgid "days"
 msgstr ""
 
-#: includes/Admin/Rail.php:1156
+#: includes/Admin/Rail.php:1159
 msgid "me — whoever is looking"
 msgstr ""
 
-#: includes/Admin/Rail.php:1157
+#: includes/Admin/Rail.php:1160
 msgid "For example: logo"
 msgstr ""
 
 #. translators: %s: the rule's number, 1 or more.
-#: includes/Admin/Rail.php:1159
+#: includes/Admin/Rail.php:1162
 #, php-format
 msgid "Rule %s: about"
 msgstr ""
 
 #. translators: %s: the rule's number, 1 or more.
-#: includes/Admin/Rail.php:1161
+#: includes/Admin/Rail.php:1164
 #, php-format
 msgid "Rule %s: how"
 msgstr ""
 
 #. translators: %s: the rule's number, 1 or more.
-#: includes/Admin/Rail.php:1163
+#: includes/Admin/Rail.php:1166
 #, php-format
 msgid "Rule %s: value"
 msgstr ""
 
 #. translators: %s: the rule's number, 1 or more.
-#: includes/Admin/Rail.php:1165
+#: includes/Admin/Rail.php:1168
 #, php-format
 msgid "Rule %s: unit"
 msgstr ""
 
 #. translators: %s: the rule's number, 1 or more.
-#: includes/Admin/Rail.php:1167
+#: includes/Admin/Rail.php:1170
 #, php-format
 msgid "Remove rule %s"
 msgstr ""
 
-#: includes/Admin/Rail.php:1168
+#: includes/Admin/Rail.php:1171
 msgid "Add a rule"
 msgstr ""
 
-#: includes/Admin/Rail.php:1169
+#: includes/Admin/Rail.php:1172
 msgid "Add a rule to see what it matches."
 msgstr ""
 
-#: includes/Admin/Rail.php:1170
+#: includes/Admin/Rail.php:1173
 msgid "Counting…"
 msgstr ""
 
 #. translators: %s: a number of files.
-#: includes/Admin/Rail.php:1172
+#: includes/Admin/Rail.php:1175
 #, php-format
 msgid "Matches %s file"
 msgid_plural "Matches %s files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Rail.php:1173
+#: includes/Admin/Rail.php:1176
 msgid "Delete this smart folder? No files are touched."
 msgstr ""
 
-#: includes/Admin/Rail.php:1174
+#: includes/Admin/Rail.php:1177
 msgid "Keep"
 msgstr ""
 
 #. translators: %s: number of items in a folder.
-#: includes/Admin/Rail.php:1196
+#: includes/Admin/Rail.php:1199
 #, php-format
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Rail.php:1197
+#: includes/Admin/Rail.php:1200
 msgid "Could not move those items."
 msgstr ""
 
 #. translators: 1: number of items, 2: the destination folder name.
-#: includes/Admin/Rail.php:1199
+#: includes/Admin/Rail.php:1202
 #, php-format
 msgid "Moved %1$s item to %2$s"
 msgid_plural "Moved %1$s items to %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Rail.php:1204
+#: includes/Admin/Rail.php:1207
 msgid "Could not file those items."
 msgstr ""
 
 #. translators: %s is the number of selected items.
-#: includes/Admin/Rail.php:1206
+#: includes/Admin/Rail.php:1209
 #, php-format
 msgid "%s item selected"
 msgid_plural "%s items selected"
@@ -1625,7 +1625,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of items, 2: a comma-separated list of folder names.
-#: includes/Admin/Rail.php:1208
+#: includes/Admin/Rail.php:1211
 #, php-format
 msgid "Added %1$s item to %2$s"
 msgid_plural "Added %1$s items to %2$s"
@@ -1633,7 +1633,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: folder name, 2: number of items.
-#: includes/Admin/Rail.php:1214
+#: includes/Admin/Rail.php:1217
 #, php-format
 msgid "Deleted “%1$s” — %2$s item moved to Unassigned"
 msgid_plural "Deleted “%1$s” — %2$s items moved to Unassigned"
