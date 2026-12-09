@@ -250,19 +250,32 @@ fixes after Nick's picks — is in the Claude project as
     file's CRC once, and the ZIP summary leaves an empty lock file
     (`tests/security/reads-that-write.py`, where what may move is listed
     with its reason).
-  - **G1, Low, open** — `post-new.php?folderfolio_folder=N` files the new
-    auto-draft with no nonce (lead 18). A link or a redirect on another
-    site does it for a signed-in Contributor, Author, Editor or
-    administrator; in Chromium an `<img>`, an `<iframe>`, `fetch()` and a
-    form post do not (`tests/security/cross-site.mjs`). What it leaves is
-    an empty auto-draft filed in a folder of Posts: not in the tree's count
-    or the list, gone when WordPress deletes the draft after a week. The
-    type and Assign checks hold.
-  - **G2, Note, open** — the schema upgrade on `admin_init` runs for a
-    signed-out request to `admin-ajax.php` or `admin-post.php`, and for a
-    Subscriber's profile screen. Only while the stored version differs
-    from the code's, and it is the upgrade the next admin screen would
-    run.
+  - **G1, Low, fixed 9 Dec** — `post-new.php?folderfolio_folder=N` filed
+    the new auto-draft with no nonce (lead 18): a link or a redirect on
+    another site did it for a signed-in Contributor, Author, Editor or
+    administrator. **The link now carries a nonce of its own**,
+    `folderfolio_nonce`, beside the folder, and `fileNewPost()` files
+    nothing without it. The nonce is per person and per type
+    (`PostFolders::nonceFor()`), reaches the list screen as
+    `newPostNonce` in the config — null on media and for a person who
+    cannot file — and is written into *Add New* by `lib/add-new.ts`, which
+    never names a folder without it. `NewPostFilingTest`,
+    `tests/js/rail/add-new.test.ts`, `post-folders.spec.ts`; on the rig
+    `reads-that-write.py` and `cross-site.mjs` now exit 1 if a plain GET
+    files anything.
+  - **G2, Note, left on purpose (Nick, 9 Dec)** — the schema upgrade on
+    `admin_init` runs for a signed-out request to `admin-ajax.php` or
+    `admin-post.php`, and for a Subscriber's profile screen. Only while
+    the stored version differs from the code's, and it is the upgrade the
+    next admin screen would run, once, behind its lock. Asking for a
+    signed-in person would gain nothing and would leave new code on an old
+    schema after an update nobody attended. The comment in
+    `Plugin::boot()` says what happens.
+  - **Trap: a nonce that goes in an address is never the REST nonce**, and
+    never rides in `_wpnonce` on a REST address. `folderfolio_nonce` has
+    its own action and is good for one thing.
+  - **Trap: a constant whose value starts `folderfolio_` is taken for
+    stored state** by `UninstallTest` until it is listed in `NOT_STORED`.
   - **Worth knowing:** `GET /folders/{id}/attachments` lists every filed
     item the person may read, whatever its status — auto-drafts and
     trashed posts too — where the tree's count follows the list screen's
@@ -2000,7 +2013,9 @@ Board `KZsHhrffzKQYqUjTvdFszK`; Nick took all ten recommendations. This is
 - **The block editor**: `Admin\PostFolders` + `apps/post-folders.tsx`, a
   document-sidebar panel of checkboxes with its own global
   (`folderFolioPost`), many-to-many. **Add New from a folder**: the rail adds
-  `folderfolio_folder` to *Add New*, and `fileNewPost()` files the auto-draft.
+  `folderfolio_folder` and its nonce, `folderfolio_nonce`, to *Add New*
+  (`lib/add-new.ts`), and `fileNewPost()` files the auto-draft — with the
+  nonce, and not without (security audit, G1).
 - **`deleted_post`** removes a deleted post's rows (skipped before the schema
   exists, so the test bootstrap prints no database error).
 
