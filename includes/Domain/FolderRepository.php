@@ -525,6 +525,29 @@ class FolderRepository
 
         $wpdb = $this->wpdb;
 
+        // The column's width, asked of the longest path the move would
+        // write. `create()` has refused a path too long for it since review
+        // H1; a move did not ask, and outside strict mode MySQL cut the path
+        // and said nothing — mid-id, which leaves a prefix that other
+        // folders' rows match (security audit, W1). It takes ids of eleven
+        // digits to get there; the question is one indexed read.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table, asked inside the write it guards.
+        $longest = (int) $wpdb->get_var(
+            $wpdb->prepare(
+                'SELECT MAX(CHAR_LENGTH(path)) FROM %i WHERE path LIKE %s',
+                $this->table(),
+                $wpdb->esc_like($oldPrefix) . '%'
+            )
+        );
+
+        if ($longest - strlen($oldPrefix) + strlen($newPrefix) > FolderPath::MAX_LENGTH) {
+            return new WP_Error(
+                'folderfolio_path_too_long',
+                __('That would put these folders deeper than can be stored. Move them somewhere less deep.', 'folderfolio'),
+                ['status' => 400]
+            );
+        }
+
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a write to our own table; it bumps the 'folderfolio' last_changed key below.
         $result = $wpdb->query(
             $wpdb->prepare(
