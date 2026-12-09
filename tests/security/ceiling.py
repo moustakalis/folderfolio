@@ -4,11 +4,12 @@ What a request costs at the ceiling — security audit, phase 6.
 
     tests/security/ceiling.py <site-dir>
 
-**The rig only: it adds 20,200 folders, 100,000 attachment rows and 100,000
+**The rig only: it adds 18,171 folders, 100,000 attachment rows and 100,000
 filings to the site, by SQL.** Rebuild the rig afterwards.
 
-20,000 folders is the most an import file may carry, and nothing caps a tree
-at all. This measures, for the lowest role that can reach each one, what the
+20,000 folders is the most one tree may hold (`FolderLimit`; until the
+audit's phase 6 nothing capped a tree at all, and finding L1 was an Author
+making one too big to load). This measures, for the lowest role that can reach each one, what the
 plugin's heaviest requests cost there: wall time over HTTP with a real
 session (the median of three); whether the same request is answered by a PHP
 with **128 MB**, PHP's own default (a second server on port 9422, where the
@@ -20,8 +21,8 @@ at 128 MB**, on this rig (php -S, MariaDB on the same machine). Anything
 over is printed with OVER and the script exits 1.
 
 Then it does what an Author can: folders through `/folders/bulk`, 500 lines
-a request, until the tree no longer answers at 128 MB — and says how many
-requests and how long that took.
+a request, until one is refused — which has to be at the limit, with the
+tree still answering at 128 MB when it is full.
 """
 import json, os, statistics, subprocess, sys, time, urllib.error, urllib.request
 
@@ -64,7 +65,7 @@ $add = function (?int $parent, string $path, int $depth, string $name, int $orde
     $all[] = $me; if (count($rows) >= 1000) { $put(); }
     return [$me, $mine];
 };
-for ($r = 0; $r < 200; $r++) {
+for ($r = 0; $r < 170; $r++) {
     [$root, $rp] = $add(null, '/', 0, "C-root-$r", $r);
     for ($k = 0; $k < 10; $k++) {
         [$kid, $kp] = $add($root, $rp, 1, "C-kid-$r-$k", $k);
@@ -99,7 +100,7 @@ $out = rest_do_request($r); $json = wp_json_encode(rest_get_server()->response_t
 echo json_encode(['status' => $out->get_status(), 'mb' => (int) round((memory_get_peak_usage() - $base) / 1048576), 'queries' => $wpdb->num_queries - $q]);
 '''
 
-print('building the fixture (20,200 folders, 100,000 files filed)…')
+print('building the fixture (18,171 folders, 100,000 files filed)…')
 made = rig.eval(FIXTURE).splitlines()[-1]
 ids = json.loads(rig.eval(r'''global $wpdb; $f = $wpdb->prefix . 'folderfolio_folders';
     echo json_encode(['wide' => (int) $wpdb->get_var("SELECT id FROM {$f} WHERE name = 'C-wide'"), 'root' => (int) $wpdb->get_var("SELECT id FROM {$f} WHERE name = 'C-root-0'"),
@@ -158,25 +159,25 @@ measure('POST /folders/reorder, 1,000 ids', 'sec_editor', 'POST', '/folders/reor
 measure('POST /folders/{wide}/duplicate (1,001 folders)', 'sec_editor', 'POST', f'/folders/{ids["wide"]}/duplicate', {}, once=True)
 measure('POST /folders/{root}/duplicate with files', 'sec_editor', 'POST', f'/folders/{ids["root"]}/duplicate', {'with_files': True}, once=True)
 
-# Nothing caps the tree. What an Author can do about that, with the abilities
-# an Author has by default: folders, 500 lines a request, until the tree no
-# longer answers at 128 MB (or 60,000 more, whichever is first).
+# What an Author can do, with the abilities an Author has by default: folders,
+# 500 lines a request and then one at a time, until one is refused. That has
+# to be at the limit, and the full tree has to answer at 128 MB.
 session, nonce = person('sec_author')
-started, requests, tree = time.time(), 0, 200
-while tree == 200 and requests < 120:
-    for _ in range(5):
-        lines = '\n'.join(f'Author made {requests}/{n // 20}/{n}' for n in range(500))
-        status, _, _ = session.send('POST', API + '/folders/bulk', json_body={'text': lines}, headers={'X-WP-Nonce': nonce})
-        requests += 1
-        if status not in (200, 201):
-            break
-    tree = at_128('sec_admin', 'GET', '/folders')
-    if status not in (200, 201):
-        break
-total = int(rig.eval('global $wpdb; echo (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}folderfolio_folders");'))
-print(f'  as sec_author, {requests} requests of 500 lines in {time.time() - started:.0f} s: {total:,} folders on the site; the last answered {status}')
-print(f'  GET /folders for an administrator at {MEGABYTES} MB now: {tree}; GET /counts: {at_128("sec_admin", "GET", "/counts")}')
-if tree != 200:
+started, requests, status, body = time.time(), 0, 201, ''
+while status in (200, 201) and requests < 120:
+    lines = '\n'.join(f'Author made {requests}/{n // 20}/{n}' for n in range(500))
+    status, _, body = session.send('POST', API + '/folders/bulk', json_body={'text': lines}, headers={'X-WP-Nonce': nonce})
+    requests += 1
+singles, one = 0, 201
+while one in (200, 201) and singles < 2000:
+    one, _, body = session.send('POST', API + '/folders', json_body={'name': f'Author one more {singles}'}, headers={'X-WP-Nonce': nonce})
+    singles += 1
+total = int(rig.eval('global $wpdb; echo (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}folderfolio_folders WHERE object_type = \'attachment\'");'))
+print(f'  as sec_author, {requests} requests of 500 lines and {singles} of one, in {time.time() - started:.0f} s: {total:,} media folders; the last answered {one}')
+print(f'    {body[:200]}')
+tree, counts = at_128('sec_admin', 'GET', '/folders'), at_128('sec_admin', 'GET', '/counts')
+print(f'  GET /folders for an administrator at {MEGABYTES} MB with the tree full: {tree}; GET /counts: {counts}')
+if tree != 200 or counts != 200 or total > 20000 or 'folderfolio_too_many_folders' not in body:
     over += 1
 small.kill()
 sys.exit(1 if over else 0)
