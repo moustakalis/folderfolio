@@ -293,6 +293,51 @@ fixes after Nick's picks — is in the Claude project as
     it is only ever in the inline config).
   - **Trap: the plugin has three tables**, not four — folders, the
     filing table and folder meta. Locks, sorts, stars and kinds are meta.
+- **Phase 7 is done** (9 Dec): the public surface. Nothing Critical or
+  High; **one Medium and two Notes, none fixed — findings first.** With it
+  the gate for `v1.0.0` is met (phases 0–5 and 7, no open Critical or
+  High). `tests/security/public.py`; the record is
+  `progress-2026-12-09c-security-audit-phase-7.md`.
+  - **C1, Medium: a gallery in folder order is sorted by the database over
+    every file in the folders asked for.** `orderby => post__in` is
+    `ORDER BY FIELD(ID, …every id…)`, and `GalleryQuery` hands it the whole
+    folder to get 500 back: 0.2 s at 5,000 files, 1 s at 20,000, **26 s at
+    100,000**, per page view, for a visitor. With subfolders it is also a
+    `WP_Query` a folder (`orderedSubtreeAttachmentIds()`): 2.7 s for 2,000
+    subfolders. **A Contributor can ask for it** — the block renderer
+    (`/wp/v2/block-renderer/folderfolio/gallery`, `edit_posts`) takes any
+    folder ids, fifty of them, with subfolders. Behind nginx and PHP-FPM
+    with four workers, four such requests and the login page gets no
+    answer in 15 s. Every other order: under a second at 100,000.
+  - **V1, a Note: "public" is `is_post_publicly_viewable()`**, core's own
+    rule, and core's REST is stricter than it in two corners — a file
+    whose parent post is in the bin (and was published when binned), and a
+    file on a published post of a type that is not public. The gallery
+    shows both, as core's attachment page does; the REST media routes
+    refuse both. On passwords the gallery is the stricter one.
+  - **E1, a Note: a Contributor can ask the gallery about any folder** —
+    by id through the block renderer, by a guessed path in a draft's
+    shortcode. It shows them only public files and never a name; what they
+    learn is which public files are filed together, and that a guessed
+    name exists if it holds one. They cannot read the tree (403).
+  - **Cleared**: every door shows the same files (the block four ways, the
+    shortcode three, the post over REST, the feed, the search page);
+    nothing of a draft, pending, private, scheduled or password-protected
+    parent; a folder with nothing public renders nothing, not even an
+    empty list; no folder name or id, nonce or REST address on a public
+    page; 48 wrong shapes of the attributes; the cap of 500. **The filter
+    never acted on a visitor's parameter** (720 requests, 24 places, the
+    address, the body and a cookie).
+  - **Trap: the plugin uses its own filter.** A gallery in folder order
+    asks WordPress for the folder's files with `folderfolio_folder` on the
+    query — so "the filter acted on the front end" is not by itself a
+    visitor's doing; which folder it acted for is.
+  - **Trap: `limit` is taken before the image check.** A document among
+    the newest N leaves a gallery of fewer than N.
+  - **Trap: `SmartRules::where()` trusts its rules.** Given rules that were
+    never sanitised it throws a `TypeError` (an unknown type, a rule that
+    is not an array); nothing of theirs reaches SQL unquoted, and no
+    request can put rules on a query.
 - **Phase 6 is done** (9 Dec): logic, races and availability. Nothing
   Critical or High; one Medium, three Lows, three Notes — **all seven
   fixed the same day** (Nick: "L1: 3, address K1–K3 and W1, M1, I1"). The
