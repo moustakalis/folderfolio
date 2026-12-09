@@ -214,6 +214,24 @@ tests/security/ceiling.py /path/to/site
 tests/security/edge.py /path/to/site 256 10000 200000 [files]
 ```
 
+## The public surface
+
+Phase 7: what a visitor who is not signed in, and a Contributor, can get
+out of the gallery and out of the folder filter.
+
+```bash
+# One folder with a file in every state a file can be in, and what each
+# door shows a visitor of it (the block, the shortcode by id and by path,
+# the post over REST, the feed, the search page) beside what WordPress
+# itself shows. The attributes every way they can be wrong. A Contributor:
+# the block renderer for every folder, guessed paths in a draft. The
+# folder parameters on every query a visitor can cause, with a logger on
+# posts_clauses. And what a gallery of a very large folder costs — as a
+# visitor, as a Contributor, and four at once behind nginx and PHP-FPM
+# when they are installed. Adds 100,000 attachment rows: rebuild after.
+tests/security/public.py /path/to/site [doors,attributes,contributor,filter,cost]
+```
+
 ## What the rig is not
 
 - `php -S` does not rewrite `/two/wp-admin/`, so the second site of a network
