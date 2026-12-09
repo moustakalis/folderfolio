@@ -174,8 +174,13 @@ class FolderController
             'callback' => [$this, 'move'],
             'permission_callback' => [$this, 'canRenameFolders'],
             'args' => [
+                // Not `required`: core counts a JSON `null` as an argument
+                // left out, and `null` is how the top level is spelled — so
+                // the rail's "move to the top level" was refused with
+                // "Missing parameter(s): parent_id". move() still asks that
+                // the request says where.
                 'parent_id' => [
-                    'required' => true,
+                    'required' => false,
                     'sanitize_callback' => [$this, 'nullableInteger'],
                 ],
             ],
@@ -871,6 +876,20 @@ class FolderController
 
     public function move(WP_REST_Request $request): WP_REST_Response
     {
+        // A move that does not say where is refused, not sent to the top
+        // level: `null` and an empty string are the top level, an absent
+        // `parent_id` is a request that forgot it.
+        if (! $request->has_param('parent_id')) {
+            return $this->result(
+                new WP_Error(
+                    'folderfolio_missing_parent',
+                    __('Say where the folder goes: parent_id, or null for the top level.', 'folderfolio')
+                ),
+                200,
+                static fn (): array => []
+            );
+        }
+
         $result = $this->folders->move(
             $this->routeId($request),
             $this->nullableInteger($request->get_param('parent_id'))

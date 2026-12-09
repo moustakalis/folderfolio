@@ -1006,6 +1006,29 @@ test.describe('cut, copy and paste', () => {
         await expect(page.locator('.folderfolio-row.is-cut')).toHaveCount(0);
     });
 
+    // Under a level that is not in Custom order a cut pasted beside a root is
+    // a plain move to the top level. The rail sent `parent_id: null`, which
+    // WordPress counts as a required argument left out — "Missing
+    // parameter(s): parent_id" — so nothing moved (security audit, phase 6,
+    // noticed; 9 Dec).
+    test('Cut, then Paste beside a top-level folder, moves it to the top level', async ({ page }) => {
+        await page
+            .locator('.folderfolio-tree .folderfolio-row', { hasText: /^Brand/ })
+            .first()
+            .locator('.folderfolio-row__switcher')
+            .click();
+        await menuOn(page, 'Logos');
+        await page.getByRole('menuitem', { name: 'Cut' }).click();
+        await menuOn(page, 'Acme');
+        await page.getByRole('menuitem', { name: 'Beside this folder' }).click();
+
+        // A root line has no indent; Primary went with it, one level down.
+        await expect.poll(() => shape(page)).toContain('Logos|red|name-desc');
+        expect(await shape(page)).toContain('  Primary||');
+        await expect(page.locator('.folderfolio-row.is-cut')).toHaveCount(0);
+        await expect(page.locator('.folderfolio-toast, .folderfolio-notice').filter({ hasText: /Missing parameter/ })).toHaveCount(0);
+    });
+
     test('a folder cannot be pasted inside itself or below itself', async ({ page }) => {
         await menuOn(page, 'Brand');
         await page.getByRole('menuitem', { name: 'Copy', exact: true }).click();

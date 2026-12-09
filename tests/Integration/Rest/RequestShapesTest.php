@@ -129,6 +129,39 @@ class RequestShapesTest extends WP_UnitTestCase
         $this->assertSame(4, $this->service->get($first)->sortOrder, 'and nothing moved');
     }
 
+    /**
+     * `null` is the top level, and core counts a JSON `null` as a required
+     * argument left out: the rail's cut and paste beside a root was refused
+     * with "Missing parameter(s): parent_id" (security audit, phase 6,
+     * noticed).
+     *
+     * @test
+     */
+    public function a_move_to_the_top_level_is_spelled_null_and_a_move_says_where(): void
+    {
+        $parent = $this->service->create(['name' => 'Parent'])->id;
+        $child = $this->service->create(['name' => 'Child', 'parent_id' => $parent])->id;
+
+        [$status, $data] = $this->send('POST', "/folders/{$child}/move", ['parent_id' => null]);
+        $this->assertSame(200, $status, wp_json_encode($data));
+        $this->assertNull($this->service->get($child)->parentId, 'null is the top level');
+
+        [$status] = $this->send('POST', "/folders/{$child}/move", ['parent_id' => $parent]);
+        $this->assertSame(200, $status);
+        $this->assertSame($parent, $this->service->get($child)->parentId);
+
+        [$status] = $this->send('POST', "/folders/{$child}/move", ['parent_id' => '']);
+        $this->assertSame(200, $status, 'and so is an empty string, as a form sends it');
+        $this->assertNull($this->service->get($child)->parentId);
+
+        $this->service->move($child, $parent);
+
+        [$status, $data] = $this->send('POST', "/folders/{$child}/move", []);
+        $this->assertSame(400, $status, 'a move that does not say where is refused');
+        $this->assertSame('folderfolio_missing_parent', $data['error']['code']);
+        $this->assertSame($parent, $this->service->get($child)->parentId, 'and nothing moved');
+    }
+
     /** @test */
     public function the_place_of_a_locked_folder_is_still_the_locks(): void
     {
