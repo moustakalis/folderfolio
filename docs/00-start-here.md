@@ -211,11 +211,20 @@ fixes after Nick's picks — is in the Claude project as
     rail turns the paths into lines for `POST /folders/bulk` under the
     folder the drop landed on; there `..` and `.` are names
     (`FolderBulkTest`), and the rail leaves such files behind anyway
-    (`structure.test.ts`). **Open, a Note (D1):** a line that is only NUL
-    is blank to PHP's `trim()` and not to the rail, so the rows come back
-    one short and the files after it land one folder off. No disk has such
-    a directory; it takes a forged drop, and moves only that person's own
-    upload among folders they just made.
+    (`structure.test.ts`). **D1, a Note, fixed 9 Dec:** a line that is
+    only NUL is blank to PHP's `trim()` and was not to the rail, so the
+    rows came back one short and the files after it landed one folder off.
+    No disk has such a directory; it took a forged drop, and moved only
+    that person's own upload among folders they had just made. Two things
+    now: `lib/structure.ts` counts a segment of NULs and whitespace as
+    blank, and `foldersByPath()` pairs a row with its path **only while
+    there are as many rows as paths** — otherwise nothing is made and
+    nothing is paired, and the files upload where a plain upload would.
+    `structure.test.ts`, and `folder-upload.spec.ts` drops the forged tree.
+  - **Trap: PHP's `trim()` and JavaScript's do not agree on what blank
+    is.** PHP's strips NUL and not NBSP or a form feed; JavaScript's the
+    other way round. Anything the two sides count separately has to be
+    counted, not assumed — which is what `foldersByPath()` does.
   - **What the download link leaves behind** (measured in Chromium with a
     real profile): the server's log has the address with its nonce, as it
     has every nonce'd link in wp-admin; the browser's visited history does
