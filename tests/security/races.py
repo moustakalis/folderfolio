@@ -135,7 +135,7 @@ def repair():
     """Take what the last attempt made back out, so the next starts clean."""
     rig.eval(r'''global $wpdb; $t = $wpdb->prefix . 'folderfolio_folders';
         $root = (int) $wpdb->get_var("SELECT id FROM {$t} WHERE name = 'Races' AND parent_id IS NULL");
-        $wpdb->query($wpdb->prepare("DELETE FROM {$t} WHERE id <> %d AND (name LIKE 'r1-%%' OR name LIKE 'r2-%%' OR name LIKE 'r3-%%' OR name LIKE 'r4-%%' OR name LIKE 'r5-%%' OR name LIKE '%% copy%%')", $root));
+        $wpdb->query($wpdb->prepare("DELETE FROM {$t} WHERE id <> %d AND (name LIKE 'r1-%%' OR name LIKE 'r2-%%' OR name LIKE 'r3-%%' OR name LIKE 'r4-%%' OR name LIKE 'r5-%%' OR name LIKE 'r6-%%' OR name LIKE '%% copy%%')", $root));
         wp_cache_set_last_changed('folderfolio');''')
 
 
@@ -337,17 +337,17 @@ attempt('12. one name, made six times', six_names)
 
 
 def everything(n):
-    a, b, c, d = (one.folder(f'r3-{k}{n}', root) for k in 'abcd')
-    kids = [one.folder(f'r3-{n}-{k}', c) for k in range(3)]
+    a, b, c, d = (one.folder(f'r6-{k}{n}', root) for k in 'abcd')
+    kids = [one.folder(f'r6-{n}-{k}', c) for k in range(3)]
     return together(
         lambda: one.send('POST', f'/folders/{a}/move', {'parent_id': b}),
         lambda: two.send('POST', f'/folders/{b}/move', {'parent_id': a}),
-        lambda: three.send('POST', '/folders', {'name': f'r3-new{n}', 'parent_id': d}),
+        lambda: three.send('POST', '/folders', {'name': f'r6-new{n}', 'parent_id': d}),
         lambda: four.send('DELETE', f'/folders/{d}?children=cascade'),
         lambda: one.send('POST', '/folders/reorder', {'parent_id': c, 'ids': kids[::-1]}),
         lambda: two.send('POST', f'/folders/{c}/duplicate', {'parent_id': root}),
         lambda: three.send('POST', f'/folders/{kids[0]}/move', {'parent_id': a}),
-        lambda: four.send('POST', '/folders/bulk', {'text': f'r3-bulk{n}/x\nr3-bulk{n}/y', 'parent_id': root}),
+        lambda: four.send('POST', '/folders/bulk', {'text': f'r6-bulk{n}/x\nr6-bulk{n}/y', 'parent_id': root}),
     )
 
 
