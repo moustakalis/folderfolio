@@ -151,6 +151,19 @@ class TreeWritesTest extends WP_UnitTestCase
             $this->assertSame($before, $this->shape(), $what . ' wrote something');
         }
 
+        // Over REST the refusal is a 400 with the code in its body, as every
+        // refusal of the folder routes is; 409 is what the error carries.
+        $response = $this->whileSomebodyElseHasTheTree(static function () use ($a, $b) {
+            $request = new \WP_REST_Request('POST', "/folderfolio/v1/folders/{$a->id}/move");
+            $request->set_header('Content-Type', 'application/json');
+            $request->set_body((string) wp_json_encode(['parent_id' => $b->id]));
+
+            return rest_do_request($request);
+        });
+        $this->assertSame(400, $response->get_status());
+        $this->assertSame('folderfolio_tree_busy', $response->get_data()['error']['code']);
+        $this->assertSame($before, $this->shape(), 'the REST move wrote something');
+
         // The repair is a structural write too: it reports nothing repaired.
         global $wpdb;
         $wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}folderfolio_folders SET path = '/1/' WHERE id = %d", $kid->id));
