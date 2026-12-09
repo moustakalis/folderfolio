@@ -293,6 +293,46 @@ fixes after Nick's picks — is in the Claude project as
     it is only ever in the inline config).
   - **Trap: the plugin has three tables**, not four — folders, the
     filing table and folder meta. Locks, sorts, stars and kinds are meta.
+- **Phase 6 is done** (9 Dec): logic, races and availability. Nothing
+  Critical or High; **one Medium, three Lows, three Notes, none fixed** —
+  findings first. The record is
+  `progress-2026-12-09-security-audit-phase-6.md`.
+  - **Every structural write asks first and writes afterwards, with
+    nothing held in between.** Two requests at the same instant, natural
+    timing, 25 attempts each (`tests/security/races.py`): two moves made a
+    loop 9 times (K1), one name was made twice 12 times (K2), a child was
+    made in a folder being deleted 2 times (K3). Two orders for one level,
+    and a move out of a folder being copied: 0.
+  - **A loop is not in the tree and no screen can undo it.** Both folders
+    and everything under them leave `GET /folders`; their files stay in
+    the library. The Status tab names it (`cycle`), **Repair folder tree
+    does not mend it** (nor a missing parent — it rewrites the path and
+    leaves `parent_id`), and `/health` says ok. A REST move of one of them
+    under a real folder mends it.
+  - **L1, Medium: nothing caps the tree, and the tree read is 4.6 KB of
+    memory a folder.** An Author makes 500 folders a request; at about
+    22,000 folders with files, or 28,000 empty ones (under a minute of an
+    Author's requests), `GET /folders` and `/counts` answer 500 on a PHP
+    with 128 MB, for everybody (`tests/security/ceiling.py`). Admin
+    screens still load: core raises their limit to 256 MB.
+  - **W1, a Note: `move()` does not ask the path's width**, as `create()`
+    does. Past 255 characters the path is cut. It takes ids of eleven
+    digits.
+  - **Cleared**: names are one under the table's collation whatever the
+    case, accent or width; a path too long is refused on create and on
+    copy; an undo takes only what its run made (a folder made inside an
+    imported one is moved to the top, a renamed or used one is kept); the
+    import's lock is named for the database and the prefix and is free
+    two seconds after `kill -9`; the gallery's cache key carries the
+    folders, the order and `last_changed`.
+  - **Worth knowing**: an import whose folders are deleted under it
+    finishes, puts what is left at the top level and reports every folder
+    made. And `POST /folders/{id}/move` with a JSON `null` is refused as a
+    missing parameter (core's rule for a required argument); `""` moves
+    to the top level.
+  - **Trap: two integration suites on one test library share a
+    database.** A network run and a single-site run of the same WordPress
+    version at once fail each other's tests.
 - **WordPress 7.2 came out on 8 Dec 2026 and CI run #83 (`258adbc`) failed
   twice over, neither time for the audit's reasons.** Both are fixed here.
   - **The PHP jobs**: "latest" became 7.2, and `bin/setup-wp-tests.sh`
