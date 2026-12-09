@@ -165,13 +165,17 @@ tests/security/forgery.py /path/to/site --control   # then once with the real no
 
 # Every GET the plugin answers, as a plain GET, with the state hashed before
 # and after each: which reads write. What is known to is listed in the script
-# with its reason; anything else exits 1.
+# with its reason; anything else exits 1. Since G1's fix that includes
+# post-new.php with a folder in its address: it files the new draft only with
+# the nonce the person's own list screen was handed, and the script sends it
+# without, with it, and with somebody else's.
 tests/security/reads-that-write.py /path/to/site
 
 # A real Chromium, signed in as sec_author, opening pages served from another
 # site (localhost:9431 against the rig's 127.0.0.1): a link, a redirect, an
 # <img>, an <iframe>, fetch(), a form that posts itself. Says which of them
-# the browser sends cookies with, by what changed on the rig.
+# the browser sends cookies with, by what changed on the rig — which since
+# G1's fix has to be nothing: an auto-draft filed, or a folder made, exits 1.
 node tests/security/cross-site.mjs /path/to/site     # from the repo's root
 ```
 

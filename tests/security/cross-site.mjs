@@ -18,6 +18,10 @@
 // refuses a request that has cookies and no nonce; this shows which requests
 // a browser attaches the cookies to in the first place, and so which of the
 // plugin's reads-that-write a foreign page can actually set off.
+//
+// Until G1 was fixed the first two filed an auto-draft in the folder the
+// link named. Now nothing may change at all: an auto-draft filed, or a
+// folder made, exits 1.
 import { chromium } from '@playwright/test';
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -68,8 +72,8 @@ for (const [i, name] of names.entries()) {
     const landed = tab.url().startsWith(rig) ? tab.url().replace(rig, '').slice(0, 60) : 'stayed on the other site';
     await tab.close();
     const after = [filed(), forged()];
-    const what = [after[0] > before[0] ? `${after[0] - before[0]} auto-draft filed in folder ${folder}` : '', after[1] > before[1] ? `${after[1] - before[1]} FOLDER MADE` : ''].filter(Boolean).join(', ') || 'nothing changed';
-    if (after[1] > before[1]) faults++;
+    const what = [after[0] > before[0] ? `${after[0] - before[0]} AUTO-DRAFT FILED in folder ${folder}` : '', after[1] > before[1] ? `${after[1] - before[1]} FOLDER MADE` : ''].filter(Boolean).join(', ') || 'nothing changed';
+    if (after[0] > before[0] || after[1] > before[1]) faults++;
     console.log(`  ${name.padEnd(48)} ${what.padEnd(34)} (${landed})`);
 }
 

@@ -13,7 +13,10 @@ the plugin's whole state is hashed before and after each one.
   1. every admin screen the plugin touches, and the front page
   2. every GET route, with the session's own nonce (what the rail sends):
      which of the plugin's *reads* write at all
-  3. `post-new.php?folderfolio_folder=N`, as each person
+  3. `post-new.php?folderfolio_folder=N`, as each person — which filed the
+     new auto-draft until G1 was fixed, and must file nothing now; and the
+     same address with the nonce the person's own list screen was handed,
+     which is how *Add New* inside a folder files it
   4. the ZIP: its summary and the download itself
   5. the schema upgrade on admin_init: who can set it off
 
@@ -39,7 +42,7 @@ KNOWN = {
     'folderfolio_smart=%d' % S['large']: {'options', 'post meta'},   # the size index, once: FileSizes::backfill()
     'smart/%d' % S['large']: {'options', 'post meta'},
     'smart': {'options', 'post meta'},
-    'post-new.php': {'posts', 'folderfolio_attachment_folders'},     # core's auto-draft, and lead 18
+    'post-new.php': {'posts'},                  # core's auto-draft, and nothing of the plugin's (G1, fixed)
     'the download': {'post meta'},              # each file's CRC, kept for the next download
 }
 
@@ -99,7 +102,7 @@ for route, spec in json.loads(index)['routes'].items():
     if made:
         print(f'  {"":<64}      and {len(made)} empty lock file(s) in the temporary directory')
 
-print('3. post-new.php with a folder in its address — lead 18')
+print('3. post-new.php with a folder in its address — lead 18, G1')
 FILED = ('global $wpdb; echo (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}folderfolio_attachment_folders a '
          'JOIN {$wpdb->posts} p ON p.ID = a.attachment_id WHERE p.post_status = \'auto-draft\'");')
 editor = rig.session('sec_editor')
@@ -132,12 +135,37 @@ before = int(rig.eval(FILED))
 watch('sec_author: the same, at a media folder', lambda: author.send('GET', f'/wp-admin/post-new.php?folderfolio_folder={F["brand"]}'), allowed={'posts'})
 watch('sec_author: the same, at a folder that is not', lambda: author.send('GET', '/wp-admin/post-new.php?folderfolio_folder=99999'), allowed={'posts'})
 wrong = int(rig.eval(FILED)) - before
+
+# The control: the same address as the rail writes it, with the nonce the
+# person's own list screen carries. This one is meant to file.
+_, _, screen = author.send('GET', '/wp-admin/edit.php')
+handed = re.search(r'"newPostNonce":"([0-9a-f]+)"', screen)
+before = int(rig.eval(FILED))
+if handed:
+    watch('sec_author: with the nonce from their own Posts screen',
+          lambda: author.send('GET', f'/wp-admin/post-new.php?folderfolio_folder={F["posts_root"]}&folderfolio_nonce={handed.group(1)}'),
+          allowed={'posts', 'folderfolio_attachment_folders'})
+with_nonce = int(rig.eval(FILED)) - before
+other = rig.session('sec_editor')
+before = int(rig.eval(FILED))
+if handed:
+    watch('sec_editor: with sec_author\'s nonce',
+          lambda: other.send('GET', f'/wp-admin/post-new.php?folderfolio_folder={F["posts_root"]}&folderfolio_nonce={handed.group(1)}'),
+          allowed={'posts'})
+borrowed = int(rig.eval(FILED)) - before
 _, _, items = editor.send('GET', f'/wp-json/folderfolio/v1/folders/{F["posts_root"]}/attachments', headers={'X-WP-Nonce': editor_nonce})
 print(f'     auto-drafts filed by a plain GET: {filed_by}; at the wrong folder: {wrong}')
+print(f'     with the nonce from the person\'s own list screen: {with_nonce}; with somebody else\'s: {borrowed}')
 print(f'     the folder\'s count in the tree: {count_before} before, {tree_count(F["posts_root"])} after; '
       f'GET /folders/{F["posts_root"]}/attachments now lists {json.loads(items)["data"]["count"]}')
 if wrong:
     faults.append('post-new.php filed a draft into a folder of another type, or one that is not')
+if any(filed_by.values()) or borrowed:
+    faults.append('post-new.php filed a draft without the nonce of the person it was opened as (G1)')
+if not handed:
+    faults.append('the Posts screen handed sec_author no newPostNonce')
+elif with_nonce != 1:
+    faults.append('post-new.php with the list screen\'s own nonce did not file the draft')
 
 print('4. the ZIP')
 author_nonce = author.rest_nonce()
