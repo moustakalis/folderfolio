@@ -1643,9 +1643,15 @@ class FolderService
      * table order, so every row still gets a position when the folder is
      * rewritten.
      *
+     * With `$atMost`, only the first that many of what the library shows —
+     * for a reader that shows a page of them and must not be handed a whole
+     * folder (the gallery; security audit, C1). The rows the query does not
+     * return are then left out: they are for the writer above, and a reader
+     * could not show them.
+     *
      * @return list<int>
      */
-    public function orderedAttachmentIds(int $folderId): array
+    public function orderedAttachmentIds(int $folderId, int $atMost = 0): array
     {
         // The folder's own kind of content, in the statuses its list screen
         // shows — a post folder's drafts count, its trash does not.
@@ -1656,7 +1662,7 @@ class FolderService
             'post_type' => $objectType,
             'post_status' => PostTypes::statuses($objectType),
             'fields' => 'ids',
-            'posts_per_page' => -1,
+            'posts_per_page' => $atMost > 0 ? $atMost : -1,
             'no_found_rows' => true,
             'update_post_meta_cache' => false,
             'update_post_term_cache' => false,
@@ -1665,6 +1671,11 @@ class FolderService
         ] + \FolderFolio\Admin\MediaLibraryFilter::ordering($folderId));
 
         $shown = array_map('intval', $query->posts);
+
+        if ($atMost > 0) {
+            return array_values(array_unique($shown));
+        }
+
         $filed = $this->assignments->attachmentIdsForFolder($folderId);
 
         return array_values(array_unique([...array_intersect($shown, $filed), ...$filed]));
@@ -1677,9 +1688,16 @@ class FolderService
      * folder first, then each subfolder in the tree's stored order — every
      * one of them showing its files the way it does in the library.
      *
+     * It is a query a folder, so the walk is bounded both ways (security
+     * audit, C1: 2,000 subfolders were 2.7 seconds, and a Contributor could
+     * ask for them): it stops once `$atMost` files are in hand, and when
+     * `$foldersLeft` — which it counts down, so several walks can share one
+     * allowance — reaches nothing. Zero and the default are "no bound", for
+     * a caller that is not a page.
+     *
      * @return list<int>
      */
-    public function orderedSubtreeAttachmentIds(int $folderId): array
+    public function orderedSubtreeAttachmentIds(int $folderId, int $atMost = 0, int &$foldersLeft = PHP_INT_MAX): array
     {
         $folder = $this->get($folderId);
 
@@ -1690,7 +1708,13 @@ class FolderService
         $ids = [];
 
         foreach ($this->folders->subtree($folder->path) as $row) {
-            array_push($ids, ...$this->orderedAttachmentIds((int) $row['id']));
+            if ($foldersLeft <= 0 || ($atMost > 0 && count($ids) >= $atMost)) {
+                break;
+            }
+
+            $foldersLeft--;
+
+            array_push($ids, ...$this->orderedAttachmentIds((int) $row['id'], $atMost > 0 ? $atMost - count($ids) : 0));
         }
 
         return array_values(array_unique($ids));

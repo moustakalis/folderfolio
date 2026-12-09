@@ -58,6 +58,27 @@ final class GalleryQuery
     public const MAX_FOLDERS = 50;
 
     /**
+     * How many files a gallery in folder order looks at, and how many
+     * subfolders it walks to find them.
+     *
+     * Folder order was the one order in which the database was handed the
+     * whole folder: `orderby => post__in` is `ORDER BY FIELD(ID, …every id…)`,
+     * which compares every row with the whole list. The security audit of
+     * December 2026 (C1) measured a page view at 26 seconds with 100,000
+     * files in the folder, a Contributor asking the block renderer for it on
+     * any folder, and four such requests leaving a site with four workers
+     * unable to answer its login page. With subfolders it was also a query
+     * a folder: 2,000 of them, 2.7 seconds.
+     *
+     * So the ids are read in order up to `MAX_IDS`, across every folder the
+     * gallery was given, walking no more than `MAX_SUBFOLDERS` folders for
+     * them; and the posts are asked for `MAX` at a time, from the front,
+     * until the gallery is full. No query sorts more than `MAX` rows.
+     */
+    public const MAX_IDS = 5000;
+    public const MAX_SUBFOLDERS = 500;
+
+    /**
      * How long a resolved id list is kept by a persistent object cache. The
      * key already changes with every write to the folders, so this is not
      * what keeps it fresh; it is what stops entries nobody will read again
@@ -104,13 +125,16 @@ final class GalleryQuery
         }
 
         if ($inFolderOrder) {
-            // The ids already are the order; post__in keeps it.
-            $orderBy = 'post__in';
+            return $this->inTheirOrder($ids, $limit > 0 ? min($limit, self::MAX) : self::MAX);
         }
 
         $query = new WP_Query([
             'post_type' => 'attachment',
             'post_status' => 'inherit',
+            // Images only, asked of the database: the renderer skips what is
+            // not one, and a limit taken before that left "show me six"
+            // showing five when a PDF was among the newest six.
+            'post_mime_type' => 'image',
             'post__in' => $ids,
             'orderby' => $orderBy,
             'order' => $order,
@@ -131,6 +155,50 @@ final class GalleryQuery
         $posts = $this->publiclyViewable($posts);
 
         return $limit > 0 ? array_slice($posts, 0, $limit) : $posts;
+    }
+
+    /**
+     * The first `$want` of these ids that may be shown, in the order given.
+     *
+     * The ids already are the order, so they are taken from the front a
+     * piece at a time and each piece's posts asked for by themselves:
+     * `post__in` keeps a piece's order, and a piece is `MAX` ids. A file
+     * that may not be shown costs the gallery nothing — the next piece
+     * fills its place — where one query for the first `MAX` rows left a gap
+     * for every hidden file among them.
+     *
+     * @param list<int> $ids
+     *
+     * @return list<WP_Post>
+     */
+    private function inTheirOrder(array $ids, int $want): array
+    {
+        $found = [];
+
+        foreach (array_chunk($ids, self::MAX) as $piece) {
+            $query = new WP_Query([
+                'post_type' => 'attachment',
+                'post_status' => 'inherit',
+                'post_mime_type' => 'image',
+                'post__in' => $piece,
+                'orderby' => 'post__in',
+                'posts_per_page' => count($piece),
+                'ignore_sticky_posts' => true,
+                'no_found_rows' => true,
+                'update_post_term_cache' => false,
+            ]);
+
+            /** @var list<WP_Post> $posts */
+            $posts = $query->posts;
+
+            array_push($found, ...$this->publiclyViewable($posts));
+
+            if (count($found) >= $want) {
+                break;
+            }
+        }
+
+        return array_slice($found, 0, $want);
     }
 
     /**
@@ -167,8 +235,31 @@ final class GalleryQuery
 
         return array_values(array_filter(
             $posts,
-            static fn (WP_Post $post): bool => is_post_publicly_viewable($post) && !self::behindAPassword($post)
+            static fn (WP_Post $post): bool => is_post_publicly_viewable($post)
+                && !self::behindAPassword($post)
+                && !self::onABinnedPost($post)
         ));
+    }
+
+    /**
+     * Whether the post this file was uploaded to is in the bin.
+     *
+     * Core takes such a file's status from what its parent was *before* it
+     * was binned, so a file on a post that was published and then thrown
+     * away still counts as publicly viewable — and was shown (security
+     * audit, V1). Somebody took that post down; its pictures go with it,
+     * and come back when it is restored. Core's REST media routes refuse
+     * such a file to a visitor as well.
+     *
+     * A parent of a post type that is not public is deliberately *not*
+     * asked about: a picture uploaded while editing a synced pattern hangs
+     * on a post of such a type, and is meant to be seen.
+     */
+    private static function onABinnedPost(WP_Post $post): bool
+    {
+        $parent = $post->post_parent > 0 ? get_post($post->post_parent) : null;
+
+        return $parent instanceof WP_Post && 'trash' === $parent->post_status;
     }
 
     /**
@@ -237,11 +328,20 @@ final class GalleryQuery
         }
 
         $ids = [];
+        $foldersLeft = self::MAX_SUBFOLDERS;
 
         foreach ($folderIds as $folderId) {
+            // In folder order the list is bounded as it is read: MAX_IDS
+            // files and MAX_SUBFOLDERS folders, for all the folders together.
+            $room = self::MAX_IDS - count($ids);
+
+            if ($inFolderOrder && $room <= 0) {
+                break;
+            }
+
             $inFolder = match (true) {
-                $inFolderOrder && $descendants => $this->folders->orderedSubtreeAttachmentIds($folderId),
-                $inFolderOrder => $this->folders->orderedAttachmentIds($folderId),
+                $inFolderOrder && $descendants => $this->folders->orderedSubtreeAttachmentIds($folderId, $room, $foldersLeft),
+                $inFolderOrder => $this->folders->orderedAttachmentIds($folderId, $room),
                 default => $this->folders->attachmentIds($folderId, $descendants),
             };
 
@@ -251,6 +351,10 @@ final class GalleryQuery
         }
 
         $ids = array_values(array_unique($ids));
+
+        if ($inFolderOrder) {
+            $ids = array_slice($ids, 0, self::MAX_IDS);
+        }
 
         wp_cache_set($key, $ids, 'folderfolio', self::CACHE_SECONDS);
 
