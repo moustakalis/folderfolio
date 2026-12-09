@@ -116,8 +116,13 @@ final class Plugin
 
     public function boot(): void
     {
-        // Not on plugins_loaded: that would run dbDelta on the first front-end
-        // request after an update, for whoever happens to arrive first.
+        // On admin_init and not on plugins_loaded: a front-end page and
+        // wp-login.php never run dbDelta. admin-ajax.php and admin-post.php
+        // do fire admin_init, signed in or not, so after an update the first
+        // such request — anybody's — runs the upgrade: once, behind the lock
+        // in maybeUpgradeSchema(). Left so on purpose (security audit, G2).
+        // A visitor gains nothing by it, and after an update nobody attended
+        // it is what brings the schema up before somebody signs in.
         add_action('admin_init', [$this, 'maybeUpgradeSchema']);
 
         // A site added to a network the plugin is active on, and a site
