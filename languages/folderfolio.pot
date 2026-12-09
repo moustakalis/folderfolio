@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-09T10:36:17+00:00\n"
+"POT-Creation-Date: 2026-12-09T12:42:59+00:00\n"
 "Project-Id-Version: FolderFolio 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/moustakalis/folderfolio/issues\n"
 "X-Domain: folderfolio\n"
@@ -67,9 +67,9 @@ msgstr ""
 #: includes/Domain/FolderService.php:1363
 #: includes/Domain/FolderService.php:1534
 #: includes/Domain/FolderService.php:1718
-#: includes/Rest/FolderController.php:805
-#: includes/Rest/FolderController.php:844
-#: includes/Rest/FolderController.php:1034
+#: includes/Rest/FolderController.php:810
+#: includes/Rest/FolderController.php:849
+#: includes/Rest/FolderController.php:1053
 msgid "Folder not found."
 msgstr ""
 
@@ -2578,9 +2578,13 @@ msgid "Untitled folder %d"
 msgstr ""
 
 #. translators: 1: folder name, 2: a size such as "2 GB".
-#: includes/Rest/FolderController.php:827
+#: includes/Rest/FolderController.php:832
 #, php-format
 msgid "“%1$s” is larger than this site allows in one download (%2$s). Download a subfolder at a time instead."
+msgstr ""
+
+#: includes/Rest/FolderController.php:886
+msgid "Say where the folder goes: parent_id, or null for the top level."
 msgstr ""
 
 #: includes/Rest/SettingsController.php:83
