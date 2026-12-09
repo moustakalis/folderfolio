@@ -183,6 +183,29 @@ Rebuild the rig before `reads-that-write.py` if anything has listed a smart
 folder with a size rule: the size index is built once, and the script
 expects to see it built.
 
+## Two at once, and the ceiling
+
+Phase 6: what two requests do to each other, and what one costs when the
+tree is as big as it may get. Both use real sessions; both leave the rig
+needing a rebuild.
+
+```bash
+# Pairs of requests that leave at the same instant: two moves that make a
+# loop, one name made twice, a child made in a folder being deleted, two
+# orders for one level, a move out of a folder being copied. After each
+# attempt the tree is checked from the tables. Prints how many attempts of
+# each kind left it wrong; exits 1 if any did. The rig's server has four
+# workers (SEC_WORKERS), which is what lets two requests overlap.
+tests/security/races.py /path/to/site [attempts]
+
+# Adds 20,200 folders and 100,000 filed files by SQL, then times the
+# heaviest requests as the lowest role that can send each, asks a second
+# PHP with 128 MB (port 9422) whether it can answer them too, and ends by
+# making folders as an Author until the tree no longer answers there.
+# Budget: 2 s a request and an answer at 128 MB; exits 1 when over.
+tests/security/ceiling.py /path/to/site
+```
+
 ## What the rig is not
 
 - `php -S` does not rewrite `/two/wp-admin/`, so the second site of a network
