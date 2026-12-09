@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-09T12:42:59+00:00\n"
+"POT-Creation-Date: 2026-12-09T22:16:05+00:00\n"
 "Project-Id-Version: FolderFolio 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/moustakalis/folderfolio/issues\n"
 "X-Domain: folderfolio\n"
@@ -66,7 +66,7 @@ msgstr ""
 #: includes/Domain/FolderService.php:1049
 #: includes/Domain/FolderService.php:1363
 #: includes/Domain/FolderService.php:1534
-#: includes/Domain/FolderService.php:1718
+#: includes/Domain/FolderService.php:1742
 #: includes/Rest/FolderController.php:810
 #: includes/Rest/FolderController.php:849
 #: includes/Rest/FolderController.php:1053
@@ -2186,7 +2186,7 @@ msgstr[1] ""
 
 #. translators: %d: maximum nesting depth.
 #: includes/Domain/FolderBulk.php:150
-#: includes/Domain/FolderService.php:1951
+#: includes/Domain/FolderService.php:1975
 #, php-format
 msgid "Folders can be nested up to %d levels deep."
 msgstr ""
@@ -2202,7 +2202,7 @@ msgid "Up to %d lines at a time. Split the list and run it twice."
 msgstr ""
 
 #: includes/Domain/FolderBulk.php:356
-#: includes/Domain/FolderService.php:2082
+#: includes/Domain/FolderService.php:2106
 msgid "Folder names must be 191 characters or fewer."
 msgstr ""
 
@@ -2359,42 +2359,42 @@ msgstr ""
 msgid "Choose whether to add to the folder or move into it."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1724
+#: includes/Domain/FolderService.php:1748
 msgid "Say where the files go: start, end, before or after a file."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1745
+#: includes/Domain/FolderService.php:1769
 msgid "Only files in this folder can be arranged in it. Reload the page and try again."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1755
+#: includes/Domain/FolderService.php:1779
 msgid "The file they were dropped beside is not in this folder any more. Reload the page and try again."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1851
+#: includes/Domain/FolderService.php:1875
 msgid "Choose a different destination folder."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1990
+#: includes/Domain/FolderService.php:2014
 msgid "One or more selected media items are invalid."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1991
+#: includes/Domain/FolderService.php:2015
 msgid "One or more of the selected items cannot be filed in this folder."
 msgstr ""
 
-#: includes/Domain/FolderService.php:1998
+#: includes/Domain/FolderService.php:2022
 msgid "You are not allowed to organise one or more of the selected media items."
 msgstr ""
 
-#: includes/Domain/FolderService.php:2068
-#: includes/Domain/FolderService.php:2075
-#: includes/Domain/FolderService.php:2206
+#: includes/Domain/FolderService.php:2092
+#: includes/Domain/FolderService.php:2099
+#: includes/Domain/FolderService.php:2230
 msgid "A folder name is required."
 msgstr ""
 
 #. translators: %s: comma-separated list of the ten folder colour names.
-#: includes/Domain/FolderService.php:2095
+#: includes/Domain/FolderService.php:2119
 #, php-format
 msgid "Choose one of the folder colours: %s."
 msgstr ""
