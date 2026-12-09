@@ -301,8 +301,9 @@ fixes after Nick's picks — is in the Claude project as
   - **The fixes.** `Database\TreeLock`: one named lock for a site's tree,
     taken **before** the transaction opens; create, rename, move, reorder,
     copy, delete, a bulk create and `getOrCreateByPath()` each run inside
-    it, questions and all (`folderfolio_tree_busy`, 409, after a 15 s
-    wait). **Repair folder tree mends a loop and a missing parent**
+    it, questions and all (`folderfolio_tree_busy` after a 15 s wait: the
+    error carries 409, the folder routes answer 400 like every refusal of
+    theirs). **Repair folder tree mends a loop and a missing parent**
     (`Schema::mendShape()`: to the top level, the loop opened at its
     lowest id). `Domain\FolderLimit`: **a tree holds 20,000 folders**
     (`folderfolio_max_folders`), asked inside the lock by create, copy, a
@@ -312,6 +313,33 @@ fixes after Nick's picks — is in the Claude project as
     what is under its root straight to the table — two statements a
     folder, where it was five. An import's report counts the folders it
     put at the top level (`moved_to_top`). `TreeWritesTest`.
+  - **What phase 6 had left out, done the same day.** *The files, raced*
+    (`races.py`, pairs 6 to 10, 25 attempts): **O1, a Note** — two
+    arrangements of one folder's files at once, and one of the two is
+    lost 4 times of 25, both answered 200 (`moveFiles()` reads the order,
+    then writes all of it). **O2, Low** — files filed in a folder that is
+    being deleted: 4 of 25 leave filing rows that name no folder, and
+    those files are in no folder **and not in Unassigned** until somebody
+    runs *Forget deleted files* (the Status tab counts them). The same
+    filing twice, and one file moved two ways: 0. **Open, for a pick: the
+    filing writes do not take the tree's lock.** *More than two at once*
+    (a ring of four moves, one name six times, eight writes of every
+    kind): 0 of 25 each. *256 MB* (`edge.py`, folders by SQL past the
+    limit): the tree answers at 70,000 empty folders and not at 72,000;
+    with 100,000 files filed, at 60,000 and not at 70,000. *SQLite*:
+    `GET_LOCK` answers `1=1` there, which is taken as granted — **on
+    SQLite the lock holds nothing**; every structural write, the limit,
+    the width and the repair (its ` (2)` included) were run on it by hand.
+  - **A cut pasted beside a top-level folder did nothing** but a toast,
+    "Missing parameter(s): parent_id": `/move` declared `parent_id`
+    required, and core counts a JSON `null` as an argument left out —
+    while `null` is how the top level is spelled. Not `required` now;
+    `move()` refuses a request without it (`folderfolio_missing_parent`),
+    so a move still has to say where. **Trap: `'required' => true` and a
+    nullable argument cannot both be had.**
+  - **Trap: the folder routes answer every refusal as a 400.**
+    `FolderController::result()` does not read the status an error
+    carries: `folderfolio_tree_busy` carries 409 and goes out as 400.
   - **Trap: PHP has no move.** Passing a variable to a function that
     writes on it copies it, because the caller still holds it; only a
     value nobody else holds is written in place. `FolderTree::moved()` and

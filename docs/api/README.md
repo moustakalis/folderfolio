@@ -58,7 +58,8 @@ Errors: `folderfolio_name_required`, `folderfolio_name_too_long`,
 **Two errors any write that shapes the tree can answer** — create, rename, move,
 reorder, copy, delete, a bulk create, a path made on the way:
 
-- `folderfolio_tree_busy` (409). One such write runs at a time for a site's tree,
+- `folderfolio_tree_busy` (the error carries 409; over REST it is a 400 with the
+  code in its body, as every refusal of the folder routes is). One such write runs at a time for a site's tree,
   and each asks its questions inside its turn, so two requests cannot make a loop,
   one name twice, or a folder inside one being deleted. A write waits up to 15
   seconds for its turn (`folderfolio_tree_lock_wait`) and is refused with this if
@@ -521,7 +522,7 @@ permission is asked. Send the id once, in the path.
 | `GET` | `/folders/{id}` — the folder, its ancestors and its count | use |
 | `PATCH` | `/folders/{id}` — name, colour, icon, `sort_order` (its place in its level; refused on a locked folder, as a rename is) | rename |
 | `DELETE` | `/folders/{id}?children=reparent\|cascade&reassign_to=` | delete (+ assign with `reassign_to`) |
-| `POST` | `/folders/{id}/move` — `{parent_id}` | rename |
+| `POST` | `/folders/{id}/move` — `{parent_id}`: a folder's id, or `null` (an empty string in a form post) for the top level. A request that leaves it out is refused, `folderfolio_missing_parent` | rename |
 | `POST` | `/folders/reorder` — `{parent_id?, ids}`, the whole level in order | rename |
 | `POST` | `/folders/{id}/duplicate` — `{parent_id?, with_files?, order?}` | create + rename (+ assign with files) |
 | `POST` | `/folders/{id}/sort` — `{scope: folders\|files, order}`; `order: ""` clears it (a JSON `null` is read as the field left out, and refused) | rename |
