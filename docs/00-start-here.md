@@ -313,7 +313,13 @@ fixes after Nick's picks — is in the Claude project as
     answer in 15 s. Every other order: under a second at 100,000.
     **Fixed**: in folder order the ids are read in order up to
     `GalleryQuery::MAX_IDS` (5,000) for all the gallery's folders together,
-    walking at most `MAX_SUBFOLDERS` (500) folders for them
+    walking at most `MAX_SUBFOLDERS` (500) folders for them — **folders
+    that hold something**: which ones is asked first, in one query
+    (`AttachmentFolderRepository::subtreeFoldersHolding()`), and an empty
+    folder is neither read nor counted. The first form of the fix counted
+    every folder, and the dev site caught it: 1,053 folders, one filed
+    file, and a gallery of the top-level folders in folder order went from
+    one picture to none
     (`orderedAttachmentIds($id, $atMost)`,
     `orderedSubtreeAttachmentIds($id, $atMost, &$foldersLeft)`), and the
     posts are asked for 500 at a time from the front until the gallery is
