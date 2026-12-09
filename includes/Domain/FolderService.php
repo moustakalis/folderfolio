@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
 }
 
 use FolderFolio\Database\Transaction;
+use FolderFolio\Database\TreeLock;
 use FolderFolio\Support\Capabilities;
 use FolderFolio\Support\PostTypes;
 use FolderFolio\Support\Settings;
@@ -332,9 +333,22 @@ class FolderService
         // without it would hand the client a tree whose nodes are missing two
         // keys depending on a setting.
         $rows = $this->folders->all($objectType);
+        self::forgetLastResult();
+
+        // Every id's path, taken before the rows are let go: the inherited
+        // count's correction is the one thing below that reads a row again.
+        $paths = [];
+
+        foreach ($rows as $row) {
+            $paths[(int) $row['id']] = (string) $row['path'];
+        }
+
+        // `nested()` empties `$rows` as it hands the tree back, so the rows
+        // are not held while the tree is decorated and counted, and each
+        // pass below works on the one tree there is (audit L1).
         $nodes = FolderTree::withKinds(
             FolderTree::withMarks(
-                FolderTree::withSorts(FolderTree::fromRows($rows), $this->sorts->all()),
+                FolderTree::withSorts(self::nested($rows), $this->sorts->all()),
                 $this->locks->locked(),
                 $this->locks->pinned()
             ),
@@ -362,22 +376,67 @@ class FolderService
         $overcount = [];
 
         if ($inherited) {
-            $paths = [];
-
-            foreach ($rows as $row) {
-                $paths[(int) $row['id']] = (string) $row['path'];
-            }
-
             $overcount = FolderTree::overcount($multiFiled, $paths);
         }
 
+        unset($paths);
+
+        $direct = $this->assignments->directCounts($objectType);
+        self::forgetLastResult();
+
+        // Handed over, not shared: a tree this method still held would be
+        // copied node by node as the counts were written onto it.
         return FolderTree::withCounts(
-            $nodes,
-            $this->assignments->directCounts($objectType),
+            self::handOver($nodes),
+            $direct,
             $inherited,
             $overcount,
             FolderTree::shared($multiFiled)
         );
+    }
+
+    /**
+     * The rows as a tree, and the rows let go.
+     *
+     * @param list<array<string, mixed>> $rows Emptied.
+     * @return list<array<string, mixed>>
+     */
+    private static function nested(array &$rows): array
+    {
+        $tree = FolderTree::fromRows($rows);
+        $rows = [];
+
+        return $tree;
+    }
+
+    /**
+     * Let go of the rows `$wpdb` keeps from its last query.
+     *
+     * It keeps every row of the last result, as objects, until the next
+     * query replaces them — for the read of a whole tree that is a second
+     * copy of 20,000 folders held while the first is being built, and about
+     * a third of what the read cost (security audit, L1).
+     */
+    private static function forgetLastResult(): void
+    {
+        global $wpdb;
+
+        $wpdb->flush();
+    }
+
+    /**
+     * The value, and the variable emptied — so the caller's copy is the
+     * only one, and what it is passed to may write on it in place.
+     *
+     * @param list<array<string, mixed>> $nodes Emptied.
+     * @return list<array<string, mixed>>
+     */
+    private static function handOver(array &$nodes): array
+    {
+        $held = $nodes;
+        $nodes = [];
+
+        return $held;
     }
 
     public function get(int $id): ?Folder
@@ -447,7 +506,7 @@ class FolderService
      * @param FolderInput $data
      * @return Folder|WP_Error
      */
-    public function create(array $data): Folder|WP_Error
+    private function createHeld(array $data): Folder|WP_Error
     {
         $data = $this->sanitize($data);
         $validation = $this->validate($data, true);
@@ -511,11 +570,20 @@ class FolderService
             );
         }
 
+        // Room for one more — security audit, L1.
+        $full = FolderLimit::refuse($objectType, 1, $this->folders);
+
+        if ($full !== null) {
+            return $full;
+        }
+
         $id = $this->folders->create($data, $parentPath);
 
         if (is_wp_error($id)) {
             return $id;
         }
+
+        FolderLimit::made($objectType);
 
         $folder = $this->get($id);
 
@@ -543,7 +611,7 @@ class FolderService
      * @param FolderInput $data
      * @return Folder|WP_Error
      */
-    public function update(int $id, array $data): Folder|WP_Error
+    private function updateHeld(int $id, array $data): Folder|WP_Error
     {
         $existing = $this->get($id);
 
@@ -622,7 +690,7 @@ class FolderService
      *
      * @return Folder|WP_Error
      */
-    public function move(int $id, ?int $parentId): Folder|WP_Error
+    private function moveHeld(int $id, ?int $parentId): Folder|WP_Error
     {
         $folder = $this->get($id);
 
@@ -773,7 +841,7 @@ class FolderService
      * @param list<int> $ids The level's folders, in the order they should sit.
      * @return int|WP_Error Size of the level that was arranged.
      */
-    public function reorder(?int $parentId, array $ids): int|WP_Error
+    private function reorderHeld(?int $parentId, array $ids): int|WP_Error
     {
         $ids = array_values(array_map('intval', $ids));
 
@@ -967,7 +1035,7 @@ class FolderService
      * @param list<int>|null $order
      * @return Folder|WP_Error The copy of the top folder.
      */
-    public function duplicate(
+    private function duplicateHeld(
         int $id,
         ?int $parentId,
         bool $withFiles = false,
@@ -984,6 +1052,13 @@ class FolderService
 
         $objectType = $source->objectType;
         $newDepth = 0;
+
+        // Room for the whole copy, asked before any of it is made — L1.
+        $full = FolderLimit::refuse($objectType, count($this->folders->subtreeIds($source->path)), $this->folders);
+
+        if ($full !== null) {
+            return $full;
+        }
 
         if ($parentId !== null) {
             $parent = $this->folders->find($parentId);
@@ -1107,25 +1182,63 @@ class FolderService
         ): Folder|WP_Error {
             /** @var array<int, int> $map source id => copy id */
             $map = [];
+            /** @var array<int, string> $paths copy id => its path */
+            $paths = [];
+            /** @var list<int> $inside the copies under the copy itself */
+            $inside = [];
 
             foreach ($rows as $row) {
                 $oldId = (int) $row['id'];
                 $isTop = $oldId === $source->id;
 
-                $created = $this->create([
-                    'name'        => $isTop ? $name : (string) $row['name'],
-                    'parent_id'   => $isTop ? $parentId : $map[(int) $row['parent_id']],
-                    'object_type' => $objectType,
-                    'color'       => $row['color'] ?? null,
-                    'icon'        => $row['icon'] ?? null,
-                    'sort_order'  => $isTop ? $last : (int) $row['sort_order'],
-                ]);
+                if ($isTop) {
+                    // The copy itself is made as any folder is, and asked
+                    // everything a new folder is asked.
+                    $created = $this->create([
+                        'name'        => $name,
+                        'parent_id'   => $parentId,
+                        'object_type' => $objectType,
+                        'color'       => $row['color'] ?? null,
+                        'icon'        => $row['icon'] ?? null,
+                        'sort_order'  => $last,
+                    ]);
 
-                if (is_wp_error($created)) {
-                    return $created;
+                    if (is_wp_error($created)) {
+                        return $created;
+                    }
+
+                    $newId = $created->id;
+                    $paths[$newId] = $created->path;
+                } else {
+                    // What is under it is written straight to the table: two
+                    // statements a folder where `create()` is five. Every
+                    // question `create()` would ask has its answer already —
+                    // the parent was made a moment ago in this transaction,
+                    // the name was free beside the same siblings in the
+                    // source, the depth and the room were asked for the whole
+                    // copy before it began, and nothing is locked inside a
+                    // new copy. A level of 1,001 took four seconds the other
+                    // way (security audit, M1).
+                    $into = $map[(int) $row['parent_id']];
+                    $newId = $this->folders->create([
+                        'name'        => (string) $row['name'],
+                        'parent_id'   => $into,
+                        'object_type' => $objectType,
+                        'color'       => $row['color'] ?? null,
+                        'icon'        => $row['icon'] ?? null,
+                        'sort_order'  => (int) $row['sort_order'],
+                    ], $paths[$into]);
+
+                    if (is_wp_error($newId)) {
+                        return $newId;
+                    }
+
+                    $paths[$newId] = FolderPath::build($paths[$into], $newId);
+                    $inside[] = $newId;
+                    FolderLimit::made($objectType);
                 }
 
-                $map[$oldId] = $created->id;
+                $map[$oldId] = $newId;
 
                 foreach (FolderSorts::SCOPES as $scope) {
                     $chosen = $sorts[$oldId][$scope] ?? null;
@@ -1134,7 +1247,7 @@ class FolderService
                         continue;
                     }
 
-                    $written = $this->sorts->set($created->id, $scope, $chosen);
+                    $written = $this->sorts->set($newId, $scope, $chosen);
 
                     // A stored order that is no longer one of ours is not a
                     // reason to refuse the paste — the client already ignores
@@ -1150,7 +1263,7 @@ class FolderService
                 // permission on the original. Its files, if any come with
                 // it, are images already.
                 if ($this->kinds->isGallery($oldId)) {
-                    $kind = $this->kinds->set($created->id, FolderKinds::GALLERY);
+                    $kind = $this->kinds->set($newId, FolderKinds::GALLERY);
 
                     if (is_wp_error($kind)) {
                         return $kind;
@@ -1158,7 +1271,7 @@ class FolderService
                 }
 
                 if ($withFiles && ($files[$oldId] ?? []) !== []) {
-                    $copied = $this->assignments->copyFolder($oldId, $created->id);
+                    $copied = $this->assignments->copyFolder($oldId, $newId);
 
                     if (is_wp_error($copied)) {
                         return $copied;
@@ -1191,6 +1304,26 @@ class FolderService
                 );
             }
 
+            // The hook every new folder gets, for the ones written straight
+            // to the table — read back once, after the last of them.
+            $made = [];
+
+            if ($inside !== []) {
+                $wanted = array_flip($inside);
+
+                foreach ($this->folders->subtree($copy->path) as $row) {
+                    if (isset($wanted[(int) $row['id']])) {
+                        $made[] = Folder::fromRow($row);
+                    }
+                }
+            }
+
+            Transaction::after(static function () use ($made): void {
+                foreach ($made as $folder) {
+                    do_action('folderfolio_folder_created', $folder);
+                }
+            });
+
             Transaction::after(static function () use ($copy, $source, $map, $files, $withFiles): void {
                 // The filing hook once per folder that received files, so a
                 // listener keeping its own index sees every row this wrote —
@@ -1217,7 +1350,7 @@ class FolderService
      * @param string $children One of the CHILDREN_* constants; validated below.
      * @return int|WP_Error Number of folders deleted.
      */
-    public function delete(
+    private function deleteHeld(
         int $id,
         string $children = self::CHILDREN_REPARENT,
         ?int $reassignAttachmentsTo = null
@@ -2060,7 +2193,7 @@ class FolderService
      *
      * @return Folder|WP_Error
      */
-    public function getOrCreateByPath(
+    private function getOrCreateByPathHeld(
         string $path,
         string $objectType = FolderRepository::DEFAULT_OBJECT_TYPE,
         ?int $parentId = null
@@ -2161,5 +2294,98 @@ class FolderService
         );
 
         return $found;
+    }
+
+    // The structural writes, one at a time for a tree.
+
+    /**
+     * `createHeld()`, as the only structural write to this tree — `TreeLock`.
+     * Its questions and its write happen under one lock, so no other request's
+     * write can land between them (security audit, K1–K3).
+     *
+     * @param FolderInput $data
+     */
+    public function create(array $data): Folder|WP_Error
+    {
+        return TreeLock::hold(fn () => $this->createHeld($data));
+    }
+
+    /**
+     * `updateHeld()`, as the only structural write to this tree — `TreeLock`.
+     * Its questions and its write happen under one lock, so no other request's
+     * write can land between them (security audit, K1–K3).
+     *
+     * @param FolderInput $data
+     */
+    public function update(int $id, array $data): Folder|WP_Error
+    {
+        return TreeLock::hold(fn () => $this->updateHeld($id, $data));
+    }
+
+    /**
+     * `moveHeld()`, as the only structural write to this tree — `TreeLock`.
+     * Its questions and its write happen under one lock, so no other request's
+     * write can land between them (security audit, K1–K3).
+     */
+    public function move(int $id, ?int $parentId): Folder|WP_Error
+    {
+        return TreeLock::hold(fn () => $this->moveHeld($id, $parentId));
+    }
+
+    /**
+     * `reorderHeld()`, as the only structural write to this tree — `TreeLock`.
+     * Its questions and its write happen under one lock, so no other request's
+     * write can land between them (security audit, K1–K3).
+     *
+     * @param list<int> $ids
+     */
+    public function reorder(?int $parentId, array $ids): int|WP_Error
+    {
+        return TreeLock::hold(fn () => $this->reorderHeld($parentId, $ids));
+    }
+
+    /**
+     * `duplicateHeld()`, as the only structural write to this tree — `TreeLock`.
+     * Its questions and its write happen under one lock, so no other request's
+     * write can land between them (security audit, K1–K3).
+     *
+     * @param list<int>|null $order
+     */
+    public function duplicate(
+        int $id,
+        ?int $parentId,
+        bool $withFiles = false,
+        ?array $order = null
+    ): Folder|WP_Error
+    {
+        return TreeLock::hold(fn () => $this->duplicateHeld($id, $parentId, $withFiles, $order));
+    }
+
+    /**
+     * `deleteHeld()`, as the only structural write to this tree — `TreeLock`.
+     * Its questions and its write happen under one lock, so no other request's
+     * write can land between them (security audit, K1–K3).
+     */
+    public function delete(
+        int $id,
+        string $children = self::CHILDREN_REPARENT,
+        ?int $reassignAttachmentsTo = null
+    ): int|WP_Error
+    {
+        return TreeLock::hold(fn () => $this->deleteHeld($id, $children, $reassignAttachmentsTo));
+    }
+
+    /**
+     * `getOrCreateByPathHeld()`, as the only structural write to this tree — `TreeLock`.
+     * Its questions and its write happen under one lock, so no other request's
+     * write can land between them (security audit, K1–K3).
+     */
+    public function getOrCreateByPath(
+        string $path,
+        string $objectType = FolderRepository::DEFAULT_OBJECT_TYPE,
+        ?int $parentId = null
+    ): Folder|WP_Error
+    {
+        return TreeLock::hold(fn () => $this->getOrCreateByPathHeld($path, $objectType, $parentId));
     }
 }

@@ -504,6 +504,19 @@ class FolderRepository
     }
 
     /**
+     * How many folders one type's tree holds — `FolderLimit` asks.
+     */
+    public function countOfType(string $objectType): int
+    {
+        $wpdb = $this->wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table, asked inside the write it guards; a cached count is the wrong count.
+        return (int) $wpdb->get_var(
+            $wpdb->prepare('SELECT COUNT(*) FROM %i WHERE object_type = %s', $this->table(), $objectType)
+        );
+    }
+
+    /**
      * Re-point every descendant's path when a subtree moves.
      *
      * One statement for the whole subtree, however deep. The WHERE clause is

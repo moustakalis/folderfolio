@@ -143,7 +143,7 @@ final class Doctor
         return $this->finding(
             'missing_parent',
             'error',
-            __('Folders whose parent no longer exists. They are unreachable in the tree.', 'folderfolio'),
+            __('Folders whose parent no longer exists. They are unreachable in the tree. Repair folder tree on the Status tab, or wp folderfolio rebuild-paths, moves them to the top level.', 'folderfolio'),
             $ids
         );
     }
@@ -272,7 +272,7 @@ final class Doctor
         return $this->finding(
             'cycle',
             'error',
-            __('Folders that are their own ancestor. Move them to the top level to break the loop.', 'folderfolio'),
+            __('Folders that are their own ancestor. Nothing leads to them in the tree. Repair folder tree on the Status tab, or wp folderfolio rebuild-paths, opens the loop by moving one of them to the top level.', 'folderfolio'),
             $looping
         );
     }

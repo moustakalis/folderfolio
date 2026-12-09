@@ -45,40 +45,64 @@ final class FolderTree
      */
     public static function fromRows(array $rows): array
     {
-        /** @var array<int, list<array<string, mixed>>> $byParent */
-        $byParent = [];
+        // Each node is held once. It used to be held three times while the
+        // tree was built — the row, the row grouped under its parent, and
+        // the copy `attach()` made to hang children on — which is most of
+        // what a tree read cost in memory (security audit, L1: 4.6 KB a
+        // folder, and no answer at 128 MB past about 22,000 folders). Here
+        // the nodes are keyed by id, the grouping holds ids only, and
+        // `attach()` moves each node out of the map as it places it.
+        /** @var array<int, array<string, mixed>> $nodes */
+        $nodes = [];
+        /** @var array<int, list<int>> $children */
+        $children = [];
 
         foreach ($rows as $row) {
-            $row['id'] = (int) $row['id'];
-            $row['parent_id'] = $row['parent_id'] === null ? null : (int) $row['parent_id'];
+            $id = (int) $row['id'];
+            $parent = $row['parent_id'] === null ? null : (int) $row['parent_id'];
+
+            // Cast because this row goes straight onto the wire and $wpdb
+            // hands every column back as a string: a client ordering by
+            // sort_order would put "10" before "9".
+            $row['id'] = $id;
+            $row['parent_id'] = $parent;
             $row['depth'] = isset($row['depth']) ? (int) $row['depth'] : 0;
-            // Cast for the same reason id and depth are: this row goes
-            // straight onto the wire and $wpdb hands every column back as a
-            // string, so a client ordering by it would put "10" before "9".
             $row['sort_order'] = isset($row['sort_order']) ? (int) $row['sort_order'] : 0;
             $row['children'] = [];
 
-            $byParent[$row['parent_id'] ?? 0][] = $row;
+            $nodes[$id] = $row;
+            $children[$parent ?? 0][] = $id;
         }
 
-        return self::attach($byParent, 0);
+        return self::attach($nodes, $children, 0);
     }
 
     /**
-     * @param array<int, list<array<string, mixed>>> $byParent
+     * The level under one parent, each node moved out of `$nodes` as it is
+     * placed — so a node is never held twice, and rows that name each other
+     * as parents are placed once and cannot recurse for ever.
+     *
+     * @param array<int, array<string, mixed>> $nodes    id => node, emptied as it goes
+     * @param array<int, list<int>>            $children parent id (0 for none) => ids, in row order
      * @return list<array<string, mixed>>
      */
-    private static function attach(array $byParent, int $parentId): array
+    private static function attach(array &$nodes, array &$children, int $parentId): array
     {
-        $nodes = $byParent[$parentId] ?? [];
+        $level = [];
 
-        foreach ($nodes as &$node) {
-            $node['children'] = self::attach($byParent, (int) $node['id']);
+        foreach ($children[$parentId] ?? [] as $id) {
+            if (!isset($nodes[$id])) {
+                continue;
+            }
+
+            $node = $nodes[$id];
+            unset($nodes[$id]);
+
+            $node['children'] = self::attach($nodes, $children, $id);
+            $level[] = $node;
         }
 
-        unset($node);
-
-        return $nodes;
+        return $level;
     }
 
     /**
@@ -201,7 +225,25 @@ final class FolderTree
         array $overcount = [],
         array $shared = []
     ): array {
-        return self::countLevel($nodes, $directCounts, $inherited, $overcount, $shared)[0];
+        // Passed on as a value nobody else holds. Passed as `$nodes`, this
+        // method would still hold it, and every node the count is written
+        // onto would be copied first — the whole tree, twice, for as long as
+        // the counting took (security audit, L1).
+        return self::countLevel(self::moved($nodes), $directCounts, $inherited, $overcount, $shared)[0];
+    }
+
+    /**
+     * The array, and the variable emptied.
+     *
+     * @param list<array<string, mixed>> $nodes Emptied.
+     * @return list<array<string, mixed>>
+     */
+    private static function moved(array &$nodes): array
+    {
+        $held = $nodes;
+        $nodes = [];
+
+        return $held;
     }
 
     /**

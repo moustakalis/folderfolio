@@ -12,6 +12,7 @@ use FolderFolio\Domain\AttachmentFolderRepository;
 use FolderFolio\Domain\FolderRepository;
 use FolderFolio\Domain\FolderService;
 use FolderFolio\Domain\FolderKinds;
+use FolderFolio\Domain\FolderLimit;
 use FolderFolio\Domain\FolderSorts;
 use WP_Error;
 
@@ -123,6 +124,16 @@ final class Runner
                 __('An import is already running. Wait for it to finish, or stop it first.', 'folderfolio'),
                 ['status' => 409]
             );
+        }
+
+        // Room for what it would make, asked before it makes any of it: a
+        // run that met the limit halfway would leave half a tree and a
+        // report of thousands of refusals (security audit, L1).
+        $counts = (new Planner())->plan($source)->toArray()['counts'] ?? [];
+        $full = FolderLimit::refuse(FolderRepository::DEFAULT_OBJECT_TYPE, (int) ($counts['create'] ?? 0), $this->folders);
+
+        if (null !== $full) {
+            return $full;
         }
 
         $tree = SourceTree::of($source->folders());

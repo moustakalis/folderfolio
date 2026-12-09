@@ -53,7 +53,20 @@ Under a parent, the folder joins the parent's tree whatever `$objectType` says.
 
 Errors: `folderfolio_name_required`, `folderfolio_name_too_long`,
 `folderfolio_duplicate_name`, `folderfolio_invalid_parent`, `folderfolio_wrong_type`,
-`folderfolio_max_depth_exceeded`, `folderfolio_locked`.
+`folderfolio_max_depth_exceeded`, `folderfolio_locked`, `folderfolio_too_many_folders`.
+
+**Two errors any write that shapes the tree can answer** — create, rename, move,
+reorder, copy, delete, a bulk create, a path made on the way:
+
+- `folderfolio_tree_busy` (409). One such write runs at a time for a site's tree,
+  and each asks its questions inside its turn, so two requests cannot make a loop,
+  one name twice, or a folder inside one being deleted. A write waits up to 15
+  seconds for its turn (`folderfolio_tree_lock_wait`) and is refused with this if
+  the tree stayed busy. Nothing was written; send it again.
+- `folderfolio_too_many_folders` (400), from the ones that make folders. A tree
+  holds 20,000 folders (`folderfolio_max_folders`) — media, posts and pages each
+  have their own — and a bulk create, a copy or an import that would pass that is
+  refused whole, before any of it is made.
 
 #### `renameFolder( int $id, string $name ): Folder|WP_Error`
 
@@ -67,7 +80,9 @@ FolderFolio::moveFolder( $logos->id, null );   // Logos becomes a root folder
 
 Errors: `folderfolio_circular_parent` (a folder cannot move inside its own descendant),
 `folderfolio_invalid_parent`, `folderfolio_wrong_type`, `folderfolio_duplicate_name`,
-`folderfolio_max_depth_exceeded`, `folderfolio_locked`.
+`folderfolio_max_depth_exceeded`, `folderfolio_locked`, `folderfolio_path_too_long`
+(the path of the deepest folder moved would not fit its column — it takes ids of
+eleven digits).
 
 #### `deleteFolder( int $id, string $children = 'reparent' ): int|WP_Error`
 
@@ -456,6 +471,8 @@ add_filter( 'folderfolio_user_can', fn ( $allowed, $ability ) => $allowed || ( '
 folderfolio_settings( array $settings ): array               // the site settings, sanitised
 folderfolio_zip_confirm_bytes( int $bytes ): int             // ask before a ZIP this large — 1 GB
 folderfolio_zip_max_bytes( int $bytes ): int                 // refuse a ZIP larger — 0, no limit
+folderfolio_max_folders( int $folders ): int                 // the most folders one tree may hold — 20,000; 0, no limit
+folderfolio_tree_lock_wait( int $seconds ): int              // how long a write waits for its turn at the tree — 15
 folderfolio_zip_max_open( int $downloads ): int              // ZIP downloads streaming at once, on the whole install — 3; 0, no limit
 folderfolio_zip_max_open_per_user( int $downloads ): int     // … and for one person — 2; 0, no limit
 folderfolio_media_frame_screens( array $hookSuffixes ): array // where the media picker gets folders
@@ -543,7 +560,7 @@ permission is asked. Send the id once, in the path.
 | **The site** | | |
 | `GET` | `/settings` — the settings, as `FolderFolio::getSettings()` | `manage_options` |
 | `POST` | `/settings` — the keys to change, as `FolderFolio::updateSettings()` | `manage_options` |
-| `POST` | `/repair` — `{tool: rebuild-paths\|remove-orphans}` → `{fixed}` | `manage_options` |
+| `POST` | `/repair` — `{tool: rebuild-paths\|remove-orphans}` → `{fixed}`. `rebuild-paths` also moves to the top level a folder whose parent is gone, and one folder of every loop | `manage_options` |
 | `GET` | `/preferences` — the person's own rail: open, width, startup folder, stars. Theirs if they use folders anywhere, not only in the media library | use |
 | `POST` | `/preferences` — `{rail: {…}}`, the keys to change | use |
 | `GET` | `/health` — `{status, version, wordpress, php}` | `manage_options` |

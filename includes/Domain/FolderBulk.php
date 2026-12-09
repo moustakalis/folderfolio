@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
 }
 
 use FolderFolio\Database\Transaction;
+use FolderFolio\Database\TreeLock;
 use WP_Error;
 use FolderFolio\Support\Plain;
 
@@ -202,6 +203,14 @@ final class FolderBulk
             }
         }
 
+        // Room for all of them, said by the plan so that the preview and a
+        // dropped folder hear it before anything is made (security audit, L1).
+        $full = FolderLimit::refuse($objectType, $counts['folders']);
+
+        if ($full !== null) {
+            return $full;
+        }
+
         return [
             'destination' => $destination,
             'limit' => self::MAX_PATHS,
@@ -228,7 +237,9 @@ final class FolderBulk
         }
 
         /** @var array<string, mixed>|WP_Error $result */
-        $result = Transaction::run(function () use ($text, $parentId, $objectType): array|WP_Error {
+        // The lock before the transaction, as everywhere (`TreeLock`): the
+        // plan made inside is then a plan of the tree as it will be written.
+        $result = TreeLock::hold(fn () => Transaction::run(function () use ($text, $parentId, $objectType): array|WP_Error {
             $plan = $this->plan($text, $parentId, $objectType);
 
             if (is_wp_error($plan)) {
@@ -284,7 +295,7 @@ final class FolderBulk
             $plan['rows'] = $rows;
 
             return $plan;
-        });
+        }));
 
         return $result;
     }

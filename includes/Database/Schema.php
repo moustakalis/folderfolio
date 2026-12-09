@@ -254,6 +254,119 @@ class Schema
     }
 
     /**
+     * Put back in the tree the folders nothing leads to.
+     *
+     * Two shapes, both of which the Status tab names and neither of which a
+     * screen can undo, because the folders are not in the tree to be dragged:
+     *
+     * - **a parent that is gone** — the folder is moved to the top level;
+     * - **a loop** — folders that are each other's ancestors. The one with
+     *   the lowest id is moved to the top level, which opens the loop and
+     *   leaves the others under it as they were.
+     *
+     * Until the security audit's phase 6 the repair rewrote the paths and
+     * left `parent_id`, so a folder with no parent was reported fixed and
+     * was still not in the tree, and a loop was not touched at all. The
+     * writes that made these shapes are serialised now (`TreeLock`); this is
+     * for the rows that are already there, and for whatever writes around
+     * the service.
+     *
+     * A folder moved to the top level keeps its name unless one of that name
+     * is already there, in which case it gets the next free ` (2)`.
+     *
+     * @return int Folders moved to the top level.
+     */
+    private function mendShape(): int
+    {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'folderfolio_folders';
+
+        /** @var list<array{id: string, parent_id: string|null}> $rows */
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table, read during a repair; caching it would defeat the repair.
+        $rows = $wpdb->get_results($wpdb->prepare('SELECT id, parent_id FROM %i ORDER BY id', $table), ARRAY_A) ?: [];
+
+        /** @var array<int, int|null> $parents */
+        $parents = [];
+
+        foreach ($rows as $row) {
+            $parents[(int) $row['id']] = $row['parent_id'] === null ? null : (int) $row['parent_id'];
+        }
+
+        /** @var list<int> $toTop */
+        $toTop = [];
+
+        foreach ($parents as $id => $parent) {
+            if ($parent !== null && !array_key_exists($parent, $parents)) {
+                $toTop[] = $id;
+                $parents[$id] = null;
+            }
+        }
+
+        // In id order, so the folder that opens a loop is its lowest id.
+        foreach (array_keys($parents) as $id) {
+            $seen = [$id => true];
+            $cursor = $parents[$id];
+
+            while ($cursor !== null) {
+                if ($cursor === $id) {
+                    $toTop[] = $id;
+                    $parents[$id] = null;
+
+                    break;
+                }
+
+                // A loop further up that this folder only hangs from: it is
+                // opened when the walk starts from one of its own members.
+                if (isset($seen[$cursor])) {
+                    break;
+                }
+
+                $seen[$cursor] = true;
+                $cursor = $parents[$cursor] ?? null;
+            }
+        }
+
+        foreach ($toTop as $id) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a repair write to our own table.
+            $row = $wpdb->get_row($wpdb->prepare('SELECT name, object_type FROM %i WHERE id = %d', $table, $id), ARRAY_A);
+
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $name = (string) $row['name'];
+            $free = $name;
+
+            for ($n = 2; $n < 1000; $n++) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a repair read of our own table.
+                $taken = (int) $wpdb->get_var($wpdb->prepare(
+                    'SELECT COUNT(*) FROM %i WHERE parent_id IS NULL AND object_type = %s AND name = %s AND id <> %d',
+                    $table,
+                    (string) $row['object_type'],
+                    $free,
+                    $id
+                ));
+
+                if ($taken === 0) {
+                    break;
+                }
+
+                $free = mb_substr($name, 0, 185) . ' (' . $n . ')';
+            }
+
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a repair write to our own table.
+            $wpdb->query($wpdb->prepare('UPDATE %i SET parent_id = NULL, name = %s WHERE id = %d', $table, $free, $id));
+        }
+
+        if ($toTop !== []) {
+            wp_cache_set_last_changed('folderfolio');
+        }
+
+        return count($toTop);
+    }
+
+    /**
      * Recompute path and depth for every folder, from parent_id.
      *
      * parent_id is the source of truth, so this can always rebuild the derived
@@ -275,6 +388,20 @@ class Schema
      */
     public function backfillPaths(bool $force = false): int
     {
+        if (!$force) {
+            return $this->rebuildPaths(false);
+        }
+
+        // The explicit repair is a structural write like any other, and
+        // takes its turn. A tree that stayed busy for the whole wait is
+        // reported as nothing repaired, which is what happened.
+        $fixed = TreeLock::hold(fn (): int => $this->rebuildPaths(true));
+
+        return is_int($fixed) ? $fixed : 0;
+    }
+
+    private function rebuildPaths(bool $force): int
+    {
         global $wpdb;
 
         $table = $wpdb->prefix . 'folderfolio_folders';
@@ -289,6 +416,11 @@ class Schema
                 return 0;
             }
         }
+
+        // The explicit repair first puts back in the tree what no screen
+        // can reach: a folder whose parent is gone, and folders tied into a
+        // loop. Then the paths are rebuilt from what that leaves.
+        $mended = $force ? $this->mendShape() : 0;
 
         /** @var list<array{id: string, parent_id: string|null, path: string|null, depth: string|null}> $rows */
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table, read during a migration/repair; must not be cached.
@@ -312,7 +444,7 @@ class Schema
             ];
         }
 
-        $written = 0;
+        $written = $mended;
 
         foreach ($parents as $id => $_parent) {
             $chain = [];
