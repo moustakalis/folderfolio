@@ -170,12 +170,13 @@ final class SmartRules
     /**
      * Whether any rule needs the file-size index (`Support\FileSizes`).
      *
-     * @param list<Rule> $rules
+     * @param array<mixed> $rules As `where()` takes them: one that cannot be
+     *                            read needs nothing.
      */
     public static function needsSizes(array $rules): bool
     {
         foreach ($rules as $rule) {
-            if ($rule['field'] === 'size') {
+            if (is_array($rule) && 'size' === ($rule['field'] ?? null)) {
                 return true;
             }
         }
@@ -191,7 +192,8 @@ final class SmartRules
      * person their own uploads. A date is a day, not a second, so the same
      * rule is the same SQL all day and WP_Query's cache keeps working.
      *
-     * @param list<Rule> $rules
+     * @param array<mixed> $rules Rules `sanitise()` has been through. One that
+     *                            has not, and cannot be read, matches nothing.
      */
     public static function where(array $rules): string
     {
@@ -201,10 +203,34 @@ final class SmartRules
         $parts = [];
 
         foreach ($rules as $rule) {
+            // where() is for rules sanitise() has been through, and trusted
+            // that: given one that had not — not an array, a value that is
+            // not text or a number, a type nobody knows — it threw a
+            // TypeError (security audit, phase 7; nothing can hand it such a
+            // rule today). A rule that cannot be read now matches nothing,
+            // rather than being read or being dropped: a filter that loses a
+            // condition shows more than was asked for.
+            if (
+                !is_array($rule)
+                || !is_string($rule['field'] ?? null)
+                || !is_string($rule['op'] ?? null)
+                || !is_scalar($rule['value'] ?? null)
+            ) {
+                $parts[] = '1 = 0';
+
+                continue;
+            }
+
             $value = $rule['value'];
 
             switch ($rule['field']) {
                 case 'type':
+                    if (!isset(self::FILE_TYPES[(string) $value])) {
+                        $parts[] = '1 = 0';
+
+                        break;
+                    }
+
                     $likes = array_map(
                         static fn (string $prefix): string => (string) $wpdb->prepare(
                             '%i.post_mime_type LIKE %s',

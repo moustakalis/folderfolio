@@ -244,4 +244,54 @@ class SmartFoldersTest extends WP_UnitTestCase
         $index = rest_do_request($list)->get_data()['data'];
         $this->assertSame(['Mine'], array_column($index, 'name'));
     }
+
+    /**
+     * where() is for rules sanitise() has been through, and trusted that: a
+     * rule that had not — not an array, a value that is a list, a type nobody
+     * knows — was a TypeError (security audit, phase 7). No request can hand
+     * it one; a filter in somebody's code could. Such a rule now matches
+     * nothing: a filter that drops a condition shows more than was asked for.
+     *
+     * @test
+     */
+    public function a_rule_that_cannot_be_read_matches_nothing(): void
+    {
+        $image = self::factory()->attachment->create(['post_mime_type' => 'image/jpeg', 'post_title' => 'findable']);
+
+        $found = static fn (array $rules): array => (new WP_Query([
+            'post_type' => 'attachment',
+            'post_status' => 'inherit',
+            'fields' => 'ids',
+            'posts_per_page' => -1,
+            MediaLibraryFilter::SMART_RULES_VAR => $rules,
+        ]))->posts;
+
+        // The precondition: a rule that can be read finds it.
+        $good = ['field' => 'type', 'op' => 'is', 'value' => 'image'];
+        $this->assertContains($image, $found([$good]));
+
+        foreach ([
+            'not a rule at all' => ['findable'],
+            'a number' => [7],
+            'nothing' => [null],
+            'an object' => [(object) ['field' => 'type', 'op' => 'is', 'value' => 'image']],
+            'no field' => [['op' => 'is', 'value' => 'image']],
+            'no operator' => [['field' => 'type', 'value' => 'image']],
+            'no value' => [['field' => 'type', 'op' => 'is']],
+            'a value that is a list' => [['field' => 'name', 'op' => 'contains', 'value' => ['findable']]],
+            'a field that is a list' => [['field' => ['type'], 'op' => 'is', 'value' => 'image']],
+            'a type nobody knows' => [['field' => 'type', 'op' => 'is', 'value' => "image' OR '1'='1"]],
+            'beside a good one' => [$good, 'findable'],
+        ] as $what => $rules) {
+            $sql = SmartRules::where($rules);
+
+            $this->assertStringContainsString('1 = 0', $sql, $what);
+            $this->assertStringNotContainsString("OR '1'='1'", $sql, $what);
+            $this->assertSame([], $found($rules), $what . ' found something');
+        }
+
+        // And nothing was lost for the rules that can be: unchanged.
+        $this->assertSame('', SmartRules::where([]));
+        $this->assertStringNotContainsString('1 = 0', SmartRules::where([$good]));
+    }
 }
