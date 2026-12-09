@@ -513,8 +513,12 @@ class GalleryQueryTest extends WP_UnitTestCase
         // look at, so its subfolders are not read — one read of files, not
         // three.
         wp_set_current_user($this->factory->user->create(['role' => 'administrator']));
-        $this->assertNotWPError(\FolderFolio::createFolder('Under one', $this->folder));
-        $this->assertNotWPError(\FolderFolio::createFolder('Under two', $this->folder));
+        // (A file in each: an empty subfolder would not be read anyway.)
+        foreach (['Under one', 'Under two'] as $name) {
+            $under = \FolderFolio::createFolder($name, $this->folder);
+            $this->assertNotWPError($under);
+            $this->manyImages(1, $under->id);
+        }
         wp_set_current_user(0);
 
         $deep = $this->watched(['folderIds' => [$this->folder], 'orderBy' => 'folder', 'includeDescendants' => true]);
@@ -526,8 +530,9 @@ class GalleryQueryTest extends WP_UnitTestCase
         $this->assertSame(10, $deep['sorts']);
 
         // A folder of 520 subfolders, a file in each, and a second folder
-        // beside it: 500 folders are walked — the first and 499 of its
-        // subfolders — and then no more, the second folder included.
+        // beside it: 500 folders are read — 500 of its subfolders, the
+        // folder itself holding nothing — and then no more, the second
+        // folder included.
         wp_set_current_user($this->factory->user->create(['role' => 'administrator']));
         $wide = \FolderFolio::createFolder('Wide');
         $beside = \FolderFolio::createFolder('Beside');
@@ -558,12 +563,64 @@ class GalleryQueryTest extends WP_UnitTestCase
 
         $walked = $this->watched(['folderIds' => [$wide->id, $beside->id], 'orderBy' => 'folder', 'includeDescendants' => true]);
 
-        $this->assertSame(array_slice($oldestFirst, 0, GalleryQuery::MAX_SUBFOLDERS - 1), $walked['found'], 'the folder itself and 499 of its subfolders, in the tree\'s order');
+        // The folder itself holds nothing now, so it is not one of the 500.
+        $this->assertSame(array_slice($oldestFirst, 0, GalleryQuery::MAX_SUBFOLDERS), $walked['found'], '500 of its subfolders, in the tree\'s order');
         $this->assertNotContains($inBeside, $walked['found'], 'the allowance is for all the folders together');
+        // The pictures alone would not tell: a gallery shows 500 at most,
+        // however many folders were read for them.
+        $this->assertCount(
+            GalleryQuery::MAX_SUBFOLDERS,
+            array_filter(
+                $walked['sql'],
+                static fn (string $sql): bool => str_contains($sql, "FROM {$wpdb->posts}") && str_contains($sql, 'folderfolio_attachment_folders')
+            ),
+            'more folders were read than the allowance'
+        );
 
         // Without subfolders the second folder is its own one read.
         $flat = $this->watched(['folderIds' => [$wide->id, $beside->id], 'orderBy' => 'folder']);
         $this->assertSame([$inBeside], $flat['found']);
+    }
+
+    /**
+     * The allowance is of folders that hold something. Its first form
+     * counted every folder, and on the dev site — a thousand folders, one
+     * file — the walk ran out before the file: a gallery of the top-level
+     * folders in folder order had shown one picture and showed none.
+     *
+     * @test
+     */
+    public function an_empty_folder_is_neither_read_nor_counted(): void
+    {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'folderfolio_folders';
+        $next = (int) $wpdb->get_var("SELECT MAX(id) FROM {$table}") + 1;
+        $rows = [];
+
+        // 600 empty subfolders, and then one with a picture in it.
+        for ($i = 0; $i <= 600; $i++) {
+            $id = $next + $i;
+            $rows[] = "({$id}, {$this->folder}, 'Empty {$i}', 'empty-{$i}', '/{$this->folder}/{$id}/', 1, 'attachment', {$i}, 1)";
+        }
+
+        $wpdb->query("INSERT INTO {$table} (id, parent_id, name, slug, path, depth, object_type, sort_order, created_by) VALUES " . implode(',', $rows));
+
+        $last = $this->manyImages(1, $next + 600)[0];
+
+        wp_set_current_user(0);
+
+        $seen = $this->watched(['folderIds' => [$this->folder], 'orderBy' => 'folder', 'includeDescendants' => true]);
+
+        $this->assertSame([$last], $seen['found'], 'the picture behind six hundred empty folders');
+        $this->assertCount(
+            1,
+            array_filter(
+                $seen['sql'],
+                static fn (string $sql): bool => str_contains($sql, "FROM {$wpdb->posts}") && str_contains($sql, 'folderfolio_attachment_folders')
+            ),
+            'an empty folder was asked for its files'
+        );
     }
 
     /**

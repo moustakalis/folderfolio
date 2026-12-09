@@ -670,6 +670,41 @@ class AttachmentFolderRepository
     }
 
     /**
+     * Which folders of a subtree hold anything, the folder itself included.
+     *
+     * For a reader that is a query a folder and walks a bounded number of
+     * them: an empty folder has nothing to say, and should neither cost a
+     * query nor count against the walk.
+     *
+     * @return list<int>
+     */
+    public function subtreeFoldersHolding(string $path): array
+    {
+        // An empty path is a prefix of every folder's (review H1).
+        if (FolderPath::ids($path) === []) {
+            return [];
+        }
+
+        $wpdb = $this->wpdb;
+        $folders = $wpdb->prefix . 'folderfolio_folders';
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table, no core API; read live, and the cached reader (GalleryQuery) keys on the 'folderfolio' last_changed every write bumps.
+        $ids = $wpdb->get_col(
+            $wpdb->prepare(
+                'SELECT DISTINCT a.folder_id
+                 FROM %i AS a
+                 INNER JOIN %i AS f ON f.id = a.folder_id
+                 WHERE f.path LIKE %s',
+                $this->table(),
+                $folders,
+                $wpdb->esc_like($path) . '%'
+            )
+        ) ?: [];
+
+        return array_map('intval', $ids);
+    }
+
+    /**
      * Attachment ids in a folder and everything beneath it.
      *
      * @return list<int>

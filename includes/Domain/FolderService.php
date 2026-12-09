@@ -1695,6 +1695,12 @@ class FolderService
      * allowance — reaches nothing. Zero and the default are "no bound", for
      * a caller that is not a page.
      *
+     * **Only a folder that holds something is read, and only such a folder
+     * is counted.** Asked first, in one query: the first form of the bound
+     * counted every folder, and on a tree of a thousand folders with one
+     * file in it — the dev site's — the walk ran out before it reached the
+     * file, and a gallery that had shown one picture showed none.
+     *
      * @return list<int>
      */
     public function orderedSubtreeAttachmentIds(int $folderId, int $atMost = 0, int &$foldersLeft = PHP_INT_MAX): array
@@ -1706,8 +1712,13 @@ class FolderService
         }
 
         $ids = [];
+        $holding = array_flip($this->assignments->subtreeFoldersHolding($folder->path));
 
         foreach ($this->folders->subtree($folder->path) as $row) {
+            if (!isset($holding[(int) $row['id']])) {
+                continue;
+            }
+
             if ($foldersLeft <= 0 || ($atMost > 0 && count($ids) >= $atMost)) {
                 break;
             }

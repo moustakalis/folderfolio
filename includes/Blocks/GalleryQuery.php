@@ -72,7 +72,8 @@ final class GalleryQuery
      *
      * So the ids are read in order up to `MAX_IDS`, across every folder the
      * gallery was given, walking no more than `MAX_SUBFOLDERS` folders for
-     * them; and the posts are asked for `MAX` at a time, from the front,
+     * them — folders that hold something: an empty one is neither read nor
+     * counted; and the posts are asked for `MAX` at a time, from the front,
      * until the gallery is full. No query sorts more than `MAX` rows.
      */
     public const MAX_IDS = 5000;
