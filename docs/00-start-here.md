@@ -294,7 +294,9 @@ fixes after Nick's picks — is in the Claude project as
   - **Trap: the plugin has three tables**, not four — folders, the
     filing table and folder meta. Locks, sorts, stars and kinds are meta.
 - **Phase 7 is done** (9 Dec): the public surface. Nothing Critical or
-  High; **one Medium and two Notes, none fixed — findings first.** With it
+  High; one Medium and two Notes. **Fixed on 10 Dec (Nick: "C1, V1 bin,
+  both small ones"): C1, the bin half of V1, and the two traps below it;
+  E1 and V1's other half are left on purpose.** With it
   the gate for `v1.0.0` is met (phases 0–5 and 7, no open Critical or
   High). `tests/security/public.py`; the record is
   `progress-2026-12-09c-security-audit-phase-7.md`.
@@ -309,12 +311,27 @@ fixes after Nick's picks — is in the Claude project as
     folder ids, fifty of them, with subfolders. Behind nginx and PHP-FPM
     with four workers, four such requests and the login page gets no
     answer in 15 s. Every other order: under a second at 100,000.
+    **Fixed**: in folder order the ids are read in order up to
+    `GalleryQuery::MAX_IDS` (5,000) for all the gallery's folders together,
+    walking at most `MAX_SUBFOLDERS` (500) folders for them
+    (`orderedAttachmentIds($id, $atMost)`,
+    `orderedSubtreeAttachmentIds($id, $atMost, &$foldersLeft)`), and the
+    posts are asked for 500 at a time from the front until the gallery is
+    full (`inTheirOrder()`). No query sorts more than 500 rows. 100,000
+    files: **0.21 s**; a Contributor's render 0.08 s; 2,000 subfolders
+    0.27 s; the login page answers while four run. A hidden file among the
+    first 500 no longer leaves a gap: the next piece fills it.
   - **V1, a Note: "public" is `is_post_publicly_viewable()`**, core's own
     rule, and core's REST is stricter than it in two corners — a file
     whose parent post is in the bin (and was published when binned), and a
     file on a published post of a type that is not public. The gallery
     shows both, as core's attachment page does; the REST media routes
     refuse both. On passwords the gallery is the stricter one.
+    **The bin half is fixed** (`onABinnedPost()`: a file whose parent's own
+    status is `trash` is not shown, and is back when the post is). **The
+    type half is left on purpose**: a picture uploaded while editing a
+    synced pattern hangs on a post of a type that is not public, and is
+    meant to be seen.
   - **E1, a Note: a Contributor can ask the gallery about any folder** —
     by id through the block renderer, by a guessed path in a draft's
     shortcode. It shows them only public files and never a name; what they
@@ -332,12 +349,18 @@ fixes after Nick's picks — is in the Claude project as
     asks WordPress for the folder's files with `folderfolio_folder` on the
     query — so "the filter acted on the front end" is not by itself a
     visitor's doing; which folder it acted for is.
-  - **Trap: `limit` is taken before the image check.** A document among
-    the newest N leaves a gallery of fewer than N.
-  - **Trap: `SmartRules::where()` trusts its rules.** Given rules that were
-    never sanitised it throws a `TypeError` (an unknown type, a rule that
-    is not an array); nothing of theirs reaches SQL unquoted, and no
-    request can put rules on a query.
+  - **`limit` was taken before the image check** — a document among the
+    newest N left a gallery of fewer than N. Fixed: the gallery asks the
+    database for images (`post_mime_type => image`), in every order.
+  - **`SmartRules::where()` and `needsSizes()` trusted their rules** —
+    given rules that were never sanitised they threw a `TypeError`. Fixed:
+    **a rule that cannot be read matches nothing** (`1 = 0`), rather than
+    being dropped: a filter that loses a condition shows more than was
+    asked for. No request can put rules on a query.
+  - **Trap: a control that passes is telling you something.** The first
+    control on `where()`'s guard found nothing: `$notAnArray['field'] ??
+    null` is null for a string, a number and null, so the `is_array()`
+    line was only ever needed for an object — and no test handed it one.
 - **Phase 6 is done** (9 Dec): logic, races and availability. Nothing
   Critical or High; one Medium, three Lows, three Notes — **all seven
   fixed the same day** (Nick: "L1: 3, address K1–K3 and W1, M1, I1"). The
