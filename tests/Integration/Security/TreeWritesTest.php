@@ -123,6 +123,81 @@ class TreeWritesTest extends WP_UnitTestCase
         }
     }
 
+    /** The filing table, as text. */
+    private function filings(): string
+    {
+        global $wpdb;
+
+        return (string) $wpdb->get_var(
+            "SELECT COALESCE(GROUP_CONCAT(CONCAT_WS(':', folder_id, attachment_id, sort_order) ORDER BY folder_id, attachment_id SEPARATOR '|'), '') FROM {$wpdb->prefix}folderfolio_attachment_folders"
+        );
+    }
+
+    /**
+     * O1 and O2: a filing asks whether its folder is there and then writes,
+     * and an arrangement reads the order and then writes all of it. Raced on
+     * the rig, 4 of 25 each: files left filed in a folder a delete had just
+     * taken (in no folder, and not in Unassigned), and one of two
+     * arrangements lost. So the filing writes take the tree's turn as well.
+     *
+     * @test
+     */
+    public function every_filing_write_waits_its_turn_too(): void
+    {
+        $a = $this->folder('A');
+        $b = $this->folder('B');
+        $files = self::factory()->attachment->create_many(4);
+        $spare = self::factory()->attachment->create();
+
+        $this->assertSame(4, $this->service->assignAttachments($a->id, $files));
+        $this->assertSame(4, $this->service->moveFiles($a->id, $files, 'start'));
+        $before = $this->filings();
+        $this->assertNotSame('', $before);
+
+        $writes = [
+            'file in a folder' => fn () => $this->service->assignAttachments($b->id, [$spare]),
+            'move into a folder' => fn () => $this->service->assignAttachments($b->id, [$files[0]], FolderService::MODE_MOVE),
+            'arrange a folder' => fn () => $this->service->moveFiles($a->id, [$files[3]], 'start'),
+            'take out of a folder' => fn () => $this->service->unassignAttachments($a->id, [$files[0]]),
+            'take out of every folder' => fn () => $this->service->unassignAttachments(null, [$files[1]]),
+            'move between folders' => fn () => $this->service->moveAttachments($a->id, $b->id, [$files[2]]),
+        ];
+
+        foreach ($writes as $what => $write) {
+            $answer = $this->whileSomebodyElseHasTheTree($write);
+
+            $this->assertWPError($answer, $what);
+            $this->assertSame('folderfolio_tree_busy', $answer->get_error_code(), $what);
+            $this->assertSame($before, $this->filings(), $what . ' wrote something');
+        }
+
+        // And with the tree free, each is what it was.
+        $this->assertSame(1, $this->service->assignAttachments($b->id, [$spare]));
+        $this->assertSame(4, $this->service->moveFiles($a->id, [$files[3]], 'start'), 'the folder is written whole');
+        $this->assertSame(1, $this->service->moveAttachments($a->id, $b->id, [$files[2]]));
+        $this->assertSame(1, $this->service->unassignAttachments($a->id, [$files[0]]));
+
+        // A move between folders opens a transaction, and a lock taken inside
+        // one is granted to a snapshot from before it: the turn is taken first.
+        $turnWhenItOpened = null;
+        $watch = static function (string $query) use (&$turnWhenItOpened): string {
+            if (null === $turnWhenItOpened && 1 === preg_match('/^\s*(START TRANSACTION|SAVEPOINT)/i', $query)) {
+                $turnWhenItOpened = TreeLock::turn();
+            }
+
+            return $query;
+        };
+        add_filter('query', $watch);
+        $this->assertSame(1, $this->service->moveAttachments($a->id, $b->id, [$files[1]]));
+        remove_filter('query', $watch);
+        $this->assertNotNull($turnWhenItOpened, 'a transaction was opened');
+        $this->assertGreaterThan(0, $turnWhenItOpened, 'and the tree was already held when it was');
+
+        // A delete that hands its files on files them inside its own turn.
+        $this->assertNotWPError($this->service->delete($b->id, FolderService::CHILDREN_CASCADE, $a->id));
+        $this->assertSame(0, TreeLock::turn(), 'and the turn is given back');
+    }
+
     /** @test */
     public function every_structural_write_waits_its_turn_and_is_refused_when_the_tree_stays_busy(): void
     {

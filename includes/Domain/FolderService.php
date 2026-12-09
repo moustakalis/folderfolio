@@ -1520,7 +1520,7 @@ class FolderService
      * @param string           $mode One of the MODE_* constants; validated below.
      * @return int|WP_Error Number of attachments filed.
      */
-    public function assignAttachments(
+    private function assignAttachmentsHeld(
         int $folderId,
         array $attachmentIds,
         string $mode = self::MODE_ADD,
@@ -1710,7 +1710,7 @@ class FolderService
      * @param list<int|string> $attachmentIds
      * @return int|WP_Error How many positions were written.
      */
-    public function moveFiles(int $folderId, array $attachmentIds, string $place, ?int $anchorId = null): int|WP_Error
+    private function moveFilesHeld(int $folderId, array $attachmentIds, string $place, ?int $anchorId = null): int|WP_Error
     {
         $folder = $this->folders->find($folderId);
 
@@ -1797,7 +1797,7 @@ class FolderService
      * @param list<int|string> $attachmentIds
      * @return int|WP_Error
      */
-    public function unassignAttachments(?int $folderId, array $attachmentIds): int|WP_Error
+    private function unassignAttachmentsHeld(?int $folderId, array $attachmentIds): int|WP_Error
     {
         $ids = array_values(array_unique(array_map('intval', $attachmentIds)));
 
@@ -1840,7 +1840,7 @@ class FolderService
      * @param list<int|string> $attachmentIds
      * @return int|WP_Error
      */
-    public function moveAttachments(
+    private function moveAttachmentsHeld(
         int $sourceFolderId,
         int $destinationFolderId,
         array $attachmentIds
@@ -2387,5 +2387,68 @@ class FolderService
     ): Folder|WP_Error
     {
         return TreeLock::hold(fn () => $this->getOrCreateByPathHeld($path, $objectType, $parentId));
+    }
+
+    // The filing writes take the same turn — security audit, O1 and O2.
+    //
+    // A file is filed in a folder that a delete is taking away (O2: its rows
+    // are left naming no folder, so the file is in no folder and not in
+    // Unassigned), and a folder's files are arranged from an order somebody
+    // else has just changed (O1: one arrangement is lost). Each is a question
+    // asked and a write made with nothing held in between, which is what the
+    // tree's lock is for. One lock and not a second: a filing has to wait on
+    // what the delete holds, and two locks would need an order to be taken in.
+
+    /**
+     * `assignAttachmentsHeld()`, in the tree's turn — `TreeLock`.
+     *
+     * @param list<int|string> $attachmentIds
+     * @param string           $mode One of the MODE_* constants.
+     * @return int|WP_Error Number of attachments filed.
+     */
+    public function assignAttachments(
+        int $folderId,
+        array $attachmentIds,
+        string $mode = self::MODE_ADD,
+        ?string $importRun = null
+    ): int|WP_Error {
+        return TreeLock::hold(fn () => $this->assignAttachmentsHeld($folderId, $attachmentIds, $mode, $importRun));
+    }
+
+    /**
+     * `moveFilesHeld()`, in the tree's turn — `TreeLock`.
+     *
+     * @param list<int|string> $attachmentIds
+     * @return int|WP_Error How many positions were written.
+     */
+    public function moveFiles(int $folderId, array $attachmentIds, string $place, ?int $anchorId = null): int|WP_Error
+    {
+        return TreeLock::hold(fn () => $this->moveFilesHeld($folderId, $attachmentIds, $place, $anchorId));
+    }
+
+    /**
+     * `unassignAttachmentsHeld()`, in the tree's turn — `TreeLock`.
+     *
+     * @param list<int|string> $attachmentIds
+     * @return int|WP_Error
+     */
+    public function unassignAttachments(?int $folderId, array $attachmentIds): int|WP_Error
+    {
+        return TreeLock::hold(fn () => $this->unassignAttachmentsHeld($folderId, $attachmentIds));
+    }
+
+    /**
+     * `moveAttachmentsHeld()`, in the tree's turn — `TreeLock`. It opens a
+     * transaction, so the lock is taken here, before it.
+     *
+     * @param list<int|string> $attachmentIds
+     * @return int|WP_Error
+     */
+    public function moveAttachments(
+        int $sourceFolderId,
+        int $destinationFolderId,
+        array $attachmentIds
+    ): int|WP_Error {
+        return TreeLock::hold(fn () => $this->moveAttachmentsHeld($sourceFolderId, $destinationFolderId, $attachmentIds));
     }
 }
