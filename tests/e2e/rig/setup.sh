@@ -103,6 +103,11 @@ $WP plugin activate folderfolio
 # the rest of the suite: ELEMENTOR_ZIP=/path/to/elementor.zip.
 if [ -n "${ELEMENTOR_ZIP:-}" ]; then
   $WP plugin install "$ELEMENTOR_ZIP"
+  # Elementor opens a guide of its own over the editor, once, on a new
+  # site's third visit to it (modules/widget-creation/angie-promotion.php)
+  # — and whichever spec makes that visit cannot click the panel under it.
+  # Seen 10 Dec in hostile.spec.ts; with this option it has been shown.
+  $WP option update elementor_angie_guide_auto_shown yes
 fi
 
 php -r '
