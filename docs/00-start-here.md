@@ -321,8 +321,13 @@ fixes after Nick's picks — is in the Claude project as
     being deleted: 4 of 25 leave filing rows that name no folder, and
     those files are in no folder **and not in Unassigned** until somebody
     runs *Forget deleted files* (the Status tab counts them). The same
-    filing twice, and one file moved two ways: 0. **Open, for a pick: the
-    filing writes do not take the tree's lock.** *More than two at once*
+    filing twice, and one file moved two ways: 0. **Both fixed the same
+    day (Nick: yes): the four filing writes take the tree's lock** —
+    `assignAttachments()`, `unassignAttachments()`, `moveAttachments()`,
+    `moveFiles()`, each a `…Held()` behind `TreeLock::hold()`. One lock
+    and not a second, because a filing has to wait on what the delete
+    holds. `moveAttachments()` opens a transaction, so it takes the turn
+    itself, before it. Sent again: 0 of 25 for both. *More than two at once*
     (a ring of four moves, one name six times, eight writes of every
     kind): 0 of 25 each. *256 MB* (`edge.py`, folders by SQL past the
     limit): the tree answers at 70,000 empty folders and not at 72,000;

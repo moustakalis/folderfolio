@@ -56,7 +56,11 @@ Errors: `folderfolio_name_required`, `folderfolio_name_too_long`,
 `folderfolio_max_depth_exceeded`, `folderfolio_locked`, `folderfolio_too_many_folders`.
 
 **Two errors any write that shapes the tree can answer** — create, rename, move,
-reorder, copy, delete, a bulk create, a path made on the way:
+reorder, copy, delete, a bulk create, a path made on the way. The first of them
+is also what **a write that files** can answer — `assignAttachments()`,
+`unassignAttachments()`, a move between folders, `moveFiles()` — because those
+take the same turn: a file is not filed in a folder that is being deleted, and
+two arrangements of one folder's files are made one after the other.
 
 - `folderfolio_tree_busy` (the error carries 409; over REST it is a 400 with the
   code in its body, as every refusal of the folder routes is). One such write runs at a time for a site's tree,
