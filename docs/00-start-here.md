@@ -294,9 +294,35 @@ fixes after Nick's picks — is in the Claude project as
   - **Trap: the plugin has three tables**, not four — folders, the
     filing table and folder meta. Locks, sorts, stars and kinds are meta.
 - **Phase 6 is done** (9 Dec): logic, races and availability. Nothing
-  Critical or High; **one Medium, three Lows, three Notes, none fixed** —
-  findings first. The record is
-  `progress-2026-12-09-security-audit-phase-6.md`.
+  Critical or High; one Medium, three Lows, three Notes — **all seven
+  fixed the same day** (Nick: "L1: 3, address K1–K3 and W1, M1, I1"). The
+  record is `progress-2026-12-09-security-audit-phase-6.md`; what follows
+  is what was found, and then what was done about it.
+  - **The fixes.** `Database\TreeLock`: one named lock for a site's tree,
+    taken **before** the transaction opens; create, rename, move, reorder,
+    copy, delete, a bulk create and `getOrCreateByPath()` each run inside
+    it, questions and all (`folderfolio_tree_busy`, 409, after a 15 s
+    wait). **Repair folder tree mends a loop and a missing parent**
+    (`Schema::mendShape()`: to the top level, the loop opened at its
+    lowest id). `Domain\FolderLimit`: **a tree holds 20,000 folders**
+    (`folderfolio_max_folders`), asked inside the lock by create, copy, a
+    bulk plan and an import's start. **The tree read holds each node
+    once**: 97 MB became 51 at 21,209 folders with 100,000 files. A move
+    asks its path's width (`folderfolio_path_too_long`). A copy writes
+    what is under its root straight to the table — two statements a
+    folder, where it was five. An import's report counts the folders it
+    put at the top level (`moved_to_top`). `TreeWritesTest`.
+  - **Trap: PHP has no move.** Passing a variable to a function that
+    writes on it copies it, because the caller still holds it; only a
+    value nobody else holds is written in place. `FolderTree::moved()` and
+    `FolderService::handOver()` empty the variable and return the value,
+    and that is what kept the counted tree from being held twice.
+  - **Trap: `$wpdb` keeps every row of its last result** until the next
+    query. After a read of 20,000 rows that is a second copy of them;
+    `$wpdb->flush()` lets it go.
+  - **Trap: a lock is taken before the transaction, never inside it.** A
+    transaction that opened first reads a snapshot from before the lock
+    was granted — the stale answer the lock was for.
   - **Every structural write asks first and writes afterwards, with
     nothing held in between.** Two requests at the same instant, natural
     timing, 25 attempts each (`tests/security/races.py`): two moves made a
