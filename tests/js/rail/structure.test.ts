@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { chunk, isInDirectory, isLitter, planStructure } from '../../../assets/src/lib/structure';
+import { chunk, foldersByPath, isInDirectory, isLitter, planStructure } from '../../../assets/src/lib/structure';
 
 describe('planStructure — the folders a dropped directory needs', () => {
     it('makes each directory that holds a file once, in the order met', () => {
@@ -111,5 +111,64 @@ describe('chunk', () => {
     it('splits into turns of the given size', () => {
         assert.deepEqual(chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);
         assert.deepEqual(chunk([], 500), []);
+    });
+});
+
+// Security audit, D1. The bulk route skips a blank line, and PHP's trim()
+// takes NUL for blank where JavaScript's does not. A path counted here and
+// skipped there came back one row short, and every file after it landed one
+// folder off.
+describe('a forged directory the server would not count', () => {
+    it('does not count a directory named NUL either', () => {
+        const plan = planStructure(['\0/a.png', 'After/b.png', 'Later/c.png']);
+
+        assert.deepEqual(plan.paths, ['After', 'Later']);
+        // a has no directory left above it: it goes where a plain upload goes.
+        assert.deepEqual(plan.place, [-1, 0, 1]);
+    });
+
+    it('counts NUL as blank beside whitespace, and inside a longer path', () => {
+        const plan = planStructure([' \0\t/a.png', '\0\0/Deep/b.png', 'Brand/\0/c.png']);
+
+        assert.deepEqual(plan.paths, ['Deep', 'Brand']);
+        assert.deepEqual(plan.place, [-1, 0, 1]);
+    });
+
+    it('sends no line that PHP’s trim() would empty', () => {
+        // trim()'s own list: space, tab, newline, carriage return, NUL, vertical tab.
+        const blank = [' ', '\t', '\n', '\r', '\0', '\v', ' \0 ', '\0\v\t'];
+        const plan = planStructure(blank.flatMap((name, at) => [`${name}/f${at}.png`, `Real${at}/${name}/g${at}.png`]));
+
+        for (const path of plan.paths) {
+            assert.notEqual(path.replace(/^[ \t\n\r\0\v]+|[ \t\n\r\0\v]+$/g, ''), '', JSON.stringify(path));
+        }
+
+        assert.equal(plan.paths.length, blank.length);
+    });
+});
+
+describe('foldersByPath — the rows read against the lines sent', () => {
+    it('pairs a row with its path by position', () => {
+        const ids = foldersByPath(['Brand', 'Brand/Logos'], [{ folder_id: 7 }, { folder_id: 9 }]);
+
+        assert.deepEqual([...(ids ?? [])], [['Brand', 7], ['Brand/Logos', 9]]);
+    });
+
+    it('pairs nothing when the rows are one short', () => {
+        // The line the server skipped was the first: by position, After would
+        // be given Later's folder.
+        assert.equal(foldersByPath(['Skipped', 'After', 'Later'], [{ folder_id: 7 }, { folder_id: 9 }]), null);
+    });
+
+    it('pairs nothing when there is a row too many, or no rows at all', () => {
+        assert.equal(foldersByPath(['Brand'], [{ folder_id: 7 }, { folder_id: 9 }]), null);
+        assert.equal(foldersByPath(['Brand'], undefined), null);
+        assert.equal(foldersByPath(['Brand'], []), null);
+    });
+
+    it('leaves out a row that made no folder', () => {
+        const ids = foldersByPath(['Brand', 'Other'], [{ folder_id: 7 }, {}]);
+
+        assert.deepEqual([...(ids ?? [])], [['Brand', 7]]);
     });
 });

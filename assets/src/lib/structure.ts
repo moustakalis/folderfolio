@@ -59,7 +59,20 @@ function segmentsOf(relativePath: string): string[] {
     return relativePath
         .split('/')
         .map((segment) => segment.replace(/[\r\n]+/g, ' '))
-        .filter((segment) => segment.trim() !== '');
+        .filter((segment) => !isBlank(segment));
+}
+
+/**
+ * True for a segment the server would count as nothing.
+ *
+ * Whitespace, and NUL: the bulk route skips a blank line and PHP's `trim()`,
+ * which decides what blank is, takes U+0000 for blank where JavaScript's
+ * does not. A directory named NUL exists on no file system, but a forged
+ * drop can say one, and a path this side counted and that side skipped put
+ * every later file one folder off (security audit, D1).
+ */
+function isBlank(segment: string): boolean {
+    return segment.replace(/\0/g, '').trim() === '';
 }
 
 /**
@@ -109,6 +122,38 @@ export function planStructure(relativePaths: readonly string[]): StructurePlan {
     });
 
     return { paths, place };
+}
+
+/**
+ * Which folder each path became: the bulk route's rows, read against the
+ * lines that were sent.
+ *
+ * The route answers with one row per line it counted, in the order sent, and
+ * a row has no other tie to its line — so a row's index is its path's index
+ * **only while there are as many rows as paths**. One row short and every
+ * path after the missing one would be given its neighbour's folder. So the
+ * count is asked first, and when it is wrong nothing is paired at all: null,
+ * and the files go where a plain upload would (security audit, D1).
+ */
+export function foldersByPath(
+    paths: readonly string[],
+    rows: ReadonlyArray<{ folder_id?: number }> | undefined
+): Map<string, number> | null {
+    if (!Array.isArray(rows) || rows.length !== paths.length) {
+        return null;
+    }
+
+    const ids = new Map<string, number>();
+
+    paths.forEach((path, at) => {
+        const id = rows[at]?.folder_id;
+
+        if (typeof id === 'number' && id > 0) {
+            ids.set(path, id);
+        }
+    });
+
+    return ids;
 }
 
 /**

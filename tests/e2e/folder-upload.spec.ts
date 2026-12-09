@@ -221,6 +221,22 @@ test.describe('uploading a folder structure', () => {
             .toEqual({ '.': ['ff9e2e-bottom', 'ff9e2e-top'] });
     });
 
+    // Security audit, D1. No disk has a directory named NUL, but a forged
+    // drop can name one. The server skips that line and the rail used to
+    // count it, so the rows came back one short and every later file was
+    // filed one folder off: a in After, b in Later, c loose.
+    test('a forged directory the server skips does not shift the files after it', async ({ page }) => {
+        await dropTree(page, ['\u0000/ff9e2e-a.png', 'After/ff9e2e-b.png', 'Later/ff9e2e-c.png']);
+
+        await expect
+            .poll(() => filed(page, root), { timeout: 120_000 })
+            .toEqual({
+                '.': ['ff9e2e-a'],
+                After: ['ff9e2e-b'],
+                Later: ['ff9e2e-c'],
+            });
+    });
+
     // Board UzMC1qdGkxa2JQckXu65tW, option B: a link under core's Select
     // Files. The system's folder chooser cannot be driven, so the chooser's
     // answer is put on the input — Files carrying webkitRelativePath, as a

@@ -41,7 +41,7 @@
 import { apiFetch, errorMessage, t } from './api';
 import { can } from '../lib/can';
 import { redrawUpload, showUpload } from '../lib/filter';
-import { chunk, isInDirectory, isLitter, planStructure } from '../lib/structure';
+import { chunk, foldersByPath, isInDirectory, isLitter, planStructure } from '../lib/structure';
 
 const PARAM = 'folderfolio_folder';
 
@@ -96,7 +96,9 @@ interface BulkRow {
  * refusal.
  *
  * Rows come back one per line, in the order sent, so a row's index is its
- * path's index.
+ * path's index — while there are as many rows as lines, which is asked of
+ * both answers (`foldersByPath()`). When there are not, nothing is made and
+ * nothing is paired: an empty `error` is "refused, with no reason to give".
  */
 async function makeFolders(
     paths: string[],
@@ -115,6 +117,10 @@ async function makeFolders(
                 method: 'POST',
                 data: body(turn),
             });
+            if (foldersByPath(turn, plan.data?.rows) === null) {
+                return { ids, error: '' };
+            }
+
             const refused = plan.data.rows.find((row) => typeof row.error === 'string');
 
             if (refused?.error) {
@@ -128,13 +134,13 @@ async function makeFolders(
                 data: body(turn),
             });
 
-            turn.forEach((path, at) => {
-                const id = made.data.rows[at]?.folder_id;
+            const paired = foldersByPath(turn, made.data?.rows);
 
-                if (typeof id === 'number' && id > 0) {
-                    ids.set(path, id);
-                }
-            });
+            if (paired === null) {
+                return { ids, error: '' };
+            }
+
+            paired.forEach((id, path) => ids.set(path, id));
         }
     } catch (error) {
         // A turn refused after its plan passed — somebody else's write in
@@ -231,7 +237,7 @@ export function watchStructure(uploader: WpUploader, target: () => string): void
                             'uploadFoldersFailed',
                             'The folders in this upload could not be made, so its files are uploading without them. %s',
                             error
-                        )
+                        ).trim()
                     );
                 }
 
