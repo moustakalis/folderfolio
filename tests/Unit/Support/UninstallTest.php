@@ -29,6 +29,7 @@ class UninstallTest extends TestCase
         'folderfolio_smart' => 'the smart folder query var',
         'folderfolio_smart_rules' => 'an internal query var',
         'folderfolio_startup' => 'a URL marker',
+        'folderfolio_nonce' => 'the parameter Add New carries its nonce in',
         'folderfolio_manage_folders' => 'a capability name, not stored by us',
         'folderfolio_zip' => 'an admin-post action',
         'folderfolio_save_settings' => 'an admin-post action',

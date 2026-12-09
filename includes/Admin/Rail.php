@@ -688,6 +688,9 @@ final class Rail
                 'lock' => Capabilities::can('lock', $type),
                 'download' => Capabilities::can('download', $type),
             ],
+            // What *Add New* carries beside the folder, so that the new post
+            // is filed there — Admin\PostFolders::fileNewPost().
+            'newPostNonce' => PostFolders::nonceFor($type),
         ];
     }
 

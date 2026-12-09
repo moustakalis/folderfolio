@@ -29,9 +29,20 @@ use FolderFolio\Support\PostTypes;
  *   editor opens — is filed there. The panel then opens with that folder
  *   ticked, and it can be unticked like any other. FileBird does the same
  *   from the referrer; a parameter in the link says it without guessing.
+ *   The link carries a nonce of its own beside the folder (`NONCE_VAR`), and
+ *   the filing asks for it: opening that address is a GET, and a link on
+ *   another site could otherwise file a signed-in person's new draft in a
+ *   folder of its choosing (security audit, G1).
  */
 final class PostFolders
 {
+    /**
+     * The parameter the *Add New* link carries its nonce in. Its own name
+     * and its own action: the REST nonce is never put in an address, where
+     * core would read `?_method=POST&_wpnonce=…` as a write.
+     */
+    public const NONCE_VAR = 'folderfolio_nonce';
+
     public function __construct(
         private readonly FolderService $folders = new FolderService()
     ) {
@@ -41,6 +52,29 @@ final class PostFolders
     {
         add_action('enqueue_block_editor_assets', [$this, 'enqueueAssets']);
         add_action('wp_insert_post', [$this, 'fileNewPost'], 10, 3);
+    }
+
+    /**
+     * The nonce action for filing a new post of one type. Per type, so a
+     * link made on the Pages list opens nothing on Posts.
+     */
+    public static function nonceAction(string $type): string
+    {
+        return 'folderfolio_new_post-' . $type;
+    }
+
+    /**
+     * The nonce the rail writes into *Add New* on this type's list screen,
+     * or null where there is nothing for it to open: media's Add New uploads,
+     * and a person who cannot file has no link to make.
+     */
+    public static function nonceFor(string $type): ?string
+    {
+        if (PostTypes::MEDIA === $type || !Capabilities::can('assign', $type)) {
+            return null;
+        }
+
+        return wp_create_nonce(self::nonceAction($type));
     }
 
     public function enqueueAssets(): void
@@ -144,10 +178,12 @@ final class PostFolders
      * File the post *Add New* just made into the folder its link named.
      *
      * Only the auto-draft `post-new.php` inserts, only on that screen, only
-     * with the parameter present, and only through `assignAttachments()` — so
-     * the folder has to be this type's, the person has to be allowed to file
-     * into it and to edit this post, and a lock or a stale id fails quietly
-     * rather than stopping a new post from opening.
+     * with the parameter present, only with the link's own nonce beside it,
+     * and only through `assignAttachments()` — so the address has to be one
+     * this person's own list screen made, the folder has to be this type's,
+     * the person has to be allowed to file into it and to edit this post,
+     * and a lock, a stale id or a missing nonce fails quietly rather than
+     * stopping a new post from opening.
      *
      * @param int   $postId
      * @param mixed $post
@@ -161,9 +197,16 @@ final class PostFolders
             return;
         }
 
-        // A GET parameter on a screen the person opened; the capability
-        // checks inside assignAttachments() are what matter, not a nonce.
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a GET on a screen the person opened; normalizeFolderId() is the sanitiser, an int or null
+        // Opening this screen is a GET, and anybody can write a link to it.
+        // Without the nonce the rail put in *Add New*, the editor opens and
+        // nothing is filed.
+        $nonce = isset($_GET[self::NONCE_VAR]) ? sanitize_text_field(wp_unslash($_GET[self::NONCE_VAR])) : '';
+
+        if (false === wp_verify_nonce($nonce, self::nonceAction($post->post_type))) {
+            return;
+        }
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- normalizeFolderId() is the sanitiser, an int or null
         $raw = wp_unslash($_GET[MediaLibraryFilter::QUERY_VAR] ?? null);
         $folderId = MediaLibraryFilter::normalizeFolderId($raw);
 

@@ -258,6 +258,12 @@ interface FolderFolioConfig {
    */
   objectType?: string;
   media?: boolean;
+  /**
+   * What *Add New* carries beside the folder on a post list, so that the new
+   * post is filed there — Admin\\PostFolders::nonceFor(). Null on media and
+   * for a person who cannot file. Not the REST nonce.
+   */
+  newPostNonce?: string | null;
   typeLabels?: { all: string; plural: string; singular: string; tree: string };
   /** This person's starred folders — Admin\\Rail::appConfig(), tier 2 item 10. */
   stars?: number[];

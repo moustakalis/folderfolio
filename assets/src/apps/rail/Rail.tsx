@@ -32,9 +32,10 @@ import {
     type FolderNode,
 } from './queries';
 import { useRail } from './store';
+import { addNewHref } from '../../lib/add-new';
 import { can } from '../../lib/can';
 import { useIsNarrow } from '../../lib/narrow';
-import { applyFolderFilter, FOLDER_QUERY_VAR, keepServerOrder, showUploads, stampServerOrder, watchFolderLinks } from '../../lib/filter';
+import { applyFolderFilter, keepServerOrder, showUploads, stampServerOrder, watchFolderLinks } from '../../lib/filter';
 import { isMedia, t, tn } from '../../core/api';
 import { watchListWidth } from '../../lib/list-width';
 
@@ -219,8 +220,9 @@ export function Rail({
     /**
      * Add New from inside a folder files the new post there — tier 3 item 12
      * (Admin\PostFolders::fileNewPost). The link carries the folder being
-     * viewed; All posts and Unassigned carry nothing. Media's Add New uploads,
-     * and uploads already follow the folder (core/upload-target.ts).
+     * viewed, and the nonce the server asks for beside it (lib/add-new.ts);
+     * All posts and Unassigned carry nothing. Media's Add New uploads, and
+     * uploads already follow the folder (core/upload-target.ts).
      */
     useEffect(() => {
         if (isMedia()) {
@@ -228,19 +230,11 @@ export function Rail({
         }
 
         document.querySelectorAll<HTMLAnchorElement>('#wpbody-content .wrap a.page-title-action').forEach((link) => {
-            const url = new URL(link.href, window.location.href);
+            const href = addNewHref(link.href, window.location.href, selectedId, window.folderFolio?.newPostNonce);
 
-            if (!url.pathname.endsWith('post-new.php')) {
-                return;
+            if (href !== link.href) {
+                link.href = href;
             }
-
-            if (selectedId !== null && selectedId > 0) {
-                url.searchParams.set(FOLDER_QUERY_VAR, String(selectedId));
-            } else {
-                url.searchParams.delete(FOLDER_QUERY_VAR);
-            }
-
-            link.href = url.toString();
         });
     }, [selectedId]);
 

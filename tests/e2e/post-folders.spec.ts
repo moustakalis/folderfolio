@@ -238,8 +238,33 @@ test.describe('folders for posts', () => {
 
             const addNew = page.locator('#wpbody-content .wrap a.page-title-action').first();
             await expect(addNew).toHaveAttribute('href', new RegExp(`folderfolio_folder=${folder.id}`));
+            // And a nonce of its own beside the folder — security audit, G1.
+            await expect(addNew).toHaveAttribute('href', /folderfolio_nonce=[0-9a-f]+/);
+            await expect(addNew).not.toHaveAttribute('href', /_wpnonce=/);
+            const href = await addNew.getAttribute('href') ?? '';
 
-            await page.goto(await addNew.getAttribute('href') ?? '');
+            // The same address as anybody could write it — the folder and no
+            // nonce: the editor opens, and the new page is in no folder.
+            const bare = new URL(href);
+            bare.searchParams.delete('folderfolio_nonce');
+            await page.goto(bare.toString());
+            await page.waitForFunction(() => Boolean((window as any).wp?.data?.select('core/editor')?.getCurrentPostId()));
+            const unfiled = await page.evaluate(async () => {
+                const wp = (window as any).wp;
+                const id = wp.data.select('core/editor').getCurrentPostId() as number;
+                const folders = (await wp.apiFetch({ path: `/folderfolio/v1/attachments/${id}/folders` })).data.folders as unknown[];
+                await wp.apiFetch({ path: `/wp/v2/pages/${id}?force=true`, method: 'DELETE' });
+
+                return folders.length;
+            });
+            expect(unfiled).toBe(0);
+
+            // Back in the list, All pages and Unassigned carry neither.
+            await page.goto('/wp-admin/edit.php?post_type=page');
+            await waitForTree(page, 'Landing pages');
+            await expect(addNew).not.toHaveAttribute('href', /folderfolio_(folder|nonce)=/);
+
+            await page.goto(href);
             await page.waitForFunction(() => Boolean((window as any).wp?.data?.select('core/editor')?.getCurrentPostId()));
             created = await page.evaluate(() => (window as any).wp.data.select('core/editor').getCurrentPostId() as number);
 
