@@ -149,6 +149,19 @@ export function Report({
                 </p>
             )}
 
+            {(run.moved_to_top ?? 0) > 0 && !undone && (
+                <p className="folderfolio-wizard__note">
+                    {tn(
+                        'importMovedToTopOne',
+                        'importMovedToTopMany',
+                        run.moved_to_top ?? 0,
+                        '%s folder was put at the top level, because the folder it belongs in was not there: deleted while the import ran, or not imported.',
+                        '%s folders were put at the top level, because the folder they belong in was not there: deleted while the import ran, or not imported.',
+                        run.moved_to_top ?? 0
+                    )}
+                </p>
+            )}
+
             {run.error !== '' && (
                 <div className="folderfolio-wizard__error" role="alert">
                     {run.error}

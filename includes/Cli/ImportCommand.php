@@ -268,6 +268,10 @@ final class ImportCommand
             ['field' => 'Finished (UTC)', 'value' => $run->finishedAt],
         ];
 
+        if ($run->movedToTop > 0) {
+            $rows[] = ['field' => 'Put at the top level (their folder was not there)', 'value' => (string) $run->movedToTop];
+        }
+
         if ('' !== $run->error) {
             $rows[] = ['field' => 'Error', 'value' => $run->error];
         }

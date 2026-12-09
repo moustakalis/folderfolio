@@ -80,7 +80,13 @@ final class Run
         /** How often the run began again because that list had changed. */
         public int $restarts = 0,
         /** How many folders could not be placed, when `unreachable` lists only the first of them. */
-        public int $unreachableTotal = 0
+        public int $unreachableTotal = 0,
+        /**
+         * Folders made at the top level because the folder they belong in
+         * was not there when they were made: skipped, or brought over and
+         * deleted while the import ran (security audit, I1).
+         */
+        public int $movedToTop = 0
     ) {
     }
 
@@ -136,6 +142,7 @@ final class Run
             'skipped_total' => $this->skippedTotal,
             'unreachable' => $this->unreachable,
             'unreachable_total' => max($this->unreachableTotal, count($this->unreachable)),
+            'moved_to_top' => $this->movedToTop,
             'started_at' => $this->startedAt,
             'finished_at' => $this->finishedAt,
             'error' => $this->error,
@@ -196,7 +203,8 @@ final class Run
             (int) ($stored['files_not_images'] ?? 0),
             (string) ($stored['source_order'] ?? ''),
             (int) ($stored['restarts'] ?? 0),
-            (int) ($stored['unreachable_total'] ?? count($unreachable))
+            (int) ($stored['unreachable_total'] ?? count($unreachable)),
+            (int) ($stored['moved_to_top'] ?? 0)
         );
     }
 
@@ -231,6 +239,7 @@ final class Run
             'source_order' => $this->sourceOrder,
             'restarts' => $this->restarts,
             'unreachable_total' => $this->unreachableTotal,
+            'moved_to_top' => $this->movedToTop,
         ];
     }
 }

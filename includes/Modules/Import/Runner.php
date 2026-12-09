@@ -649,12 +649,21 @@ final class Runner
     private function importFolder(Run $run, Source $source, SourceFolder $folder, array $targets): int|WP_Error
     {
         $parentId = null;
+        $parentGone = false;
 
         if (null !== $folder->parentId) {
             // SourceTree guarantees the parent came first in this or an
             // earlier batch. If it is missing the folder lands at the top
             // level, which keeps its files rather than losing them.
             $parentId = $targets[$folder->parentId] ?? null;
+
+            // Not there: skipped with its reason in the report, or brought
+            // over and deleted since (the map is read from the provenance of
+            // folders that still exist). A folder made now goes to the top
+            // level, and the report says how many did (security audit, I1) —
+            // "done, 251 made" over a tree somebody deleted from under the
+            // run was true and was not what had happened.
+            $parentGone = null === $parentId;
         }
 
         $known = $this->provenance->folderIdFor($source->key(), $folder->id);
@@ -724,6 +733,10 @@ final class Runner
                 $run->createdFolderIds[] = $folderId;
                 ++$run->foldersCreated;
                 $madeHere = true;
+
+                if ($parentGone) {
+                    ++$run->movedToTop;
+                }
             }
 
             // Marked with this run's id when this run made it (M6).

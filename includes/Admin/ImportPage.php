@@ -261,6 +261,12 @@ class ImportPage
                     '%s duplicate names collapsed',
                     'folderfolio'
                 )),
+                /* translators: %s is a number of folders. */
+                'importMovedToTopOne' => Plurals::forms(_n_noop(
+                    '%s folder was put at the top level, because the folder it belongs in was not there: deleted while the import ran, or not imported.',
+                    '%s folders were put at the top level, because the folder they belong in was not there: deleted while the import ran, or not imported.',
+                    'folderfolio'
+                )),
                 'importStop' => __('Stop after this folder', 'folderfolio'),
                 'importStopping' => __('Stopping…', 'folderfolio'),
 

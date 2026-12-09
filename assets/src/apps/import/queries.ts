@@ -38,6 +38,8 @@ export interface RunState {
     /** The first of them; `unreachable_total` is how many there are. */
     unreachable: Array<{ id: number; name: string; reason: string }>;
     unreachable_total?: number;
+    /** Made at the top level because their folder was deleted while the run went on (audit I1). */
+    moved_to_top?: number;
     error: string;
     /** One folder or one file each, that did not stop the run. */
     warnings?: string[];
