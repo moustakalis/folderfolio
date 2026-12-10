@@ -293,6 +293,58 @@ fixes after Nick's picks — is in the Claude project as
     it is only ever in the inline config).
   - **Trap: the plugin has three tables**, not four — folders, the
     filing table and folder meta. Locks, sorts, stars and kinds are meta.
+- **Phase 8 is done** (10 Dec): the platform. Nothing Critical, High or
+  Medium; **one Low and four Notes, none fixed — findings first.**
+  `tests/security/platform.py <site> <network> [network,cli,claims,uninstall]`
+  with `only-reads.php` and `network-log.mjs`; the record is
+  `progress-2026-12-10-security-audit-phase-8.md`.
+  - **Y1, Low: `wp folderfolio export --file=` and `folder zip --output=`
+    write through a link.** Both ask `file_exists()`, which is false for a
+    link to a file that is not there, and then `file_put_contents()` and
+    `fopen($path, 'xb')` both follow it (`xb` does, in PHP: tried). Whoever
+    can write in the directory an operator exports into decides where the
+    file lands.
+  - **U1, a Note: a site deleted from a network leaves each person's
+    `wp_<N>_folderfolio_rail` in the user meta**, and `uninstall.php` walks
+    the sites that exist, so it never finds them — the one thing the
+    uninstaller left behind in the whole database, on one site or a
+    network.
+  - **M1, a Note**: on a network the Status tab and `/health` tell a site
+    administrator the server's PHP version; core keeps Site Health for
+    super admins there.
+  - **R1, a Note: "deactivating the plugin cannot break a single image on
+    your site"** is true of files and addresses; a page with a Folder
+    gallery shows nothing for the block and the shortcode's own text while
+    the plugin is off.
+  - **P1, a Note: `created_by`.** Every folder carries the id of who made
+    it, the tree tells it to anyone who may use folders, it stays when
+    that person is deleted, and no exporter, eraser or privacy text is
+    registered.
+  - **Cleared**: a site administrator against the other site's 48 routes,
+    both ways, and an Editor and the `folderfolio_manage_folders` user of
+    one site on the other — 0 let in, both sites' state as it was; a
+    rival's tables on site 1 are not seen from site 2; a call under
+    `switch_to_blog()` lands on the site switched to; a site made later
+    has its tables, a deleted one loses them. **No outbound request**:
+    under a logger on `pre_http_request`, with everything the plugin can
+    be asked to do, 20 requests were asked of WordPress and 0 from the
+    plugin's code; in a browser, 12 screens, 845 requests, the only other
+    hosts Gravatar and `s.w.org`, neither asked for by a file of ours. A
+    visitor's page with a gallery loads one stylesheet and no script of
+    ours. **The importer only reads**: 18 tables that are not the plugin's,
+    row for row, the same after nine imports and nine undos. Deactivating
+    and activating: the state the same. The uploads directory: every file
+    the same by path and content after all of it. **Uninstall on a single
+    site leaves nothing of the plugin's.**
+  - **Trap: `fopen($path, 'xb')` follows a link to a file that is not
+    there.** "x" is exclusive of a *file*; PHP resolves the link first.
+  - **Trap: a network on WordPress 6.4 cannot be made on a port** —
+    `wpmu_create_blog()` strips the colon from the domain — and until
+    about 6.5 a network does not let a `.txt` be uploaded. The rig's
+    fixtures allow the second; the network part runs on 7.1.5 only.
+  - **Trap: core writes a block's own margin before the plugin's two
+    properties on WordPress 7 and after them on 6.4.** `public.py` read
+    that as an odd style on 6.4.12 until it was told.
 - **Phase 7 is done** (9 Dec): the public surface. Nothing Critical or
   High; one Medium and two Notes. **Fixed on 10 Dec (Nick: "C1, V1 bin,
   both small ones"): C1, the bin half of V1, and the two traps below it;
