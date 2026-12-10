@@ -311,7 +311,9 @@ of this site, where the file ids are the same.
 
 Writes a media folder's ZIP — the download's own archive, without the site's download size
 limit or its limit on downloads open at once — to `$file`, or into `$file` when it is a directory, under the download's file name.
-Never replaces a file (`folderfolio_zip_exists`). Files the current user may not read are left
+Never replaces a file (`folderfolio_zip_exists`) and never writes through a link
+(`folderfolio_zip_is_link` — a link at the path is refused whatever it points at; so is
+`wp folderfolio export --file=`). Files the current user may not read are left
 out and counted in `not-included.txt`. Returns `{path, files, bytes, left_out, length}`.
 
 #### `rebuildPaths(): int`
@@ -364,7 +366,7 @@ $folder->slug;        // ?string
 $folder->color;       // ?string a swatch name — 'steel', 'plum' — not a hex
 $folder->icon;        // ?string
 $folder->sortOrder;   // int
-$folder->createdBy;   // ?int
+$folder->createdBy;   // ?int    null once that person is deleted
 $folder->createdAt;   // string  UTC, 'Y-m-d H:i:s'
 $folder->updatedAt;   // string
 
@@ -568,7 +570,7 @@ permission is asked. Send the id once, in the path.
 | `POST` | `/repair` — `{tool: rebuild-paths\|remove-orphans}` → `{fixed}`. `rebuild-paths` also moves to the top level a folder whose parent is gone, and one folder of every loop | `manage_options` |
 | `GET` | `/preferences` — the person's own rail: open, width, startup folder, stars. Theirs if they use folders anywhere, not only in the media library | use |
 | `POST` | `/preferences` — `{rail: {…}}`, the keys to change | use |
-| `GET` | `/health` — `{status, version, wordpress, php}` | `manage_options` |
+| `GET` | `/health` — `{status, version, wordpress, php}`. `php` is null for somebody WordPress does not show Site Health to: on a network, a site's administrator who is not a super admin | `manage_options` |
 
 <a id="smart-folders-rules"></a>**Smart folders** (1.0, media first) are a name and rules, every rule must match. A rule is
 `{field, op, value}`: `type` `is`/`is_not` `image|video|audio|document`; `date` `last` (days),
@@ -580,6 +582,12 @@ left is refused. The library filters by one with `?folderfolio_smart={id}`.
 *Use* is rule 1 for the type — see Capabilities. Every folder write returns the whole tree
 it touched, with fresh counts, so a client redraws from the response instead of fetching
 again; `/folders/bulk` is the exception, returning its plan.
+
+**`created_by` is for people who may list users.** A folder and a smart folder carry the id
+of who made them; over REST it is `null` for a person without `list_users` (an Author, an
+Editor), wherever it appears — a tree, one folder, its ancestors, a smart folder. The facade
+and WP-CLI say who. It is cleared (a folder's to `null`, a smart folder's to `0`) when that
+person is deleted.
 
 **Every response is `{success, data}`**, and every refusal `{success: false, error: {code,
 message}}` — the codes are the facade's, above. `/export` alone answers with the document

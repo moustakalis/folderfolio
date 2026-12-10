@@ -33,7 +33,8 @@ Folders are **virtual**. Nothing on disk moves, no file is renamed, and no
 attachment URL changes. Uploads keep landing in the year/month directories
 WordPress has always used, and every link already published keeps working. A
 folder is a way of looking at the library, not a place on a hard drive — which
-is also why deactivating the plugin cannot break a single image on your site.
+is also why deactivating the plugin cannot break a link to a single file on your
+site.
 
 = Paid elsewhere, free here =
 
@@ -180,6 +181,11 @@ Nothing is lost. Your folders and assignments stay in the database, and the
 Media Library goes back to looking exactly as it did before. Reactivate and
 everything is where you left it.
 
+One thing is switched off with it: a **Folder gallery** on a page. While the
+plugin is deactivated the block shows nothing and the shortcode shows as its own
+text; both come back when you reactivate. The files themselves, and every link
+to them, are untouched.
+
 Uninstalling is the deliberate, destructive step: deleting the plugin runs
 `uninstall.php`, which drops the folder tables and the plugin's options. Your
 media itself is never touched by either.
@@ -200,6 +206,16 @@ limit. Unlimited nesting is the free version, because it is the only version.
 
 No. It makes no outbound HTTP requests at all — no usage statistics, no
 activation ping, no remote asset.
+
+= What does it store about people? =
+
+Two things, about people who sign in — nothing about visitors. With each folder
+and each smart folder it keeps which user made it: that is shown only to people
+who may see the site's list of users, and it is cleared when the user is
+deleted. And it keeps each person's own folder panel — its width, whether it is
+open, their stars and the folder their library opens in — which only they see,
+and which goes with their account. It sets no cookies. A paragraph saying this
+is offered for your privacy policy under **Settings → Privacy**.
 
 = Who is allowed to create and delete folders? =
 
@@ -237,7 +253,7 @@ them. A starting folder, if you set one, says so every time it is used.
 Yes, network-activated or on single sites. Each site has its own folders and
 its own settings, a site added to the network later gets its folders when it is
 created, and deleting a site removes its folder tables with it. Each person's
-stars and starting folder are kept per site.
+stars and starting folder are kept per site, and go with the site.
 
 = Does it work inside the block editor's media picker? =
 
