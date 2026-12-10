@@ -313,6 +313,31 @@ final class SmartFolders
     }
 
     /**
+     * Forget who made the smart folders a deleted person made (security
+     * audit, B1). They stay, with nobody's id on them.
+     *
+     * @return int Smart folders it was cleared on.
+     */
+    public function forgetCreator(int $userId): int
+    {
+        $stored = $this->stored();
+        $cleared = 0;
+
+        foreach ($stored['items'] as $i => $item) {
+            if ($userId > 0 && (int) ($item['created_by'] ?? 0) === $userId) {
+                $stored['items'][$i]['created_by'] = 0;
+                $cleared++;
+            }
+        }
+
+        if ($cleared > 0) {
+            $this->write($stored);
+        }
+
+        return $cleared;
+    }
+
+    /**
      * @return array{next: int, items: list<array<string, mixed>>}
      */
     private function stored(): array

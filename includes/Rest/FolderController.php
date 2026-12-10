@@ -10,6 +10,7 @@ if (!defined('ABSPATH')) {
 
 use FolderFolio\Admin\FolderDownload;
 use FolderFolio\Admin\RailPreferences;
+use FolderFolio\Database\StatusReport;
 use FolderFolio\Domain\FolderArchive;
 use FolderFolio\Domain\AttachmentFolderRepository;
 use FolderFolio\Domain\Folder;
@@ -598,7 +599,22 @@ class FolderController
      */
     private function treeFor(WP_REST_Request $request): array
     {
-        return $this->folders->tree($this->objectType($request));
+        return $this->treeOf($this->objectType($request));
+    }
+
+    /**
+     * A type's tree as this person is sent it: `created_by` is for those
+     * who may list users (`People`, security audit B1).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function treeOf(string $objectType, ?string $countMode = null): array
+    {
+        $tree = $this->folders->tree($objectType, $countMode);
+
+        People::leaveOut($tree);
+
+        return $tree;
     }
 
     /**
@@ -689,7 +705,7 @@ class FolderController
     {
         $mode = $request->get_param('counts');
 
-        return $this->success($this->folders->tree(
+        return $this->success($this->treeOf(
             $this->objectType($request),
             is_string($mode) ? $mode : null
         ));
@@ -706,8 +722,8 @@ class FolderController
             201,
             fn (Folder $folder): array => [
                 'id' => $folder->id,
-                'folder' => $folder->toArray(),
-                'tree' => $this->folders->tree($folder->objectType),
+                'folder' => People::row($folder->toArray()),
+                'tree' => $this->treeOf($folder->objectType),
             ]
         );
     }
@@ -744,7 +760,7 @@ class FolderController
         return $this->result(
             $result,
             200,
-            fn (): array => ['tree' => $this->folders->tree($type)]
+            fn (): array => ['tree' => $this->treeOf($type)]
         );
     }
 
@@ -917,8 +933,8 @@ class FolderController
             $result,
             201,
             fn (Folder $copy): array => [
-                'folder' => $copy->toArray(),
-                'tree' => $this->folders->tree($copy->objectType),
+                'folder' => People::row($copy->toArray()),
+                'tree' => $this->treeOf($copy->objectType),
             ]
         );
     }
@@ -1058,9 +1074,9 @@ class FolderController
         }
 
         return $this->success([
-            'folder' => $folder->toArray(),
+            'folder' => People::row($folder->toArray()),
             'ancestors' => array_map(
-                static fn (Folder $f): array => $f->toArray(),
+                static fn (Folder $f): array => People::row($f->toArray()),
                 $this->folders->ancestors($folder->id)
             ),
             'count' => $this->folders->countAttachments($folder->id),
@@ -1071,7 +1087,7 @@ class FolderController
     {
         return $this->success([
             'ancestors' => array_map(
-                static fn (Folder $f): array => $f->toArray(),
+                static fn (Folder $f): array => People::row($f->toArray()),
                 $this->folders->ancestors($this->routeId($request))
             ),
         ]);
@@ -1106,7 +1122,7 @@ class FolderController
     {
         return $this->success([
             'folders' => array_map(
-                static fn (Folder $f): array => $f->toArray(),
+                static fn (Folder $f): array => People::row($f->toArray()),
                 $this->folders->foldersOf($this->routeId($request))
             ),
         ]);
@@ -1152,7 +1168,9 @@ class FolderController
             'status' => 'ok',
             'version' => FOLDERFOLIO_VERSION,
             'wordpress' => get_bloginfo('version'),
-            'php' => PHP_VERSION,
+            // Null for a site's administrator on a network: core shows the
+            // server's PHP to a super admin there (security audit, H1).
+            'php' => StatusReport::mayKnowTheServer() ? PHP_VERSION : null,
         ]);
     }
 

@@ -114,7 +114,7 @@ final class SmartController
         $items = [];
 
         foreach ($this->smart->all($type) as $item) {
-            $items[] = $item + ['count' => $this->smart->count($item['rules'], $type)];
+            $items[] = People::row($item) + ['count' => $this->smart->count($item['rules'], $type)];
         }
 
         return $this->ok($items);
@@ -177,7 +177,7 @@ final class SmartController
         $rules = $result['rules'];
 
         /** @var list<array{field: string, op: string, value: int|string}> $rules */
-        return $this->ok($result + ['count' => $this->smart->count($rules, $type)], $status);
+        return $this->ok(People::row($result) + ['count' => $this->smart->count($rules, $type)], $status);
     }
 
     private function error(WP_Error $error): WP_REST_Response

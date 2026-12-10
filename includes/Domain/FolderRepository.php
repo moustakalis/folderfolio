@@ -86,6 +86,28 @@ class FolderRepository
         $this->wpdb = $wpdb;
     }
 
+    /**
+     * Forget who made the folders a deleted person made (security audit,
+     * B1): the id would name nobody. The folders stay.
+     *
+     * @return int Folders it was cleared on.
+     */
+    public function forgetCreator(int $userId): int
+    {
+        $wpdb = $this->wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table, no core API; a write, and it bumps last_changed below.
+        $cleared = (int) $wpdb->query(
+            $wpdb->prepare('UPDATE %i SET created_by = NULL WHERE created_by = %d', $this->table(), $userId)
+        );
+
+        if ($cleared > 0) {
+            wp_cache_set_last_changed('folderfolio');
+        }
+
+        return $cleared;
+    }
+
     public function table(): string
     {
         return $this->wpdb->prefix . 'folderfolio_folders';

@@ -58,15 +58,43 @@ function folderfolio_uninstall_site(): void
     delete_option('folderfolio_import_run');
     delete_option('folderfolio_import_stop');
 
-    // Each person's rail: width, collapsed, stars, starting folder. A user
-    // option since 25 Sep, so each site's copy carries that site's prefix;
-    // the unprefixed row is the older form (and a single site's fallback).
-    delete_metadata('user', 0, $wpdb->get_blog_prefix() . 'folderfolio_rail', '', true);
-    delete_metadata('user', 0, 'folderfolio_rail', '', true);
-
     delete_option('folderfolio_db_version');
     delete_transient('folderfolio_upgrading');
     delete_transient('folderfolio_elsewhere');
+}
+
+/**
+ * Each person's rail: width, collapsed, stars, starting folder.
+ *
+ * A user option since 25 Sep, so each site's copy is a row of user meta
+ * carrying that site's prefix, and the unprefixed row is the older form
+ * (and a single site's fallback). Asked of the table by name and not site
+ * by site: a site that was deleted from a network left its rows behind, and
+ * walking the sites that exist never came to them (security audit, X1).
+ */
+function folderfolio_uninstall_rails(): void
+{
+    global $wpdb;
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- which keys there are, once, on uninstall; core has no reader for "every meta key like".
+    $keys = $wpdb->get_col(
+        $wpdb->prepare(
+            'SELECT DISTINCT meta_key FROM %i WHERE meta_key = %s OR meta_key LIKE %s',
+            $wpdb->usermeta,
+            'folderfolio_rail',
+            $wpdb->esc_like($wpdb->base_prefix) . '%' . $wpdb->esc_like('folderfolio_rail')
+        )
+    ) ?: [];
+
+    // This install's prefix, a site's number or none, and the name — and
+    // nothing else that happens to end the same way.
+    $ours = '/^(' . preg_quote($wpdb->base_prefix, '/') . '(\d+_)?)?folderfolio_rail$/';
+
+    foreach ($keys as $folderfolio_key) {
+        if (1 === preg_match($ours, (string) $folderfolio_key)) {
+            delete_metadata('user', 0, (string) $folderfolio_key, '', true);
+        }
+    }
 }
 
 /**
@@ -96,4 +124,5 @@ if (is_multisite()) {
     folderfolio_uninstall_site();
 }
 
+folderfolio_uninstall_rails();
 folderfolio_uninstall_lock_files();

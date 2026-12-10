@@ -36,6 +36,7 @@ use FolderFolio\Rest\PreferenceController;
 use FolderFolio\Rest\SettingsController;
 use FolderFolio\Rest\SmartController;
 use FolderFolio\Support\FileSizes;
+use FolderFolio\Support\Privacy;
 use FolderFolio\Support\UploadRouter;
 use FolderFolio\Support\UploadTarget;
 use FolderFolio\Rest\ImportController;
@@ -53,7 +54,7 @@ final class Plugin
      */
     public const DB_VERSION = '7';
 
-    private const DB_VERSION_OPTION = 'folderfolio_db_version';
+    public const DB_VERSION_OPTION = 'folderfolio_db_version';
 
     private const UPGRADE_LOCK = 'folderfolio_upgrading';
 
@@ -140,6 +141,10 @@ final class Plugin
         add_action('rest_api_init', [$this, 'registerRestRoutes']);
         add_action('delete_attachment', [$this, 'forgetAttachment']);
         add_action('deleted_post', [$this, 'forgetPost'], 10, 2);
+
+        // Who made a folder is cleared when that person is deleted, and the
+        // privacy policy page is offered a paragraph (security audit, B1).
+        (new Privacy())->register();
 
         // Not admin-only: its clause filter also has to cover REST media
         // queries and anything else that sets the folder query var.

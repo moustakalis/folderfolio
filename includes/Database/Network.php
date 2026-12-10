@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace FolderFolio\Database;
 
+use FolderFolio\Admin\RailPreferences;
 use FolderFolio\Plugin;
 
 if (!defined('ABSPATH')) {
@@ -27,6 +28,29 @@ final class Network
         // content, so the switch below lands on a finished site.
         add_action('wp_initialize_site', [$this, 'initializeSite'], 200);
         add_filter('wpmu_drop_tables', [$this, 'dropTables'], 10, 2);
+        add_action('wp_uninitialize_site', [$this, 'forgetRails']);
+    }
+
+    /**
+     * A deleted site's rails go with it.
+     *
+     * Each person's rail is a user option, so on a network it is a row of
+     * the network's user meta named for the site — `wp_3_folderfolio_rail`.
+     * Core drops a deleted site's tables and leaves that row, and the
+     * uninstaller walks the sites that exist: nothing ever came back for it
+     * (security audit, X1).
+     *
+     * @param mixed $site
+     */
+    public function forgetRails($site): void
+    {
+        global $wpdb;
+
+        if (!$site instanceof \WP_Site) {
+            return;
+        }
+
+        delete_metadata('user', 0, $wpdb->get_blog_prefix((int) $site->blog_id) . RailPreferences::META_KEY, '', true);
     }
 
     /**

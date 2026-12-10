@@ -170,4 +170,70 @@ class NetworkTest extends WP_UnitTestCase
 
         wp_delete_site($siteId);
     }
+
+    /**
+     * Security audit X1. A person's rail is a row of the network's user
+     * meta named for the site; core drops a deleted site's tables and left
+     * that row, for good.
+     *
+     * @test
+     */
+    public function deleting_a_site_takes_its_rails_with_it(): void
+    {
+        global $wpdb;
+
+        $this->activateForNetwork();
+        $siteId = self::factory()->blog->create();
+        $userId = self::factory()->user->create();
+
+        RailPreferences::save($userId, ['width' => 410]);
+        switch_to_blog($siteId);
+        RailPreferences::save($userId, ['width' => 420]);
+        restore_current_blog();
+
+        $there = $wpdb->get_blog_prefix($siteId) . RailPreferences::META_KEY;
+        $here = $wpdb->get_blog_prefix() . RailPreferences::META_KEY;
+        $this->assertNotSame($here, $there);
+        $this->assertNotSame('', get_user_meta($userId, $there, true), 'Precondition: the site\'s own row.');
+
+        wp_delete_site($siteId);
+
+        $this->assertSame('', get_user_meta($userId, $there, true), 'the deleted site\'s rail was left in the user meta');
+        $this->assertSame(410, RailPreferences::forUser($userId)['width'], 'And this site keeps its own.');
+    }
+
+    /**
+     * Security audit B1, on a network. Deleting a person from the whole
+     * network ends on the main site; the folders they made are on the sites
+     * they were on.
+     *
+     * @test
+     */
+    public function a_person_deleted_from_the_network_is_forgotten_on_every_site(): void
+    {
+        global $wpdb;
+
+        $this->activateForNetwork();
+        $siteId = self::factory()->blog->create();
+        $goes = self::factory()->user->create(['role' => 'administrator']);
+        add_user_to_blog($siteId, $goes, 'administrator');
+
+        switch_to_blog($siteId);
+        wp_set_current_user($goes);
+        $theirs = \FolderFolio::createFolder('B1 on the second site');
+        $this->assertNotWPError($theirs);
+        $table = $wpdb->prefix . 'folderfolio_folders';
+        restore_current_blog();
+
+        $this->assertSame($goes, (int) $wpdb->get_var($wpdb->prepare("SELECT created_by FROM {$table} WHERE id = %d", $theirs->id)), 'Precondition.');
+
+        wp_set_current_user(1);
+        require_once ABSPATH . 'wp-admin/includes/ms.php';
+        wpmu_delete_user($goes);
+
+        $this->assertNull($wpdb->get_var($wpdb->prepare("SELECT created_by FROM {$table} WHERE id = %d", $theirs->id)), 'the second site\'s folder still names the person who is gone');
+        $this->assertSame(1, (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$table} WHERE id = %d", $theirs->id)), 'The folder stays.');
+
+        wp_delete_site($siteId);
+    }
 }

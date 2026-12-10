@@ -74,13 +74,29 @@ final class StatusReport
     }
 
     /**
+     * Whether this person may be told what the server runs.
+     *
+     * Core's own rule for Site Health, where the PHP version is: an
+     * administrator on a single site, a super admin on a network.
+     */
+    public static function mayKnowTheServer(): bool
+    {
+        return current_user_can('view_site_health_checks');
+    }
+
+    /**
      * The same report as plain text, for pasting into a support thread.
      */
     public function text(): string
     {
         $lines = [
             sprintf('FolderFolio %s', FOLDERFOLIO_VERSION),
-            sprintf('WordPress %s, PHP %s', get_bloginfo('version'), PHP_VERSION),
+            // The server's PHP is for whoever WordPress shows Site Health
+            // to: on a network that is a super admin, and not a site's
+            // administrator (security audit, H1).
+            self::mayKnowTheServer()
+                ? sprintf('WordPress %s, PHP %s', get_bloginfo('version'), PHP_VERSION)
+                : sprintf('WordPress %s', get_bloginfo('version')),
             sprintf('Multisite: %s', is_multisite() ? 'yes' : 'no'),
             '',
         ];
