@@ -38,14 +38,31 @@ const screens = {
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const context = await browser.newContext();
-// The rig is PHP's own server with four workers, and platform.py has just
-// been busy with it: 30 seconds is not always enough for the first page.
-context.setDefaultNavigationTimeout(120_000);
-const page = await context.newPage();
-await page.goto(`${rig}/wp-login.php`);
-await page.fill('#user_login', 'sec_admin');
-await page.fill('#user_pass', manifest.password);
-await Promise.all([page.waitForNavigation(), page.click('#wp-submit')]);
+// A request to another host is written down (the 'request' event below
+// comes first) and then not sent: where the machine has no way out, one
+// that hangs keeps a page from ever finishing loading — the dashboard's
+// Gravatar did, one run in three.
+const home = new URL(rig).origin;
+const stayHome = (route) => (new URL(route.request().url()).origin === home || !/^https?:/.test(route.request().url()) ? route.continue() : route.abort());
+await context.route('**/*', stayHome);
+// The rig is PHP's own server with four workers, and now and then one of
+// them stops answering ("Failed to poll event" in its log) with a request
+// in its hands — the sign-in's, one run in three. Asked again, another
+// worker answers.
+let page;
+for (let attempt = 1; ; attempt++) {
+    page = await context.newPage();
+    try {
+        await page.goto(`${rig}/wp-login.php`, { timeout: 30_000 });
+        await page.fill('#user_login', 'sec_admin');
+        await page.fill('#user_pass', manifest.password);
+        await Promise.all([page.waitForNavigation({ timeout: 30_000 }), page.click('#wp-submit')]);
+        break;
+    } catch (error) {
+        await page.close();
+        if (attempt === 4) throw error;
+    }
+}
 if (!page.url().includes('/wp-admin/')) throw new Error('did not sign in: ' + page.url());
 
 const out = {};
@@ -72,7 +89,7 @@ context.on('request', record);
 for (const [name, path] of Object.entries(screens)) {
     current = name;
     const tab = await context.newPage();
-    await tab.goto(rig + path, { waitUntil: 'load' }).catch(() => {});
+    await tab.goto(rig + path, { waitUntil: 'load', timeout: 60_000 }).catch(() => {});
     // The rail loads its tree, its counts and its preferences after the page.
     await tab.waitForTimeout(2500);
     await tab.close();
@@ -81,6 +98,7 @@ for (const [name, path] of Object.entries(screens)) {
 // The same page with nobody signed in.
 current = 'a page with a gallery, a visitor';
 const visitor = await browser.newContext();
+await visitor.route('**/*', stayHome);
 visitor.on('request', record);
 const guest = await visitor.newPage();
 await guest.goto(rig + front, { waitUntil: 'load' }).catch(() => {});

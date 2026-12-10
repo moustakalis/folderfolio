@@ -37,8 +37,10 @@ only the single site was rebuilt).
 Exits 1 when a site reaches another's folders, when a command writes
 through a link, when a request leaves the server, when the importer writes
 outside the plugin's own tables, or when the uninstaller leaves something
-behind. On 10 Dec 2026 it exits 1 on two of those: the link (Y1) and what
-a deleted site leaves in the user meta (X1).
+behind — and when a site administrator on a network is told the server's
+PHP version, or an Author who made a folder. Until the fixes of 10 Dec 2026
+it exited 1 on the link (Y1) and on what a deleted site left in the user
+meta (X1).
 """
 import glob, hashlib, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request
 
@@ -327,6 +329,14 @@ if want('network'):
     health = req(network, 'sec_siteadmin', 'GET', '/two' + API + '/health')
     print('   the Status report, for the administrator of site 2 — its first lines:', ' | '.join(text.splitlines()[:3]))
     print('   /health for them:', health[0], health[1][:160])
+    # H1: the server's PHP is for a super admin, on a network.
+    php = ev(network, 'echo PHP_VERSION;')
+    if php in text or json.loads(health[1])['data'].get('php') is not None:
+        problems.append('a site administrator on a network is told the server\'s PHP version')
+    top = req(network, 'admin', 'GET', API + '/health')
+    print('   and for the network\'s super admin:', top[1][:160])
+    if json.loads(top[1])['data'].get('php') != php:
+        problems.append('the super admin is not told the PHP version')
     doctor = wp(network, 'folderfolio', 'doctor', url=two)
     print('   wp folderfolio doctor --url=…/two/:', doctor[0], doctor[1].splitlines()[-1][:120] if doctor[1] else doctor[2][:120])
     print()
@@ -618,6 +628,24 @@ if want('claims'):
     print(f'   "nothing on disk moves": the uploads directory, every file by path and content, before all of the above {disk_before} and after {disk_after}')
     if disk_before != disk_after:
         problems.append('the uploads directory changed')
+
+    # B1: who made a folder is for those who may list users.
+    def creators(data):
+        found = []
+        if isinstance(data, dict):
+            for k, v in data.items():
+                found += [v] if k == 'created_by' else creators(v)
+        elif isinstance(data, list):
+            for v in data:
+                found += creators(v)
+        return found
+    told = {}
+    for who in ('sec_admin', 'sec_editor', 'sec_author'):
+        named = [c for path in ('/folders', '/smart', f'/folders/{F["brand"]}') for c in creators(json.loads(req(single, who, 'GET', API + path)[1])) if c is not None]
+        told[who] = len(named)
+    print(f'   who made a folder, in the tree, the smart folders and one folder — times somebody is named: {told}')
+    if told['sec_author'] or told['sec_editor'] or not told['sec_admin']:
+        problems.append(f'created_by: {told}')
 
     # "The shortcode resolves a path that already exists and never creates one."
     count = lambda: ev(single, r'''global $wpdb; echo (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}folderfolio_folders");''')
