@@ -304,19 +304,19 @@ fixes after Nick's picks — is in the Claude project as
     `fopen($path, 'xb')` both follow it (`xb` does, in PHP: tried). Whoever
     can write in the directory an operator exports into decides where the
     file lands.
-  - **U1, a Note: a site deleted from a network leaves each person's
+  - **X1, a Note: a site deleted from a network leaves each person's
     `wp_<N>_folderfolio_rail` in the user meta**, and `uninstall.php` walks
     the sites that exist, so it never finds them — the one thing the
     uninstaller left behind in the whole database, on one site or a
     network.
-  - **M1, a Note**: on a network the Status tab and `/health` tell a site
+  - **H1, a Note**: on a network the Status tab and `/health` tell a site
     administrator the server's PHP version; core keeps Site Health for
     super admins there.
-  - **R1, a Note: "deactivating the plugin cannot break a single image on
+  - **T1, a Note: "deactivating the plugin cannot break a single image on
     your site"** is true of files and addresses; a page with a Folder
     gallery shows nothing for the block and the shortcode's own text while
     the plugin is off.
-  - **P1, a Note: `created_by`.** Every folder carries the id of who made
+  - **B1, a Note: `created_by`.** Every folder carries the id of who made
     it, the tree tells it to anyone who may use folders, it stays when
     that person is deleted, and no exporter, eraser or privacy text is
     registered.

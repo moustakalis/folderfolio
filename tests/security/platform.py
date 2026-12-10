@@ -38,7 +38,7 @@ Exits 1 when a site reaches another's folders, when a command writes
 through a link, when a request leaves the server, when the importer writes
 outside the plugin's own tables, or when the uninstaller leaves something
 behind. On 10 Dec 2026 it exits 1 on two of those: the link (Y1) and what
-a deleted site leaves in the user meta (U1).
+a deleted site leaves in the user meta (X1).
 """
 import glob, hashlib, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request
 
