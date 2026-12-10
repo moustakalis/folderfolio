@@ -3417,6 +3417,18 @@ fatals before a single test runs. `phpstan.neon` pins `phpVersion` to the
 first in the PHP job for that reason. If you add a language feature, check
 which version introduced it.
 
+**And PHPStan reads `includes/`, not `tests/`.** A function that is newer
+than 8.1 in a *test* passes everything on an 8.3 machine and fails both 8.1
+legs of CI: `memory_reset_peak_usage()` (8.2) in `TreeWritesTest` did, on
+run #87 — "Call to undefined function", 24 commits after it was written,
+because that was the first push since. Two ways to see it before CI does:
+`php -d disable_functions=<the function>` reproduces the error on any PHP;
+and a real 8.1 runs the suite — in the container one was built from
+`php/php-src` (tag `php-8.1.34`, `--disable-all` plus mysqli, mbstring, dom,
+xml, tokenizer, ctype, filter, zlib, phar, openssl, fileinfo, and `zip` as a
+shared extension), at `/home/claude/php81/bin/php` while that container
+lasts. Before a push that adds tests, run unit and integration on it.
+
 **The e2e suite's timeouts are 90s and 15s, not Playwright's 30s and 5s, and
 that is deliberate.** A wp-admin page load through php-wasm on a two-core
 machine is 25–35 seconds. At the defaults, most of the rail and grid-toolbar
