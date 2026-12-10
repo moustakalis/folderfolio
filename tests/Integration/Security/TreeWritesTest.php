@@ -477,9 +477,21 @@ class TreeWritesTest extends WP_UnitTestCase
         $wpdb->flush();
         $this->assertSame(FolderLimit::MAX, (int) $wpdb->get_var("SELECT COUNT(*) FROM {$folders}"));
 
+        // The peak can only be measured where it can be put back to now:
+        // memory_reset_peak_usage() is PHP 8.2's. On 8.1 the process's peak
+        // is whatever an earlier test reached, so there the answer is asked
+        // for and its size is not — the legs on 8.2 and later hold the
+        // bound. (The first form called it unasked, and both 8.1 legs of CI
+        // run #87 failed on "Call to undefined function".)
+        $measurable = function_exists('memory_reset_peak_usage');
+
         foreach (['inherited', 'direct', 'none'] as $mode) {
             gc_collect_cycles();
-            memory_reset_peak_usage();
+
+            if ($measurable) {
+                memory_reset_peak_usage();
+            }
+
             $base = memory_get_usage();
 
             $request = new \WP_REST_Request('GET', '/folderfolio/v1/folders');
@@ -496,7 +508,9 @@ class TreeWritesTest extends WP_UnitTestCase
             // copied once more while it is counted is 64. So 56: under it, a
             // PHP with 128 MB has more than half left for WordPress and
             // everything else on the request.
-            $this->assertLessThan(56, $peak, "the tree read with counts={$mode} took " . round($peak) . ' MB');
+            if ($measurable) {
+                $this->assertLessThan(56, $peak, "the tree read with counts={$mode} took " . round($peak) . ' MB');
+            }
 
             unset($answer, $json, $request);
         }
