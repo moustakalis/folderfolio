@@ -294,7 +294,8 @@ fixes after Nick's picks — is in the Claude project as
   - **Trap: the plugin has three tables**, not four — folders, the
     filing table and folder meta. Locks, sorts, stars and kinds are meta.
 - **Phase 8 is done** (10 Dec): the platform. Nothing Critical, High or
-  Medium; **one Low and four Notes, none fixed — findings first.**
+  Medium; one Low and four Notes — **all five fixed the same day (Nick:
+  "fix all of them").**
   `tests/security/platform.py <site> <network> [network,cli,claims,uninstall]`
   with `only-reads.php` and `network-log.mjs`; the record is
   `progress-2026-12-10-security-audit-phase-8.md`.
@@ -303,23 +304,47 @@ fixes after Nick's picks — is in the Claude project as
     link to a file that is not there, and then `file_put_contents()` and
     `fopen($path, 'xb')` both follow it (`xb` does, in PHP: tried). Whoever
     can write in the directory an operator exports into decides where the
-    file lands.
+    file lands. **Fixed**: `Support\NewFile::open()` opens the file for both
+    — nothing may be at the path, a link included, whatever it points at
+    (`folderfolio_zip_is_link`).
   - **X1, a Note: a site deleted from a network leaves each person's
     `wp_<N>_folderfolio_rail` in the user meta**, and `uninstall.php` walks
     the sites that exist, so it never finds them — the one thing the
     uninstaller left behind in the whole database, on one site or a
-    network.
+    network. **Fixed**: `Network::forgetRails()` on `wp_uninitialize_site`,
+    and `folderfolio_uninstall_rails()` asks the user meta table for every
+    key of the install's prefix, a site's number or none, and the name.
   - **H1, a Note**: on a network the Status tab and `/health` tell a site
     administrator the server's PHP version; core keeps Site Health for
-    super admins there.
+    super admins there. **Fixed**: both ask `view_site_health_checks`
+    (`StatusReport::mayKnowTheServer()`); `/health` answers `php: null`.
   - **T1, a Note: "deactivating the plugin cannot break a single image on
     your site"** is true of files and addresses; a page with a Folder
     gallery shows nothing for the block and the shortcode's own text while
-    the plugin is off.
+    the plugin is off. **Reworded** ("a link to a single file"), and the
+    deactivation answer says what a gallery does.
   - **B1, a Note: `created_by`.** Every folder carries the id of who made
     it, the tree tells it to anyone who may use folders, it stays when
     that person is deleted, and no exporter, eraser or privacy text is
-    registered.
+    registered. Smart folders carry one too. **Fixed**: over REST it is
+    `null` for a person without `list_users` (`Rest\People` — a tree is
+    blanked in place, never copied: the tree read's memory is L1's); it is
+    cleared on `deleted_user`, and on `wpmu_delete_user` for every site
+    the person was on (`Support\Privacy`); the privacy policy page is
+    offered a paragraph; the readme has an answer. The facade and WP-CLI
+    still say who.
+  - **Trap: deleting a person from a whole network ends on the main
+    site.** `wpmu_delete_user()` fires `deleted_user` once, there; the
+    folders they made are on the sites they were on. A control found it:
+    with the network hook taken out, the test still passed, because its
+    folders were on the main site.
+  - **Trap: a site's administrator on a network may list users** — the
+    site's own. `list_users` is not a super admin's alone.
+  - **Trap: PHP's own server with workers drops one now and then**
+    ("Failed to poll event" in the rig's log), with a request in its
+    hands. `network-log.mjs` signs in again when its first try gets no
+    answer; a browser script on the rig that waits once will fail one run
+    in three.
   - **Cleared**: a site administrator against the other site's 48 routes,
     both ways, and an Editor and the `folderfolio_manage_folders` user of
     one site on the other — 0 let in, both sites' state as it was; a
