@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-09T23:01:38+00:00\n"
+"POT-Creation-Date: 2026-12-10T10:44:10+00:00\n"
 "Project-Id-Version: FolderFolio 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/moustakalis/folderfolio/issues\n"
 "X-Domain: folderfolio\n"
@@ -67,9 +67,9 @@ msgstr ""
 #: includes/Domain/FolderService.php:1363
 #: includes/Domain/FolderService.php:1534
 #: includes/Domain/FolderService.php:1753
-#: includes/Rest/FolderController.php:810
-#: includes/Rest/FolderController.php:849
-#: includes/Rest/FolderController.php:1053
+#: includes/Rest/FolderController.php:826
+#: includes/Rest/FolderController.php:865
+#: includes/Rest/FolderController.php:1069
 msgid "Folder not found."
 msgstr ""
 
@@ -377,7 +377,7 @@ msgstr ""
 #. translators: 1: a folder's path, 2: the number of files it would gain.
 #. translators: 1: e.g. "3 levels down: Landing › 2024", 2: a screen's name, e.g. "Pages".
 #: includes/Admin/ImportPage.php:218
-#: includes/Database/StatusReport.php:348
+#: includes/Database/StatusReport.php:364
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
@@ -803,8 +803,8 @@ msgstr ""
 #: includes/Admin/MediaModalIntegration.php:212
 #: includes/Admin/Rail.php:960
 #: includes/Blocks/Gallery.php:179
-#: includes/Database/StatusReport.php:295
-#: includes/Database/StatusReport.php:301
+#: includes/Database/StatusReport.php:311
+#: includes/Database/StatusReport.php:317
 msgid "No folders yet"
 msgstr ""
 
@@ -869,7 +869,7 @@ msgstr ""
 #: includes/Admin/PluginsRow.php:121
 #: includes/Admin/Rail.php:862
 #: includes/Admin/Rail.php:980
-#: includes/Database/StatusReport.php:404
+#: includes/Database/StatusReport.php:420
 #, php-format
 msgid "%s file"
 msgid_plural "%s files"
@@ -914,7 +914,7 @@ msgid "The folders could not be loaded."
 msgstr ""
 
 #: includes/Admin/PostFolders.php:172
-#: includes/Domain/FolderRepository.php:425
+#: includes/Domain/FolderRepository.php:447
 msgid "The folder could not be changed."
 msgstr ""
 
@@ -1761,7 +1761,7 @@ msgstr ""
 
 #. translators: two phrases joined by a dash: 1: a file's path inside the download and why it was left out, or an ability and a role.
 #: includes/Admin/SettingsPage.php:572
-#: includes/Domain/FolderArchive.php:408
+#: includes/Domain/FolderArchive.php:395
 #, php-format
 msgid "%1$s — %2$s"
 msgstr ""
@@ -1840,7 +1840,7 @@ msgstr[1] ""
 
 #: includes/api.php:298
 #: includes/api.php:315
-#: includes/Domain/SmartFolders.php:345
+#: includes/Domain/SmartFolders.php:370
 msgid "Smart folder not found."
 msgstr ""
 
@@ -2050,21 +2050,21 @@ msgstr ""
 msgid "Filed on other screens"
 msgstr ""
 
-#: includes/Database/StatusReport.php:131
+#: includes/Database/StatusReport.php:147
 msgid "Files pointing at nothing"
 msgstr ""
 
-#: includes/Database/StatusReport.php:154
-#: includes/Database/StatusReport.php:160
+#: includes/Database/StatusReport.php:170
+#: includes/Database/StatusReport.php:176
 msgid "Folder tree"
 msgstr ""
 
-#: includes/Database/StatusReport.php:155
+#: includes/Database/StatusReport.php:171
 msgid "Every folder agrees with its parent"
 msgstr ""
 
 #. translators: %s is a number of folders.
-#: includes/Database/StatusReport.php:163
+#: includes/Database/StatusReport.php:179
 #, php-format
 msgid "%s folder disagrees with its parent — run the repair below"
 msgid_plural "%s folders disagree with their parent — run the repair below"
@@ -2072,26 +2072,26 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s is a schema version number.
-#: includes/Database/StatusReport.php:182
+#: includes/Database/StatusReport.php:198
 #, php-format
 msgid "Up to date (version %s)"
 msgstr ""
 
 #. translators: 1: stored schema version, 2: the version this release expects.
-#: includes/Database/StatusReport.php:187
+#: includes/Database/StatusReport.php:203
 #, php-format
 msgid "Version %1$s — the update to %2$s runs on the next admin page you open"
 msgstr ""
 
 #. translators: 1: a screen's name, e.g. "Pages", 2: a number of its folders or of its filed items, as in "Pages 12".
-#: includes/Database/StatusReport.php:224
-#: includes/Database/StatusReport.php:265
+#: includes/Database/StatusReport.php:240
+#: includes/Database/StatusReport.php:281
 #, php-format
 msgid "%1$s %2$s"
 msgstr ""
 
 #. translators: 1: number of levels, 2: the folder trail, e.g. "Brand / Logos".
-#: includes/Database/StatusReport.php:338
+#: includes/Database/StatusReport.php:354
 #, php-format
 msgid "%1$s level down: %2$s"
 msgid_plural "%1$s levels down: %2$s"
@@ -2099,13 +2099,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: e.g. "38 files". 2: e.g. "filed 41 times".
-#: includes/Database/StatusReport.php:401
+#: includes/Database/StatusReport.php:417
 #, php-format
 msgid "%1$s, %2$s"
 msgstr ""
 
 #. translators: %s is a number of times a file has been filed.
-#: includes/Database/StatusReport.php:409
+#: includes/Database/StatusReport.php:425
 #, php-format
 msgid "filed %s time"
 msgid_plural "filed %s times"
@@ -2138,46 +2138,34 @@ msgstr ""
 msgid "The folder entries could not be removed."
 msgstr ""
 
-#: includes/Domain/FolderArchive.php:134
+#: includes/Domain/FolderArchive.php:135
 msgid "the file is missing from the server"
 msgstr ""
 
-#: includes/Domain/FolderArchive.php:140
+#: includes/Domain/FolderArchive.php:141
 msgid "the file is stored outside the uploads folder"
 msgstr ""
 
-#: includes/Domain/FolderArchive.php:149
+#: includes/Domain/FolderArchive.php:150
 msgid "the file could not be read"
 msgstr ""
 
-#: includes/Domain/FolderArchive.php:245
+#: includes/Domain/FolderArchive.php:246
 msgid "Folder not found. Only a media folder can be zipped."
 msgstr ""
 
-#. translators: %s: a file path.
-#: includes/Domain/FolderArchive.php:258
-#, php-format
-msgid "%s is already there. Choose another name, or move that file first."
-msgstr ""
-
-#. translators: %s: a file path.
-#: includes/Domain/FolderArchive.php:270
-#, php-format
-msgid "%s could not be written. Check the folder exists and can be written to."
-msgstr ""
-
 #. translators: %s: why, in a few words.
-#: includes/Domain/FolderArchive.php:290
+#: includes/Domain/FolderArchive.php:277
 #, php-format
 msgid "The ZIP could not be finished: %s."
 msgstr ""
 
-#: includes/Domain/FolderArchive.php:404
+#: includes/Domain/FolderArchive.php:391
 msgid "These files are in the folder but not in this download:"
 msgstr ""
 
 #. translators: %d: how many files.
-#: includes/Domain/FolderArchive.php:414
+#: includes/Domain/FolderArchive.php:401
 #, php-format
 msgid "%d file you do not have permission to view."
 msgid_plural "%d files you do not have permission to view."
@@ -2248,30 +2236,30 @@ msgstr[1] ""
 msgid "The limit here is %1$s folders, and that would make %2$s. Delete some folders to make room."
 msgstr ""
 
-#: includes/Domain/FolderRepository.php:362
-#: includes/Domain/FolderRepository.php:389
+#: includes/Domain/FolderRepository.php:384
+#: includes/Domain/FolderRepository.php:411
 #: includes/Domain/FolderService.php:593
 #: includes/Domain/FolderService.php:1303
 msgid "The folder could not be created."
 msgstr ""
 
-#: includes/Domain/FolderRepository.php:491
+#: includes/Domain/FolderRepository.php:513
 msgid "The new folder order could not be saved."
 msgstr ""
 
-#: includes/Domain/FolderRepository.php:535
-#: includes/Domain/FolderRepository.php:582
+#: includes/Domain/FolderRepository.php:557
+#: includes/Domain/FolderRepository.php:604
 msgid "The folder could not be moved."
 msgstr ""
 
-#: includes/Domain/FolderRepository.php:559
+#: includes/Domain/FolderRepository.php:581
 msgid "That would put these folders deeper than can be stored. Move them somewhere less deep."
 msgstr ""
 
-#: includes/Domain/FolderRepository.php:601
-#: includes/Domain/FolderRepository.php:619
-#: includes/Domain/FolderRepository.php:666
-#: includes/Domain/FolderRepository.php:690
+#: includes/Domain/FolderRepository.php:623
+#: includes/Domain/FolderRepository.php:641
+#: includes/Domain/FolderRepository.php:688
+#: includes/Domain/FolderRepository.php:712
 msgid "The folder could not be deleted."
 msgstr ""
 
@@ -2578,17 +2566,43 @@ msgid "Untitled folder %d"
 msgstr ""
 
 #. translators: 1: folder name, 2: a size such as "2 GB".
-#: includes/Rest/FolderController.php:832
+#: includes/Rest/FolderController.php:848
 #, php-format
 msgid "“%1$s” is larger than this site allows in one download (%2$s). Download a subfolder at a time instead."
 msgstr ""
 
-#: includes/Rest/FolderController.php:886
+#: includes/Rest/FolderController.php:902
 msgid "Say where the folder goes: parent_id, or null for the top level."
 msgstr ""
 
 #: includes/Rest/SettingsController.php:83
 msgid "Send the settings to change, such as {\"undo_window\": 10}."
+msgstr ""
+
+#. translators: %s: a file path.
+#: includes/Support/NewFile.php:46
+#, php-format
+msgid "%s is a link to somewhere else. Choose another name."
+msgstr ""
+
+#. translators: %s: a file path.
+#: includes/Support/NewFile.php:55
+#, php-format
+msgid "%s is already there. Choose another name, or move that file first."
+msgstr ""
+
+#. translators: %s: a file path.
+#: includes/Support/NewFile.php:69
+#, php-format
+msgid "%s could not be written. Check the folder exists and can be written to."
+msgstr ""
+
+#: includes/Support/Privacy.php:82
+msgid "FolderFolio keeps two things about the people who sign in to this site. With each folder and each smart folder it keeps which user made it; that is shown only to people who may see the list of users, and it is cleared when the user is deleted. And it keeps each person's own folder panel — its width, whether it is open, the folders they starred and the folder their library opens in — which only they see, and which is removed with their account."
+msgstr ""
+
+#: includes/Support/Privacy.php:83
+msgid "It keeps nothing about visitors, sets no cookies, and sends nothing to any other site."
 msgstr ""
 
 #. translators: 1: the names given, 2: the names there are.
