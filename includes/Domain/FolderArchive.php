@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace FolderFolio\Domain;
 
+use FolderFolio\Support\NewFile;
 use FolderFolio\Support\ZipWriter;
 use WP_Error;
 
@@ -251,25 +252,11 @@ final class FolderArchive
             $path = trailingslashit($path) . $manifest['filename'];
         }
 
-        if (file_exists($path)) {
-            return new WP_Error(
-                'folderfolio_zip_exists',
-                /* translators: %s: a file path. */
-                sprintf(__('%s is already there. Choose another name, or move that file first.', 'folderfolio'), $path),
-                ['status' => 409]
-            );
-        }
+        // Nothing may be at the path — a file, or a link to anywhere (audit, Y1).
+        $handle = NewFile::open($path, 'zip');
 
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
-        $handle = is_dir(dirname($path)) && wp_is_writable(dirname($path)) ? fopen($path, 'xb') : false;
-
-        if (false === $handle) {
-            return new WP_Error(
-                'folderfolio_zip_unwritable',
-                /* translators: %s: a file path. */
-                sprintf(__('%s could not be written. Check the folder exists and can be written to.', 'folderfolio'), $path),
-                ['status' => 500]
-            );
+        if (is_wp_error($handle)) {
+            return $handle;
         }
 
         try {

@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
 }
 
 use FolderFolio\Database\Doctor;
+use FolderFolio\Support\NewFile;
 use WP_CLI;
 use WP_CLI\Utils;
 
@@ -150,12 +151,19 @@ final class RootCommand
 
         $file = (string) $assoc['file'];
 
-        if (file_exists($file)) {
-            WP_CLI::error(sprintf('%s is already there. Choose another name, or move that file first.', $file));
+        // A new file, and never one written over or through a link (audit, Y1).
+        $handle = NewFile::open($file, 'export');
+
+        if (is_wp_error($handle)) {
+            WP_CLI::error($handle->get_error_message());
         }
 
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-        if (false === file_put_contents($file, $json . "\n")) {
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- the handle NewFile opened.
+        $written = fwrite($handle, $json . "\n");
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+        fclose($handle);
+
+        if (false === $written) {
             WP_CLI::error(sprintf('%s could not be written.', $file));
         }
 
