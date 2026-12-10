@@ -168,6 +168,14 @@ $media = [
     'admin_1' => sec_image('sec-admin-1', $admin, '#1d2327'),
 ];
 
+// A network decides which file types its sites may upload, and until
+// WordPress 6.5 or so a text file was not among them: on 6.4.12 the document
+// below was refused ("not allowed to upload this file type") and the rig was
+// left half made. The rig allows it; nothing the plugin does asks.
+if (is_multisite() && !in_array('txt', explode(' ', (string) get_site_option('upload_filetypes', '')), true)) {
+    update_site_option('upload_filetypes', trim(get_site_option('upload_filetypes', '') . ' txt'));
+}
+
 $notes = wp_tempnam('sec-notes');
 file_put_contents($notes, "FF-SEC-CANARY-DOCUMENT\n");
 $media['document'] = (int) sec_ok(

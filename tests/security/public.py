@@ -249,7 +249,10 @@ if want('attributes'):
     $see = function (string $label, callable $render) use (&$out) {
         try { $html = (string) $render(); } catch (\Throwable $e) { $out[] = [$label, 'THREW ' . get_class($e) . ': ' . $e->getMessage()]; return; }
         preg_match('/<ul[^>]*\sstyle="([^"]*)"/', $html, $style); preg_match('/<ul[^>]*\sclass="([^"]*)"/', $html, $class);
-        $ok = '' === $html || (1 === preg_match('/^(margin-top:1px;)?--ff-gallery-columns:([1-8]);--ff-gallery-gap:(\d|[1-8]\d|9[0-6])px;?$/', $style[1] ?? '') && '' !== ($class[1] ?? ''));
+        $ok = '' === $html || (1 === preg_match('/^(margin-top:1px;)?--ff-gallery-columns:([1-8]);--ff-gallery-gap:(\d|[1-8]\d|9[0-6])px;?( margin-top:1px;)?$/', $style[1] ?? '') && '' !== ($class[1] ?? ''));
+        // (Core writes a block's own margin before the plugin's two
+        // properties on WordPress 7 and after them on 6.4; what it lets
+        // through of a hostile one is `margin-top:1px` on both.)
         // Parsed, not searched: an attribute's escaped text is not an attribute.
         $raw = [];
         if ('' !== $html) {

@@ -232,6 +232,36 @@ out of the gallery and out of the folder filter.
 tests/security/public.py /path/to/site [doors,attributes,contributor,filter,cost]
 ```
 
+## The platform
+
+Phase 8's: two rigs, a single site and a network.
+
+```bash
+SEC_MULTISITE=1 SEC_PORT=9422 SEC_DB=wp_sec_ms tests/security/setup.sh /path/to/network
+
+# network    each site's folders are its own: an administrator of one site
+#            against every route of the other, both ways; a site made later,
+#            a site deleted, a site with no tables yet; switch_to_blog().
+# cli        every command with no --user, with a Subscriber, with the
+#            administrator; the paths a command writes to; the help.
+# claims     the readme's sentences: no outbound request (a logger on
+#            WordPress's HTTP API, and a browser's network log of every
+#            screen — network-log.mjs); no script for visitors; deactivating
+#            loses nothing; nothing on disk moves; the importer only reads
+#            (only-reads.php: everything that is not the plugin's, row for
+#            row, before and after nine imports and their undos).
+# uninstall  DESTROYS BOTH RIGS. Everything the plugin can store is made to
+#            exist, it is uninstalled as the Plugins screen does it, and the
+#            whole database is searched for its name.
+tests/security/platform.py /path/to/site /path/to/network [network,cli,claims,uninstall]
+```
+
+Rebuild both afterwards. To run it on another PHP, put that PHP first on
+`PATH` before `setup.sh` and the script (a PHP 8.1 built from source needs
+`mysqli`, `gd` and `zip`). **A network on WordPress 6.4 cannot be made on a
+port**: `wpmu_create_blog()` there strips the colon from the domain
+(`127.0.0.19424`) and the second site never answers.
+
 ## What the rig is not
 
 - `php -S` does not rewrite `/two/wp-admin/`, so the second site of a network
